@@ -1,4 +1,4 @@
-import { formatCurrency, getInitials } from '..';
+import { formatCurrency, getAge, getInitials } from '..';
 
 it.each([
   [0, '0,00 TL'],
@@ -14,4 +14,12 @@ it.each([
   ['Can', 'C'],
 ])('%s için %s baş harflerini üretir', (name, expected) => {
   expect(getInitials(name)).toBe(expected);
+});
+
+it.each([
+  ['2013-11-03', 13],
+  ['2013-12-15', 13],
+  ['2013-12-16', 12],
+])('%s doğumlu çocuk 15 Aralık 2026 günü %d yaşındadır', (birthDate, expected) => {
+  expect(getAge(birthDate, new Date(2026, 11, 15))).toBe(expected);
 });

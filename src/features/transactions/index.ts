@@ -1,3 +1,4 @@
+export { usePendingApprovalCount } from './api/transactionsApi';
 export type {
   ApprovalDecision,
   ChildTransactions,

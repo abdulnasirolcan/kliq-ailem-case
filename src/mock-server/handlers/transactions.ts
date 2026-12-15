@@ -5,6 +5,8 @@ import type {
   TransactionSummary,
 } from '@/features/transactions';
 
+import { formatCurrency } from '@/shared/lib';
+
 import { db } from '../db';
 import { HttpError } from '../HttpError';
 
@@ -35,6 +37,24 @@ const summarize = (items: Transaction[], periodLabel: string): TransactionSummar
   };
 };
 
+const roundToCents = (amount: number) => Math.round(amount * 100) / 100;
+
+const settleAccount = (childId: string, approvedTotal: number, pendingTotal: number) => {
+  const account = db.children.registeredChildren.find(({ id }) => id === childId)?.account;
+  if (!account) return;
+  if (approvedTotal > account.balance) {
+    throw new HttpError(
+      422,
+      'INSUFFICIENT_BALANCE',
+      `Hesaptaki ${account.formattedBalance} bakiye bu onay için yeterli değil.`,
+    );
+  }
+  account.balance = roundToCents(account.balance - approvedTotal);
+  account.blockedAmount = Math.min(account.blockedAmount, pendingTotal);
+  account.availableBalance = roundToCents(account.balance - account.blockedAmount);
+  account.formattedBalance = formatCurrency(account.balance);
+};
+
 export const decideTransactions = (
   childId: string,
   transactionIds: string[],
@@ -56,7 +76,14 @@ export const decideTransactions = (
         }
       : item,
   );
-  const updated = { ...current, items, summary: summarize(items, current.summary.periodLabel) };
+  const summary = summarize(items, current.summary.periodLabel);
+  const approvedTotal =
+    decision === 'APPROVE'
+      ? sumAmounts(current.items.filter(({ id }) => transactionIds.includes(id)))
+      : 0;
+  settleAccount(childId, approvedTotal, summary.pendingApprovalTotal);
+
+  const updated = { ...current, items, summary };
   db.transactions.transactionsByChild[childId] = updated;
   return updated;
 };

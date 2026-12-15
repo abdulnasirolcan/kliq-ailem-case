@@ -1,14 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient, useExclusiveMutation } from '@/shared/api';
+import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
 import type { ChildrenData, ResultModalContent } from '../model/types';
 
-const childrenKey = ['children'] as const;
-
 export const useChildren = () =>
   useQuery({
-    queryKey: childrenKey,
+    queryKey: queryKeys.children,
     queryFn: async ({ signal }) =>
       (await apiClient.get<ChildrenData>('/children', { signal })).data,
   });
@@ -20,7 +18,7 @@ export function useAddChild() {
     mutationFn: async (childId: string) =>
       (await apiClient.post<ResultModalContent>('/children', { childId })).data,
     onSuccess: ({ type }) => {
-      if (type === 'SUCCESS') void queryClient.invalidateQueries({ queryKey: childrenKey });
+      if (type === 'SUCCESS') void queryClient.invalidateQueries({ queryKey: queryKeys.children });
     },
   });
 }
@@ -32,6 +30,10 @@ export function useRemoveChild() {
     mutationFn: async (childId: string) => {
       await apiClient.delete(`/children/${childId}`);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: childrenKey }),
+    onSuccess: (_, childId) => {
+      queryClient.removeQueries({ queryKey: queryKeys.transactions(childId) });
+      queryClient.removeQueries({ queryKey: queryKeys.permissions(childId) });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.children });
+    },
   });
 }

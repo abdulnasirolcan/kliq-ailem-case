@@ -1,10 +1,10 @@
 import type { ChildPermissions, PermissionValues } from '@/features/permissions';
 
-import { db } from '../db';
+import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
 
 const createDefaultPermissions = (childId: string): ChildPermissions => {
-  const template = Object.values(db.permissions.permissionsByChild)[0];
+  const template = Object.values(seed.permissions.permissionsByChild)[0];
   const child = db.children.registeredChildren.find(({ id }) => id === childId);
   if (!template || !child) {
     throw new HttpError(404, 'PERMISSIONS_NOT_FOUND', 'İzin bilgisi bulunamadı.');

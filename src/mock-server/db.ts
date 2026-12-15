@@ -25,6 +25,8 @@ const createDb = (): MockDb =>
     }),
   ) as MockDb;
 
+export const seed = createDb();
+
 export let db = createDb();
 
 export const resetDb = () => {

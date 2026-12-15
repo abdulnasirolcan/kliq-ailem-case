@@ -1,6 +1,6 @@
-import type { ChildrenData, ResultModalContent } from '@/features/children';
+import type { ChildrenData, RegisteredChild, ResultModalContent } from '@/features/children';
 
-import { db } from '../db';
+import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
 
 export const listChildren = (): ChildrenData => {
@@ -43,11 +43,32 @@ export const addChild = (childId: string): ResultModalContent => {
   return expectedModal;
 };
 
+const makeAvailable = (child: RegisteredChild) => {
+  const { availableToAddChildren } = db.children;
+  if (availableToAddChildren.some(({ id }) => id === child.id)) return;
+
+  const template = seed.children.availableToAddChildren.find(
+    ({ verificationScenario }) => verificationScenario === 'SUCCESS',
+  );
+  if (!template) return;
+  const { status, addedAt, ...identity } = child;
+  availableToAddChildren.push({
+    ...identity,
+    verificationScenario: 'SUCCESS',
+    expectedModal: {
+      ...template.expectedModal,
+      message: template.expectedModal.message.replace(template.fullName, child.fullName),
+    },
+  });
+};
+
 export const removeChild = (childId: string): null => {
   const { registeredChildren } = db.children;
   const index = registeredChildren.findIndex(({ id }) => id === childId);
   if (index === -1) throw new HttpError(404, 'CHILD_NOT_FOUND', 'Çocuk bulunamadı.');
 
-  registeredChildren.splice(index, 1);
+  const [removed] = registeredChildren.splice(index, 1);
+  delete db.permissions.permissionsByChild[childId];
+  if (removed) makeAvailable(removed);
   return null;
 };

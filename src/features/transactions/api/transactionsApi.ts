@@ -1,18 +1,24 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient, useExclusiveMutation } from '@/shared/api';
+import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
 import type { ApprovalDecision, ChildTransactions } from '../model/types';
 
-const transactionsKey = (childId: string) => ['transactions', childId] as const;
-
-export const useTransactions = (childId: string) =>
-  useQuery({
-    queryKey: transactionsKey(childId),
+const transactionsQuery = (childId: string) =>
+  queryOptions({
+    queryKey: queryKeys.transactions(childId),
     queryFn: async ({ signal }) =>
       (await apiClient.get<ChildTransactions>(`/children/${childId}/transactions`, { signal }))
         .data,
   });
+
+export const useTransactions = (childId: string) => useQuery(transactionsQuery(childId));
+
+export const usePendingApprovalCount = (childId: string): number =>
+  useQuery({
+    ...transactionsQuery(childId),
+    select: ({ summary }) => summary.pendingApprovalCount,
+  }).data ?? 0;
 
 interface DecisionRequest {
   transactionIds: string[];
@@ -30,6 +36,12 @@ export function useDecideTransactions(childId: string) {
           request,
         )
       ).data,
-    onSuccess: (updated) => queryClient.setQueryData(transactionsKey(childId), updated),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.transactions(childId), updated);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.children });
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.transactions(childId) });
+    },
   });
 }
