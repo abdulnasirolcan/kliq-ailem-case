@@ -1,0 +1,54 @@
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { AddChildScreen, ChildrenScreen } from '@/features/children';
+import { PermissionsScreen } from '@/features/permissions';
+import { TransactionDetailScreen, TransactionsScreen } from '@/features/transactions';
+import { createQueryClient } from '@/shared/api';
+import type { RootStackParamList } from '@/shared/navigation/types';
+import { ToastHost } from '@/shared/ui';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const metrics = {
+  frame: { x: 0, y: 0, width: 375, height: 812 },
+  insets: { top: 44, left: 0, right: 0, bottom: 34 },
+};
+
+type Route = {
+  [Name in keyof RootStackParamList]: { name: Name; params?: RootStackParamList[Name] };
+}[keyof RootStackParamList];
+
+export async function renderWithNavigation(routes: Route[]) {
+  const navigation = createNavigationContainerRef<RootStackParamList>();
+  const queryClient = createQueryClient();
+  const { queries } = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({
+    queries: { ...queries, gcTime: Infinity },
+    mutations: { gcTime: Infinity },
+  });
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <QueryClientProvider client={queryClient}>
+        <NavigationContainer ref={navigation} initialState={{ index: routes.length - 1, routes }}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Home">{() => null}</Stack.Screen>
+            <Stack.Screen name="Children" component={ChildrenScreen} />
+            <Stack.Screen name="AddChild" component={AddChildScreen} />
+            <Stack.Screen name="Transactions" component={TransactionsScreen} />
+            <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
+            <Stack.Screen name="Permissions" component={PermissionsScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+        <ToastHost />
+      </QueryClientProvider>
+    </SafeAreaProvider>,
+  );
+  return {
+    navigation,
+    routeNames: () => navigation.getRootState()?.routes.map(({ name }) => name),
+  };
+}
