@@ -23,6 +23,8 @@ npm start          # Expo Go için QR kod
 | `npm test`      | Birim ve ekran testleri                                                                        |
 | `npm run e2e`   | Uçtan uca akış. [Maestro](https://maestro.dev), Java 17 ve açık bir `npm start` oturumu ister. |
 
+Git kancaları `npm install` ile kurulur (Husky). Commit'te değişen dosyalar ESLint ve Prettier'dan geçer, düzeltilebilenler otomatik düzeltilir. Push'tan önce tip kontrolü ve testler çalışır.
+
 Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'daki ilk hâline döner.
 
 ### Senaryoları deneme

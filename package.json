@@ -32,8 +32,10 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "react-native-svg-transformer": "^1.5.3",
     "test-renderer": "^1.3.3",
@@ -49,7 +51,8 @@
     "format": "prettier --write .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "e2e": "maestro test .maestro",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "private": true,
   "jest": {
@@ -65,5 +68,12 @@
   },
   "engines": {
     "node": ">=22.13.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js}": [
+      "eslint --fix --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
   }
 }
