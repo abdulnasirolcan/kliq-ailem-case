@@ -1,0 +1,48 @@
+import Banknote from 'lucide-react-native/icons/banknote';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import Bus from 'lucide-react-native/icons/bus';
+import Gamepad from 'lucide-react-native/icons/gamepad';
+import ShoppingBag from 'lucide-react-native/icons/shopping-bag';
+import Utensils from 'lucide-react-native/icons/utensils';
+import { StyleSheet, View } from 'react-native';
+
+import CardIcon from '@/shared/assets/icons/card.svg';
+import Inbound from '@/shared/assets/icons/inbound.svg';
+import { colors } from '@/shared/theme';
+
+const icons = {
+  banknote: Banknote,
+  'book-open': BookOpen,
+  bus: Bus,
+  gamepad: Gamepad,
+  'shopping-bag': ShoppingBag,
+  utensils: Utensils,
+};
+
+function renderIcon(name: string) {
+  if (name === 'arrow-down-left') return <Inbound />;
+  if (!(name in icons)) return <CardIcon />;
+  const Icon = icons[name as keyof typeof icons];
+  return <Icon size={24} strokeWidth={1.5} color={colors.text} />;
+}
+
+interface TransactionIconProps {
+  name: string;
+  background?: 'iconBackground' | 'surface';
+}
+
+export function TransactionIcon({ name, background = 'iconBackground' }: TransactionIconProps) {
+  return (
+    <View style={[styles.circle, { backgroundColor: colors[background] }]}>{renderIcon(name)}</View>
+  );
+}
+
+const styles = StyleSheet.create({
+  circle: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 24,
+  },
+});

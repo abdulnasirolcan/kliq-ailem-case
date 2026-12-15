@@ -1,0 +1,147 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+
+import { ApiError } from '@/shared/api';
+import NotFound from '@/shared/assets/illustrations/not-found.svg';
+import { formatCurrency } from '@/shared/lib';
+import type { RootStackParamList } from '@/shared/navigation/types';
+import { colors, spacing } from '@/shared/theme';
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Screen,
+  SegmentedTabs,
+  showToast,
+  Skeleton,
+} from '@/shared/ui';
+
+import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
+import { filterTransactions, getPendingIds } from '../model/filterTransactions';
+import type { TransactionFilterKey } from '../model/types';
+import { SummaryBar } from '../ui/SummaryBar';
+import { TransactionCard } from '../ui/TransactionCard';
+
+export function TransactionsScreen({
+  navigation,
+  route,
+}: NativeStackScreenProps<RootStackParamList, 'Transactions'>) {
+  const { childId } = route.params;
+  const { data, error, isFetching, isRefetching, refetch } = useTransactions(childId);
+  const decide = useDecideTransactions(childId);
+  const [filter, setFilter] = useState<TransactionFilterKey>('ALL');
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  const visibleItems = useMemo(
+    () => (data ? filterTransactions(data.items, filter) : []),
+    [data, filter],
+  );
+  const openDetail = useCallback(
+    (transactionId: string) => navigation.navigate('TransactionDetail', { childId, transactionId }),
+    [childId, navigation],
+  );
+
+  if (!data) {
+    return (
+      <Screen title="Hesap Hareketleri" scrollable={false}>
+        {error ? (
+          <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
+        ) : (
+          <View style={styles.list}>
+            <Skeleton height={44} />
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} height={80} />
+            ))}
+          </View>
+        )}
+      </Screen>
+    );
+  }
+
+  const { items, summary, emptyState, filterTabs } = data;
+  const hasTransactions = items.length > 0;
+
+  const approveAll = () =>
+    decide.mutate(
+      { transactionIds: getPendingIds(items), decision: 'APPROVE' },
+      {
+        onSuccess: () => showToast({ type: 'SUCCESS', title: 'İşlemler onaylandı' }),
+        onError: (cause) =>
+          showToast({
+            type: 'ERROR',
+            title: 'İşlemler onaylanamadı',
+            message: ApiError.from(cause).message,
+          }),
+        onSettled: () => setIsConfirmOpen(false),
+      },
+    );
+
+  return (
+    <Screen
+      title="Hesap Hareketleri"
+      scrollable={false}
+      stickyHeader={<SegmentedTabs tabs={filterTabs} selected={filter} onSelect={setFilter} />}
+    >
+      <FlatList
+        data={visibleItems}
+        keyExtractor={({ id }) => id}
+        renderItem={({ item }) => <TransactionCard transaction={item} onPress={openDetail} />}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primary}
+          />
+        }
+        ListEmptyComponent={
+          !hasTransactions && emptyState ? (
+            <EmptyState
+              illustration={NotFound}
+              title={emptyState.title}
+              description={emptyState.description}
+              action={
+                <Button
+                  title={emptyState.ctaText}
+                  size="medium"
+                  onPress={() =>
+                    showToast({
+                      type: 'INFO',
+                      title: emptyState.ctaText,
+                      message: 'Bu işlem case kapsamında yer almıyor.',
+                    })
+                  }
+                />
+              }
+            />
+          ) : (
+            <EmptyState
+              illustration={NotFound}
+              title="İşlem Bulunamadı"
+              description="Seçilen işlem türüne ait işlemin bulunmuyor."
+            />
+          )
+        }
+      />
+      {hasTransactions && (
+        <SummaryBar summary={summary} onApproveAll={() => setIsConfirmOpen(true)} />
+      )}
+      {isConfirmOpen && (
+        <Dialog
+          title="İşlemleri onaylıyor musunuz?"
+          message={`Toplam ${formatCurrency(summary.pendingApprovalTotal)} tutarındaki ${summary.pendingApprovalCount} işlem onaylanacak.`}
+          loading={decide.isPending}
+          primary={{ label: 'Onayla', onPress: approveAll }}
+          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+        />
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { gap: spacing.m, paddingHorizontal: spacing.xl, paddingVertical: spacing.l },
+});
