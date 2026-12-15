@@ -12,14 +12,14 @@ type Weight = keyof typeof fontFamily;
 const body = (fontSize: number, weight: Weight): TextStyle => ({
   fontFamily: fontFamily[weight],
   fontSize,
-  lineHeight: fontSize * 1.2,
+  lineHeight: Math.round(fontSize * 1.2),
   letterSpacing: 0.2,
 });
 
 const heading = (fontSize: number): TextStyle => ({
   fontFamily: fontFamily.bold,
   fontSize,
-  lineHeight: fontSize * 1.4,
+  lineHeight: Math.round(fontSize * 1.4),
   letterSpacing: 0,
 });
 
