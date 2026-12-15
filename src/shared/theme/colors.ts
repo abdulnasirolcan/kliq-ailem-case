@@ -13,4 +13,9 @@ export const colors = {
   error: '#F75555',
   warning: '#FACC15',
   success: '#1BAC4B',
+  badge: '#FADE4B',
+  iconBackground: '#246BFD14',
+  successSoft: '#1BAC4B14',
+  errorSoft: '#FF5A5F14',
+  backdrop: '#222B45B3',
 } as const;
