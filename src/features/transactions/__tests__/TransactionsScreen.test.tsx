@@ -5,7 +5,7 @@ import { renderWithNavigation } from '@/test/renderWithNavigation';
 const setup = async (childId: string) => {
   const result = await renderWithNavigation([
     { name: 'Children' },
-    { name: 'Transactions', params: { childId } },
+    { name: 'Transactions', params: { childId, childName: 'Can Yılmaz' } },
   ]);
   await screen.findByTestId('tab-ALL');
   return result;

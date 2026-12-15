@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 
@@ -18,6 +18,8 @@ interface DialogProps {
   primary: DialogAction;
   secondary?: DialogAction;
   illustration?: FC<SvgProps>;
+  caption?: string;
+  children?: ReactNode;
   loading?: boolean;
   onDismiss?: () => void;
 }
@@ -28,6 +30,8 @@ export function Dialog({
   primary,
   secondary,
   illustration: Illustration,
+  caption,
+  children,
   loading = false,
   onDismiss = (secondary ?? primary).onPress,
 }: DialogProps) {
@@ -55,7 +59,13 @@ export function Dialog({
               <AppText variant="bodyMMedium" style={styles.center}>
                 {message}
               </AppText>
+              {caption && (
+                <AppText variant="bodyXSRegular" color="textMuted" style={styles.center}>
+                  {caption}
+                </AppText>
+              )}
             </View>
+            {children}
             <View style={styles.actions}>
               <Button
                 testID="dialog-primary"

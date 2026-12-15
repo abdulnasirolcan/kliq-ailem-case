@@ -6,7 +6,7 @@ const setup = () =>
   renderWithNavigation([
     { name: 'Home' },
     { name: 'Children' },
-    { name: 'Permissions', params: { childId: 'chd_101' } },
+    { name: 'Permissions', params: { childId: 'chd_101', childName: 'Can Yılmaz' } },
   ]);
 
 const press = async (testID: string) => fireEvent.press(await screen.findByTestId(testID));
@@ -66,4 +66,14 @@ it('kaydedilmemiş değişiklik varken çıkmadan önce sorar', async () => {
 
   await press('dialog-secondary');
   await waitFor(() => expect(routeNames()).toEqual(['Home', 'Children']));
+});
+
+it('kaydetmeden önce hangi izinlerin değişeceğini listeler', async () => {
+  await setup();
+  await press('perm_qr_operations');
+  await press('save-permissions');
+
+  expect(screen.getByText('Kapanacak')).toBeOnTheScreen();
+  expect(screen.getByText('• QR Kod ile İşlem Yapma')).toBeOnTheScreen();
+  expect(screen.queryByText('Açılacak')).toBeNull();
 });

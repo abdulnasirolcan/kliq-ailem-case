@@ -12,7 +12,7 @@ import { AppText, Button, Dialog, ErrorState, Screen, showToast, Skeleton } from
 
 import { useAddChild, useChildren } from '../api/childrenApi';
 import { getAddRestriction } from '../model/getAddRestriction';
-import type { ResultModalContent } from '../model/types';
+import type { AvailableChild, ResultModalContent } from '../model/types';
 import { SelectableChildCard } from '../ui/SelectableChildCard';
 
 export function AddChildScreen({
@@ -20,7 +20,7 @@ export function AddChildScreen({
 }: NativeStackScreenProps<RootStackParamList, 'AddChild'>) {
   const { data, error, isFetching, refetch } = useChildren();
   const addChild = useAddChild();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<AvailableChild | null>(null);
   const [result, setResult] = useState<ResultModalContent | null>(null);
 
   usePreventRemove(addChild.isPending, () => {});
@@ -38,21 +38,26 @@ export function AddChildScreen({
         }),
     });
 
-  const finish = (openPermissionsOf?: string) =>
+  const finish = (openPermissionsOf?: AvailableChild) =>
     navigation.reset({
       index: openPermissionsOf ? 2 : 1,
       routes: [
         { name: 'Home' },
         { name: 'Children' },
         ...(openPermissionsOf
-          ? [{ name: 'Permissions' as const, params: { childId: openPermissionsOf } }]
+          ? [
+              {
+                name: 'Permissions' as const,
+                params: { childId: openPermissionsOf.id, childName: openPermissionsOf.fullName },
+              },
+            ]
           : []),
       ],
     });
 
-  const renderResult = (content: ResultModalContent, childId: string) => {
+  const renderResult = (content: ResultModalContent, child: AvailableChild) => {
     const close = () => setResult(null);
-    const { title, message, primaryButtonText, secondaryButtonText } = content;
+    const { errorCode, title, message, primaryButtonText, secondaryButtonText } = content;
 
     if (content.type === 'SUCCESS') {
       return (
@@ -63,7 +68,7 @@ export function AddChildScreen({
           primary={{ label: primaryButtonText, onPress: () => finish() }}
           secondary={
             secondaryButtonText
-              ? { label: secondaryButtonText, onPress: () => finish(childId) }
+              ? { label: secondaryButtonText, onPress: () => finish(child) }
               : undefined
           }
           onDismiss={() => finish()}
@@ -75,10 +80,11 @@ export function AddChildScreen({
         illustration={Warning}
         title={title}
         message={message}
+        caption={errorCode && `Hata kodu: ${errorCode}`}
         loading={addChild.isPending}
         primary={{
           label: primaryButtonText,
-          onPress: secondaryButtonText ? () => submit(childId) : close,
+          onPress: secondaryButtonText ? () => submit(child.id) : close,
         }}
         secondary={secondaryButtonText ? { label: secondaryButtonText, onPress: close } : undefined}
       />
@@ -92,10 +98,10 @@ export function AddChildScreen({
         <Button
           testID="submit-child"
           title="Çocuk Ekle"
-          disabled={selectedId === null || restriction !== null}
+          disabled={selected === null || restriction !== null}
           loading={addChild.isPending && result === null}
           onPress={() => {
-            if (selectedId) submit(selectedId);
+            if (selected) submit(selected.id);
           }}
         />
       }
@@ -113,9 +119,9 @@ export function AddChildScreen({
               <SelectableChildCard
                 key={child.id}
                 child={child}
-                selected={child.id === selectedId}
+                selected={child.id === selected?.id}
                 disabled={addChild.isPending || restriction !== null}
-                onSelect={setSelectedId}
+                onSelect={setSelected}
               />
             ))}
           </>
@@ -129,7 +135,7 @@ export function AddChildScreen({
           </>
         )}
       </View>
-      {result && selectedId && renderResult(result, selectedId)}
+      {result && selected && renderResult(result, selected)}
     </Screen>
   );
 }

@@ -3,9 +3,10 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
+import { usePendingApprovalCount } from '@/features/transactions';
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
-import { AppText, Button } from '@/shared/ui';
+import { AppText, Badge, Button } from '@/shared/ui';
 
 import type { RegisteredChild } from '../model/types';
 import { ChildAccountDetails } from './ChildAccountDetails';
@@ -16,8 +17,8 @@ interface ChildCardProps {
   child: RegisteredChild;
   expanded: boolean;
   onToggle: (childId: string) => void;
-  onOpenTransactions: (childId: string) => void;
-  onEditPermissions: (childId: string) => void;
+  onOpenTransactions: (child: RegisteredChild) => void;
+  onEditPermissions: (child: RegisteredChild) => void;
   onRemove: (childId: string) => void;
 }
 
@@ -29,6 +30,7 @@ export const ChildCard = memo(function ChildCard({
   onEditPermissions,
   onRemove,
 }: ChildCardProps) {
+  const pendingCount = usePendingApprovalCount(child.id);
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: withTiming(expanded ? '90deg' : '0deg', { duration: 240 }) }],
   }));
@@ -38,7 +40,11 @@ export const ChildCard = memo(function ChildCard({
       <Pressable
         testID={`child-${child.id}`}
         accessibilityRole="button"
-        accessibilityLabel={child.fullName}
+        accessibilityLabel={
+          pendingCount > 0
+            ? `${child.fullName}, ${pendingCount} işlem onay bekliyor`
+            : child.fullName
+        }
         accessibilityState={{ expanded }}
         onPress={() => onToggle(child.id)}
         style={styles.header}
@@ -52,6 +58,7 @@ export const ChildCard = memo(function ChildCard({
             {child.account?.formattedBalance ?? 'Hesap hazırlanıyor'}
           </AppText>
         </View>
+        {pendingCount > 0 && <Badge label={`${pendingCount} onay`} tone="new" />}
         <Animated.View style={chevronStyle}>
           <ChevronRight />
         </Animated.View>
@@ -69,12 +76,12 @@ export const ChildCard = memo(function ChildCard({
             <DetailLink
               testID={`transactions-${child.id}`}
               title="Hesap Hareketleri"
-              onPress={() => onOpenTransactions(child.id)}
+              onPress={() => onOpenTransactions(child)}
             />
             <DetailLink
               testID={`permissions-${child.id}`}
               title="İzinleri Düzenle"
-              onPress={() => onEditPermissions(child.id)}
+              onPress={() => onEditPermissions(child)}
             />
           </View>
           <Button

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
 import Warning from '@/shared/assets/illustrations/warning.svg';
+import { formatDateTime } from '@/shared/lib';
 import { spacing } from '@/shared/theme';
 import { AppText, Button, Card, Dialog, Screen, SegmentedTabs, showToast } from '@/shared/ui';
 
@@ -14,24 +15,29 @@ import {
   selectValuesToSave,
   usePermissionDraft,
 } from '../model/permissionDraftStore';
+import { describeChanges, type PermissionChange } from '../model/permissionRules';
 import type { ChildPermissions, Permission } from '../model/types';
 import { CardSummary } from './CardSummary';
+import { ChangeSummary } from './ChangeSummary';
 import { PermissionRow } from './PermissionRow';
+
+const CARD_TAB_ID = 'CARD_PERMISSIONS';
 
 type OpenDialog =
   | { type: 'enable'; permission: Permission }
-  | { type: 'save' }
+  | { type: 'save'; changes: PermissionChange[] }
   | { type: 'discard'; leave: () => void };
 
 interface PermissionsFormProps {
+  childName: string;
   permissions: ChildPermissions;
   onLeave: (action: LeaveAction) => void;
 }
 
 export type LeaveAction = Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'];
 
-export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) {
-  const { childId, tabs, notifications } = permissions;
+export function PermissionsForm({ childName, permissions, onLeave }: PermissionsFormProps) {
+  const { childId, lastUpdatedAt, tabs, notifications } = permissions;
   const store = useContext(PermissionDraftContext);
   const isDirty = usePermissionDraft(selectIsDirty);
   const toggle = usePermissionDraft((state) => state.toggle);
@@ -47,6 +53,12 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
   const tab = tabs.find(({ tabId }) => tabId === selectedTabId);
   const closeDialog = () => setDialog(null);
   const confirmEnable = (permission: Permission) => setDialog({ type: 'enable', permission });
+
+  const confirmSave = () => {
+    if (!store) return;
+    const { saved, draft } = store.getState();
+    setDialog({ type: 'save', changes: describeChanges(tabs, saved, draft) });
+  };
 
   const save = () => {
     if (!store) return;
@@ -87,6 +99,7 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
         return {
           title: saveConfirmationModal.title,
           message: saveConfirmationModal.description,
+          children: <ChangeSummary changes={open.changes} />,
           loading: savePermissions.isPending,
           primary: { label: saveConfirmationModal.confirmButtonText, onPress: save },
           secondary: { label: saveConfirmationModal.cancelButtonText, onPress: closeDialog },
@@ -112,6 +125,7 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
   return (
     <Screen
       title="Limit ve Yetki İşlemleri"
+      subtitle={childName}
       stickyHeader={
         <SegmentedTabs
           tabs={tabs.map(({ tabId, tabTitle }) => ({ key: tabId, label: tabTitle }))}
@@ -124,7 +138,7 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
           testID="save-permissions"
           title="Değişiklikleri Kaydet"
           disabled={!isDirty}
-          onPress={() => setDialog({ type: 'save' })}
+          onPress={confirmSave}
         />
       }
     >
@@ -132,6 +146,11 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
         <View style={styles.content}>
           {tab.cardSummary && (
             <CardSummary card={tab.cardSummary} isActive={tab.masterToggle.isEnabled} />
+          )}
+          {tab.tabId === CARD_TAB_ID && !tab.cardSummary && (
+            <AppText variant="bodySRegular" color="textMuted">
+              Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.
+            </AppText>
           )}
           <Card>
             <PermissionRow
@@ -152,6 +171,9 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
               ))}
             </Card>
           </View>
+          <AppText variant="bodyXSRegular" color="textMuted" style={styles.updatedAt}>
+            Son güncelleme: {formatDateTime(lastUpdatedAt)}
+          </AppText>
         </View>
       )}
       {dialog && <Dialog {...getDialogProps(dialog)} />}
@@ -161,6 +183,7 @@ export function PermissionsForm({ permissions, onLeave }: PermissionsFormProps) 
 
 const styles = StyleSheet.create({
   content: { gap: spacing.xl },
+  updatedAt: { textAlign: 'center' },
   section: { gap: spacing.s },
   permissions: { gap: spacing.xl },
 });

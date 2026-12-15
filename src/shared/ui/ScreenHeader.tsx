@@ -6,7 +6,14 @@ import { spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
-export function ScreenHeader({ title }: { title: string }) {
+const SUBTITLE_HEIGHT = 14;
+
+interface ScreenHeaderProps {
+  title: string;
+  subtitle?: string;
+}
+
+export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
   const navigation = useNavigation();
 
   return (
@@ -24,9 +31,26 @@ export function ScreenHeader({ title }: { title: string }) {
           </Pressable>
         )}
       </View>
-      <AppText variant="heading5" numberOfLines={1} style={styles.title}>
-        {title}
-      </AppText>
+      <View style={styles.titles}>
+        <AppText
+          variant="heading5"
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={styles.title}
+        >
+          {title}
+        </AppText>
+        {subtitle && (
+          <AppText
+            variant="bodyXSRegular"
+            color="textMuted"
+            numberOfLines={1}
+            style={[styles.title, styles.subtitle]}
+          >
+            {subtitle}
+          </AppText>
+        )}
+      </View>
       <View style={styles.side} />
     </View>
   );
@@ -41,5 +65,7 @@ const styles = StyleSheet.create({
   },
   side: { width: 24, height: 24 },
   arrow: { transform: [{ rotate: '-90deg' }] },
-  title: { flex: 1, textAlign: 'center' },
+  titles: { flex: 1 },
+  title: { textAlign: 'center' },
+  subtitle: { height: SUBTITLE_HEIGHT, marginBottom: -SUBTITLE_HEIGHT },
 });

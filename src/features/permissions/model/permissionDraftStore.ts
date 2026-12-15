@@ -5,7 +5,7 @@ import {
   areAncestorsEnabled,
   collectParents,
   collectValues,
-  hasChanges,
+  getChangedIds,
   isEffectivelyEnabled,
   type PermissionParents,
   resolveValues,
@@ -50,7 +50,7 @@ export const selectIsLocked = (id: string) => (state: PermissionDraftState) =>
   !areAncestorsEnabled(id, state.draft, state.parents);
 
 export const selectIsDirty = ({ saved, draft, parents }: PermissionDraftState) =>
-  hasChanges(saved, draft, parents);
+  getChangedIds(saved, draft, parents).length > 0;
 
 export const selectValuesToSave = ({ draft, parents }: PermissionDraftState) =>
   resolveValues(draft, parents);

@@ -1,9 +1,14 @@
+interface ChildParams {
+  childId: string;
+  childName: string;
+}
+
 export type RootStackParamList = {
   Home: undefined;
   Onboarding: undefined;
   Children: undefined;
   AddChild: undefined;
-  Transactions: { childId: string };
-  TransactionDetail: { childId: string; transactionId: string };
-  Permissions: { childId: string };
+  Transactions: ChildParams;
+  TransactionDetail: ChildParams & { transactionId: string };
+  Permissions: ChildParams;
 };

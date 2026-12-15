@@ -15,14 +15,21 @@ export function PermissionsScreen({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParamList, 'Permissions'>) {
-  const { data, error, isFetching, refetch } = usePermissions(route.params.childId);
+  const { childId, childName } = route.params;
+  const { data, error, isFetching, refetch } = usePermissions(childId);
 
   if (data) {
-    return <DraftProvider permissions={data} onLeave={(action) => navigation.dispatch(action)} />;
+    return (
+      <DraftProvider
+        childName={childName}
+        permissions={data}
+        onLeave={(action) => navigation.dispatch(action)}
+      />
+    );
   }
 
   return (
-    <Screen title="Limit ve Yetki İşlemleri">
+    <Screen title="Limit ve Yetki İşlemleri" subtitle={childName}>
       {error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
       ) : (
@@ -37,15 +44,16 @@ export function PermissionsScreen({
 }
 
 interface DraftProviderProps {
+  childName: string;
   permissions: ChildPermissions;
   onLeave: (action: LeaveAction) => void;
 }
 
-function DraftProvider({ permissions, onLeave }: DraftProviderProps) {
+function DraftProvider({ childName, permissions, onLeave }: DraftProviderProps) {
   const [store] = useState(() => createPermissionDraftStore(permissions.tabs));
   return (
     <PermissionDraftContext value={store}>
-      <PermissionsForm permissions={permissions} onLeave={onLeave} />
+      <PermissionsForm childName={childName} permissions={permissions} onLeave={onLeave} />
     </PermissionDraftContext>
   );
 }

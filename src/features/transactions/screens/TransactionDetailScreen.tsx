@@ -24,14 +24,14 @@ const getRows = (transaction: Transaction) =>
     ['İşlem Tarihi', transaction.formattedDate],
     ['Kanal', getChannelLabel(transaction.channel)],
     ['Durum', statusLabels[transaction.status]],
-    ['Açıklama', transaction.approvalNote ?? '-'],
+    ['Açıklama', (transaction.requiresParentAction && transaction.approvalNote) || '-'],
   ] as const;
 
 export function TransactionDetailScreen({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParamList, 'TransactionDetail'>) {
-  const { childId, transactionId } = route.params;
+  const { childId, childName, transactionId } = route.params;
   const { data, error, isFetching, refetch } = useTransactions(childId);
   const decide = useDecideTransactions(childId);
   const transaction = data?.items.find(({ id }) => id === transactionId);
@@ -57,6 +57,7 @@ export function TransactionDetailScreen({
   return (
     <Screen
       title="İşlem Detayı"
+      subtitle={childName}
       footer={
         transaction?.requiresParentAction && (
           <View style={styles.actions}>
@@ -122,6 +123,11 @@ export function TransactionDetailScreen({
               {transaction.formattedAmount}
             </AppText>
           </View>
+          {transaction.requiresParentAction && (
+            <AppText variant="bodyXSRegular" color="textMuted">
+              Kararınız yalnızca bu işlem için geçerlidir; çocuğunuzun izin ayarları değişmez.
+            </AppText>
+          )}
         </Card>
       ) : error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />

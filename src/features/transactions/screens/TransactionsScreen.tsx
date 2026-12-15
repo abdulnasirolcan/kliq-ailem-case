@@ -28,7 +28,7 @@ export function TransactionsScreen({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParamList, 'Transactions'>) {
-  const { childId } = route.params;
+  const { childId, childName } = route.params;
   const { data, error, isFetching, isRefetching, refetch } = useTransactions(childId);
   const decide = useDecideTransactions(childId);
   const [filter, setFilter] = useState<TransactionFilterKey>('ALL');
@@ -39,13 +39,14 @@ export function TransactionsScreen({
     [data, filter],
   );
   const openDetail = useCallback(
-    (transactionId: string) => navigation.navigate('TransactionDetail', { childId, transactionId }),
-    [childId, navigation],
+    (transactionId: string) =>
+      navigation.navigate('TransactionDetail', { childId, childName, transactionId }),
+    [childId, childName, navigation],
   );
 
   if (!data) {
     return (
-      <Screen title="Hesap Hareketleri" scrollable={false}>
+      <Screen title="Hesap Hareketleri" subtitle={childName} scrollable={false}>
         {error ? (
           <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
         ) : (
@@ -81,6 +82,7 @@ export function TransactionsScreen({
   return (
     <Screen
       title="Hesap Hareketleri"
+      subtitle={childName}
       scrollable={false}
       stickyHeader={<SegmentedTabs tabs={filterTabs} selected={filter} onSelect={setFilter} />}
     >

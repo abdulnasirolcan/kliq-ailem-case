@@ -42,11 +42,13 @@ export function ChildrenScreen({
     [],
   );
   const openTransactions = useCallback(
-    (childId: string) => navigation.navigate('Transactions', { childId }),
+    ({ id, fullName }: RegisteredChild) =>
+      navigation.navigate('Transactions', { childId: id, childName: fullName }),
     [navigation],
   );
   const editPermissions = useCallback(
-    (childId: string) => navigation.navigate('Permissions', { childId }),
+    ({ id, fullName }: RegisteredChild) =>
+      navigation.navigate('Permissions', { childId: id, childName: fullName }),
     [navigation],
   );
 
@@ -86,7 +88,18 @@ export function ChildrenScreen({
       }
     >
       <View style={styles.list}>
-        <AppText variant="bodySBold">Kliq Ailem</AppText>
+        <View style={styles.listHeader}>
+          <AppText variant="bodySBold">Kliq Ailem</AppText>
+          {data && (
+            <AppText
+              variant="bodySRegular"
+              color="textMuted"
+              accessibilityLabel={`${data.parentInfo.maxAllowedChildren} çocuk hakkından ${data.registeredChildren.length} tanesi kullanıldı`}
+            >
+              {data.registeredChildren.length}/{data.parentInfo.maxAllowedChildren} çocuk
+            </AppText>
+          )}
+        </View>
         {children ? (
           children.map((child) => (
             <ChildCard
@@ -131,6 +144,7 @@ export function ChildrenScreen({
 
 const styles = StyleSheet.create({
   list: { gap: spacing.l },
+  listHeader: { flexDirection: 'row', justifyContent: 'space-between' },
   footer: { gap: spacing.s },
   restriction: { textAlign: 'center' },
 });

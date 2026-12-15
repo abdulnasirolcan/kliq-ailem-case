@@ -41,7 +41,10 @@ it('izinleri düzenleye basılınca yeni çocuğun izinlerini açar', async () =
   await fireEvent.press(screen.getByText('İzinleri Düzenle'));
 
   await waitFor(() => expect(routeNames()).toEqual(['Home', 'Children', 'Permissions']));
-  expect(navigation.getCurrentRoute()?.params).toEqual({ childId: 'chd_103' });
+  expect(navigation.getCurrentRoute()?.params).toEqual({
+    childId: 'chd_103',
+    childName: 'Kerem Yılmaz',
+  });
 });
 
 it.each([

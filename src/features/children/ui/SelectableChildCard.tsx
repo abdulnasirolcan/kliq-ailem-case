@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { getAge } from '@/shared/lib';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
@@ -11,7 +12,7 @@ interface SelectableChildCardProps {
   child: AvailableChild;
   selected: boolean;
   disabled: boolean;
-  onSelect: (childId: string) => void;
+  onSelect: (child: AvailableChild) => void;
 }
 
 export const SelectableChildCard = memo(function SelectableChildCard({
@@ -27,7 +28,7 @@ export const SelectableChildCard = memo(function SelectableChildCard({
       accessibilityLabel={child.fullName}
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
-      onPress={() => onSelect(child.id)}
+      onPress={() => onSelect(child)}
       style={[styles.card, selected && styles.selected]}
     >
       <ChildAvatar fullName={child.fullName} avatarUrl={child.avatarUrl} />
@@ -36,7 +37,7 @@ export const SelectableChildCard = memo(function SelectableChildCard({
           {child.fullName}
         </AppText>
         <AppText variant="bodyXSRegular" numberOfLines={1}>
-          {child.age} yaş · TCKN {child.maskedIdentityNumber}
+          {getAge(child.birthDate)} yaş · TCKN {child.maskedIdentityNumber}
         </AppText>
       </View>
       <View style={[styles.radio, selected && styles.selectedRadio]}>

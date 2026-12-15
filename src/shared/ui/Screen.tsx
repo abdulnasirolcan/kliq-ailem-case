@@ -9,6 +9,7 @@ import { ScreenHeader } from './ScreenHeader';
 
 interface ScreenProps {
   title: string;
+  subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
   stickyHeader?: ReactNode;
@@ -19,14 +20,21 @@ const FOOTER_FADE = 42;
 
 export const useBottomInset = () => Math.max(useSafeAreaInsets().bottom, spacing.l);
 
-export function Screen({ title, children, footer, stickyHeader, scrollable = true }: ScreenProps) {
+export function Screen({
+  title,
+  subtitle,
+  children,
+  footer,
+  stickyHeader,
+  scrollable = true,
+}: ScreenProps) {
   const { top } = useSafeAreaInsets();
   const bottom = useBottomInset();
   const [footerHeight, setFooterHeight] = useState(0);
 
   return (
     <View style={[styles.container, { paddingTop: top }]}>
-      <ScreenHeader title={title} />
+      <ScreenHeader title={title} subtitle={subtitle} />
       {stickyHeader && <View style={styles.stickyHeader}>{stickyHeader}</View>}
       {scrollable ? (
         <ScrollView

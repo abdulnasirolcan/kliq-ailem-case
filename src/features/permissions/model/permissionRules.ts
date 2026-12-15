@@ -43,12 +43,35 @@ export const resolveValues = (
     Object.keys(values).map((id) => [id, isEffectivelyEnabled(id, values, parents)]),
   );
 
-export function hasChanges(
+export function getChangedIds(
   saved: PermissionValues,
   draft: PermissionValues,
   parents: PermissionParents,
-): boolean {
+): string[] {
   const current = resolveValues(draft, parents);
   const initial = resolveValues(saved, parents);
-  return Object.keys(current).some((id) => current[id] !== initial[id]);
+  return Object.keys(current).filter((id) => current[id] !== initial[id]);
+}
+
+export interface PermissionChange {
+  id: string;
+  title: string;
+  isEnabled: boolean;
+}
+
+export function describeChanges(
+  tabs: PermissionTab[],
+  saved: PermissionValues,
+  draft: PermissionValues,
+): PermissionChange[] {
+  const parents = collectParents(tabs);
+  const changedIds = new Set(getChangedIds(saved, draft, parents));
+  return tabs
+    .flatMap(({ masterToggle, permissions }) => [masterToggle, ...permissions])
+    .filter(({ id }) => changedIds.has(id))
+    .map(({ id, title }) => ({
+      id,
+      title,
+      isEnabled: isEffectivelyEnabled(id, draft, parents),
+    }));
 }
