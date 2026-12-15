@@ -1,0 +1,52 @@
+export type TransactionType = 'EXPENSE' | 'INCOME';
+export type TransactionStatus = 'COMPLETED' | 'PENDING_APPROVAL';
+export type TransactionFilterKey = 'ALL' | TransactionType | 'PENDING_APPROVAL';
+
+export interface Transaction {
+  id: string;
+  title: string;
+  category: string;
+  categoryIcon: string;
+  type: TransactionType;
+  status: TransactionStatus;
+  amount: number;
+  formattedAmount: string;
+  currency: string;
+  date: string;
+  formattedDate: string;
+  channel: string;
+  requiresParentAction: boolean;
+  approvalNote?: string;
+}
+
+export interface TransactionSummary {
+  totalIncome: number;
+  totalExpense: number;
+  pendingApprovalCount: number;
+  pendingApprovalTotal: number;
+  periodLabel: string;
+}
+
+export interface TransactionFilterTab {
+  key: TransactionFilterKey;
+  label: string;
+}
+
+export interface TransactionEmptyState {
+  illustrationKey: string;
+  title: string;
+  description: string;
+  ctaText: string;
+}
+
+export interface ChildTransactions {
+  childId: string;
+  summary: TransactionSummary;
+  filterTabs: TransactionFilterTab[];
+  items: Transaction[];
+  emptyState?: TransactionEmptyState;
+}
+
+export interface TransactionsData {
+  transactionsByChild: Record<string, ChildTransactions>;
+}
