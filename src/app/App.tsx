@@ -13,7 +13,10 @@ import { mockAdapter } from '@/mock-server';
 import { apiClient, createQueryClient } from '@/shared/api';
 import { ToastHost } from '@/shared/ui';
 
+import { ErrorBoundary } from './ErrorBoundary';
 import { RootNavigator } from './navigation/RootNavigator';
+import { OfflineNotice } from './OfflineNotice';
+import { useRefetchOnForeground } from './useRefetchOnForeground';
 
 apiClient.defaults.adapter = mockAdapter;
 
@@ -22,6 +25,7 @@ void SplashScreen.preventAutoHideAsync();
 const queryClient = createQueryClient();
 
 export function App() {
+  useRefetchOnForeground();
   const [fontsLoaded, fontError] = useFonts({
     Urbanist_400Regular,
     Urbanist_500Medium,
@@ -40,7 +44,10 @@ export function App() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="dark" />
-        <RootNavigator />
+        <ErrorBoundary onReset={() => queryClient.clear()}>
+          <RootNavigator />
+        </ErrorBoundary>
+        <OfflineNotice />
         <ToastHost />
       </QueryClientProvider>
     </SafeAreaProvider>
