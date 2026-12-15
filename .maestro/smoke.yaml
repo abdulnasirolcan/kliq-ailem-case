@@ -1,0 +1,159 @@
+appId: host.exp.Exponent
+---
+- stopApp
+- openLink: exp://127.0.0.1:8081?__expo_disable_fab=1&__expo_disable_onboarding=1
+- extendedWaitUntil:
+    visible:
+      id: menu-family
+    timeout: 60000
+- tapOn:
+    id: menu-family
+- extendedWaitUntil:
+    visible: Devam Et|Kliq Aileme Ekle
+    timeout: 8000
+- runFlow:
+    when:
+      visible:
+        id: onboarding-next
+    commands:
+      - waitForAnimationToEnd
+      - takeScreenshot: 01-onboarding
+      - tapOn:
+          id: onboarding-next
+      - waitForAnimationToEnd
+      - takeScreenshot: 02-onboarding
+      - tapOn:
+          id: onboarding-next
+      - waitForAnimationToEnd
+      - takeScreenshot: 03-onboarding
+      - tapOn:
+          id: onboarding-next
+- runFlow:
+    when:
+      visible:
+        id: add-child
+    commands:
+      - tapOn:
+          id: add-child
+- extendedWaitUntil:
+    visible:
+      id: select-chd_103
+    timeout: 5000
+- tapOn:
+    id: select-chd_104
+- waitForAnimationToEnd
+- takeScreenshot: 04-add-child
+- tapOn:
+    id: submit-child
+- extendedWaitUntil:
+    visible: Çocuk Ekleme İşlemi Başarısız
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 05-add-error
+- tapOn:
+    id: dialog-secondary
+- tapOn:
+    id: select-chd_103
+- tapOn:
+    id: submit-child
+- extendedWaitUntil:
+    visible: Çocuk Ekleme İşlemi Başarılı
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 06-add-success
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible:
+      id: child-chd_103
+    timeout: 5000
+- tapOn:
+    id: child-chd_101
+- waitForAnimationToEnd
+- takeScreenshot: 07-children
+
+- tapOn:
+    id: transactions-chd_101
+- extendedWaitUntil:
+    visible:
+      id: summary-bar
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 08-transactions
+- tapOn:
+    id: transaction-trx_9001
+- waitForAnimationToEnd
+- takeScreenshot: 09-transaction-detail
+- tapOn:
+    id: approve
+- extendedWaitUntil:
+    visible:
+      id: toast
+    timeout: 5000
+- takeScreenshot: 10-approved
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+- tapOn:
+    id: tab-PENDING_APPROVAL
+- tapOn:
+    id: approve-all
+- waitForAnimationToEnd
+- takeScreenshot: 11-approve-all
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible: İşlem Bulunamadı|Onay bekleyen.*|.*bulunm.*
+    timeout: 5000
+- takeScreenshot: 12-no-pending
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+- tapOn:
+    id: back
+
+- tapOn:
+    id: permissions-chd_101
+- extendedWaitUntil:
+    visible:
+      id: perm_money_transfer
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 13-account-permissions
+- tapOn:
+    id: perm_money_transfer
+- waitForAnimationToEnd
+- takeScreenshot: 14-confirm-enable
+- tapOn:
+    id: dialog-primary
+- tapOn:
+    id: back
+- waitForAnimationToEnd
+- takeScreenshot: 15-unsaved
+- tapOn:
+    id: dialog-primary
+- tapOn:
+    id: tab-CARD_PERMISSIONS
+- waitForAnimationToEnd
+- takeScreenshot: 16-card-permissions
+- tapOn:
+    id: perm_card_active
+- waitForAnimationToEnd
+- takeScreenshot: 17-card-frozen
+- tapOn:
+    id: perm_card_active
+- tapOn:
+    id: save-permissions
+- waitForAnimationToEnd
+- takeScreenshot: 18-save
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible:
+      id: toast
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: 19-saved
