@@ -1,14 +1,13 @@
 import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { AddChildScreen } from '@/features/children/AddChildScreen';
-import { ChildrenScreen } from '@/features/children/ChildrenScreen';
-import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
-import { PermissionsScreen } from '@/features/permissions/PermissionsScreen';
-import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
-import { colors } from '@/theme';
-
-import type { RootStackParamList } from './types';
+import { AddChildScreen, ChildrenScreen } from '@/features/children';
+import { HomeScreen } from '@/features/home';
+import { OnboardingScreen } from '@/features/onboarding';
+import { PermissionsScreen } from '@/features/permissions';
+import { TransactionDetailScreen, TransactionsScreen } from '@/features/transactions';
+import type { RootStackParamList } from '@/shared/navigation/types';
+import { colors } from '@/shared/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -20,11 +19,13 @@ const theme: Theme = {
 export function RootNavigator() {
   return (
     <NavigationContainer theme={theme}>
-      <Stack.Navigator initialRouteName="Children" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="Children" component={ChildrenScreen} />
         <Stack.Screen name="AddChild" component={AddChildScreen} />
         <Stack.Screen name="Transactions" component={TransactionsScreen} />
+        <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
         <Stack.Screen name="Permissions" component={PermissionsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
