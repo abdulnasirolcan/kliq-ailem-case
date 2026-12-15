@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient } from '@/shared/api';
+import { apiClient, useExclusiveMutation } from '@/shared/api';
 
 import type { ApprovalDecision, ChildTransactions } from '../model/types';
 
@@ -21,7 +21,8 @@ interface DecisionRequest {
 
 export function useDecideTransactions(childId: string) {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useExclusiveMutation({
+    mutationKey: ['decide-transactions', childId],
     mutationFn: async (request: DecisionRequest) =>
       (
         await apiClient.post<ChildTransactions>(

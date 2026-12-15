@@ -7,7 +7,7 @@ const setup = async (childId: string) => {
     { name: 'Children' },
     { name: 'Transactions', params: { childId } },
   ]);
-  await screen.findByTestId('tab-ALL', {}, { timeout: 3000 });
+  await screen.findByTestId('tab-ALL');
   return result;
 };
 
@@ -34,7 +34,7 @@ it('toplu onaydan sonra özet güncellenir ve onay alanı kaybolur', async () =>
   await fireEvent.press(screen.getByTestId('approve-all'));
   await fireEvent.press(screen.getByTestId('dialog-primary'));
 
-  await waitFor(() => expect(screen.queryByTestId('approve-all')).toBeNull(), { timeout: 3000 });
+  await waitFor(() => expect(screen.queryByTestId('approve-all')).toBeNull());
   expect(screen.getByText(/1\.169,25 TL/)).toBeOnTheScreen();
 });
 
@@ -43,9 +43,7 @@ it('detaydan reddedilen işlem listede reddedildi görünür', async () => {
   await fireEvent.press(screen.getByTestId('transaction-trx_9001'));
   await fireEvent.press(await screen.findByTestId('reject'));
 
-  await waitFor(() => expect(navigation.getCurrentRoute()?.name).toBe('Transactions'), {
-    timeout: 3000,
-  });
-  expect(screen.getByText('Reddedildi')).toBeOnTheScreen();
+  await waitFor(() => expect(navigation.getCurrentRoute()?.name).toBe('Transactions'));
+  expect(await screen.findByText('Reddedildi')).toBeOnTheScreen();
   expect(screen.getByText('1 işlem onay bekliyor')).toBeOnTheScreen();
 });

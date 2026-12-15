@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient } from '@/shared/api';
+import { apiClient, useExclusiveMutation } from '@/shared/api';
 
 import type { ChildrenData, ResultModalContent } from '../model/types';
 
@@ -15,7 +15,8 @@ export const useChildren = () =>
 
 export function useAddChild() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useExclusiveMutation({
+    mutationKey: ['add-child'],
     mutationFn: async (childId: string) =>
       (await apiClient.post<ResultModalContent>('/children', { childId })).data,
     onSuccess: ({ type }) => {
@@ -26,7 +27,8 @@ export function useAddChild() {
 
 export function useRemoveChild() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useExclusiveMutation({
+    mutationKey: ['remove-child'],
     mutationFn: async (childId: string) => {
       await apiClient.delete(`/children/${childId}`);
     },

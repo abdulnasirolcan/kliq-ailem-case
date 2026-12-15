@@ -51,9 +51,7 @@ it('onaylanınca kaydeder, bildirim gösterir ve butonu pasifleştirir', async (
   await press('save-permissions');
   await press('dialog-primary');
 
-  expect(
-    await screen.findByText('Değişiklikler Kaydedildi', {}, { timeout: 3000 }),
-  ).toBeOnTheScreen();
+  expect(await screen.findByText('Değişiklikler Kaydedildi')).toBeOnTheScreen();
   expect(screen.getByTestId('save-permissions')).toBeDisabled();
   expect(screen.getByTestId('perm_qr_operations')).not.toBeChecked();
 });

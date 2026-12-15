@@ -8,12 +8,12 @@ const addChild = async (childId: string) => {
     { name: 'Children' },
     { name: 'AddChild' },
   ]);
-  await fireEvent.press(await screen.findByTestId(`select-${childId}`, {}, { timeout: 3000 }));
+  await fireEvent.press(await screen.findByTestId(`select-${childId}`));
   await fireEvent.press(screen.getByTestId('submit-child'));
   return result;
 };
 
-const findText = (text: string) => screen.findByText(text, {}, { timeout: 3000 });
+const findText = (text: string) => screen.findByText(text);
 
 it('çocuk seçilmeden buton pasiftir', async () => {
   await renderWithNavigation([{ name: 'AddChild' }]);
@@ -22,7 +22,7 @@ it('çocuk seçilmeden buton pasiftir', async () => {
 
 it('istek sürerken ikinci gönderimi engeller', async () => {
   await addChild('chd_103');
-  expect(screen.getByTestId('submit-child')).toBeDisabled();
+  await waitFor(() => expect(screen.getByTestId('submit-child')).toBeDisabled());
   await findText('Çocuk Ekleme İşlemi Başarılı');
 });
 
@@ -32,7 +32,7 @@ it('başarıdan sonra ekleme adımını yığından çıkarır', async () => {
   await fireEvent.press(screen.getByText('Çocuklarıma Git'));
 
   await waitFor(() => expect(routeNames()).toEqual(['Home', 'Children']));
-  expect(await screen.findByTestId('child-chd_103', {}, { timeout: 3000 })).toBeOnTheScreen();
+  expect(await screen.findByTestId('child-chd_103')).toBeOnTheScreen();
 });
 
 it('izinleri düzenleye basılınca yeni çocuğun izinlerini açar', async () => {

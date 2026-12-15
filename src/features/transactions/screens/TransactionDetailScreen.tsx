@@ -52,7 +52,7 @@ export function TransactionDetailScreen({
           }),
       },
     );
-  const pendingDecision = decide.isPending ? decide.variables.decision : null;
+  const pendingDecision = decide.isPending ? decide.variables?.decision : null;
 
   return (
     <Screen
