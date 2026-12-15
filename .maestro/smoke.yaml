@@ -79,6 +79,7 @@ appId: host.exp.Exponent
       id: summary-bar
     timeout: 5000
 - waitForAnimationToEnd
+- assertVisible: Can Yılmaz
 - takeScreenshot: 08-transactions
 - tapOn:
     id: transaction-trx_9001
@@ -121,6 +122,7 @@ appId: host.exp.Exponent
       id: perm_money_transfer
     timeout: 5000
 - waitForAnimationToEnd
+- assertVisible: Can Yılmaz
 - takeScreenshot: 13-account-permissions
 - tapOn:
     id: perm_money_transfer
@@ -147,6 +149,7 @@ appId: host.exp.Exponent
 - tapOn:
     id: save-permissions
 - waitForAnimationToEnd
+- assertVisible: Açılacak
 - takeScreenshot: 18-save
 - tapOn:
     id: dialog-primary

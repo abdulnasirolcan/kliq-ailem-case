@@ -101,7 +101,30 @@ Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekra
 
 ## 3. İnisiyatifler ve varsayımlar
 
-**Figma ile JSON'un ayrıştığı yerlerde** görsel dil (ölçü, renk, tipografi, bileşen) Figma'dan; içerik ve yapı görev dokümanı ile JSON'dan alındı:
+### Eksik görüp tamamladıklarım
+
+| Eksik                                                             | Neden önemli                                           | Çözüm                                                                                               |
+| ----------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Hareket ve izin ekranlarında hangi çocuğun seçili olduğu yazmıyor | Birden fazla çocukta yanlış çocuğa yetki verilebilir   | Başlığın altında çocuğun adı                                                                        |
+| Onay bekleyen işlem, hareketlere girmeden görünmüyor              | Veli bekleyen onayı kaçırır                            | Çocuk kartında "2 onay" rozeti                                                                      |
+| Onayın bakiyeye etkisi tanımlı değil                              | Özet ile bakiye birbirini tutmaz                       | JSON'da bakiye = gelen − tamamlanan harcama; onaylanan tutar düşer, bakiye yetmezse onay reddedilir |
+| Tek işlem onayı ve ret yok                                        | Veli yalnızca birini onaylamak isteyebilir             | Detay ekranında Onayla / Reddet, `REJECTED` durumu                                                  |
+| Onayın izinleri etkileyip etkilemediği belirsiz                   | E-ticaret izni kapalıyken gelen işlem onaylanabiliyor  | Kararın yalnızca o işlem için geçerli olduğu yazılır                                                |
+| Kaydetme onayı neyin değiştiğini söylemiyor                       | Değişiklik diğer sekmede ya da bağımlı izinde olabilir | Açılacak ve kapanacak izinlerin listesi                                                             |
+| JSON'daki `age` zamanla eskiyor                                   | 18 yaş sınırı bu ürünün temel kuralı                   | Yaş `birthDate`'ten hesaplanır (Kerem bu yüzden 12 değil 13 görünür)                                |
+| Kaldırılan çocuğun geri dönüşü yok                                | Yanlışlıkla kaldırma mümkün                            | Hesabıyla yeniden eklenebilir; güvenlik için izinleri kapalı başlar                                 |
+| Çocuk sınırı ancak dolunca anlaşılıyor                            | Kullanıcı butonun neden pasif olduğunu bilmez          | "2/4 çocuk" sayacı ve pasif butonda açıklama                                                        |
+| Hata kodu verilmiş ama yeri belirsiz                              | Şube ya da destek kodu sorar                           | Hata modalında "Hata kodu: ERR-CHD-409"                                                             |
+| Kartı olmayan çocukta kart izinleri                               | Olmayan karta izin verilmiş gibi görünür               | Seçimlerin kart açılınca geçerli olacağı notu                                                       |
+| İzinlerin ne zaman değiştiği görünmüyor                           | `lastUpdatedAt` verilmiş, tasarımda yok                | "Son güncelleme" satırı                                                                             |
+| Sonucu belirsiz istek (yanıt yolda kaybolursa)                    | Aynı işlem iki kez onaylanabilir                       | Sunucu 409 döner, uygulama gerçek durumu yeniden alır                                               |
+| Uygulamaya geri dönünce veri eski kalıyor                         | React Query bunu React Native'de kendiliğinden yapmaz  | Öne gelince, bir dakikadan eski veriler yenilenir                                                   |
+| Çevrimdışı durum                                                  | Kullanıcı sorunun kendi bağlantısında olduğunu bilmez  | Üstte "İnternet bağlantınız yok" uyarısı                                                            |
+| Beklenmeyen render hatası                                         | Beyaz ekranda kalınır                                  | Ana ekrana dönüş sunan `ErrorBoundary`                                                              |
+
+### Figma ile JSON'un ayrıştığı yerler
+
+Görsel dil (ölçü, renk, tipografi, bileşen) Figma'dan; içerik ve yapı görev dokümanı ile JSON'dan alındı:
 
 | Konu               | Figma                   | Uygulama                                          |
 | ------------------ | ----------------------- | ------------------------------------------------- |
@@ -111,16 +134,18 @@ Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekra
 | İzinler            | 3 sekme, limit alanları | JSON'daki 2 sekme; limit verisi olmadığı için yok |
 | 3. tanıtım görseli | Yok                     | Figma'daki bilgi illüstrasyonu kullanıldı         |
 
-**Dokümanda netleşmeyen noktalar:**
+### Varsayımlar
 
-- **Yeni eklenen çocuk:** Hesap bilgisi JSON'da yok, bu yüzden "Hesap hazırlanıyor" görünür. İzin kaydı da olmadığından tüm izinler **kapalı** başlar; finansal yetki veli açmadan verilmez.
-- **İşlem onayı:** Tek tek onay/ret için detay ekranı eklendi, toplu onay ayrıca teyit ister. Ret için `REJECTED` durumu tanımlandı. Özet, sahte sunucuda yeniden hesaplanır; bakiye değişmez, çünkü kesinleşme kuralı tanımlı değil.
+- **Yeni eklenen çocuk:** Hesap bilgisi JSON'da yok, bu yüzden "Hesap hazırlanıyor" görünür. İzin kaydı da olmadığından tüm izinler **kapalı** başlar; finansal yetki veli açmadan verilmez. İzin kaydı bulunmayan Zeynep için de aynısı geçerlidir.
+- **Bloke tutar:** Hangi işleme ait olduğu verilmediğinden, bekleyen onay tutarını aşmadıkça korunur.
 - **Çocuk kaldırma:** Teyit istenir ve hesapta bakiye varsa belirtilir.
 - **Tanıtım:** Yalnızca ilk girişte gösterilir ve bu bilgi cihazda saklanır.
 - **Yaş sınırı hatası:** Tekrar denemek sonucu değiştirmeyeceği için yalnızca "Anladım" seçeneği vardır.
 - **Kapsam dışı öğeler** (Western Union, Hesaplarım vb.) ana ekranda durur ve dokununca bilgi mesajı gösterir.
 
-**Gerçek ürüne geçerken eklenecekler:** kimlik doğrulama ve token yenileme, sertifika sabitleme, hata izleme, para transferi ve işlem onayı için ikinci doğrulama, çoklu dil.
+### Bilinçli olarak yapılmayanlar
+
+Arka uç ya da ürün kararı gerektirdiği için eklenmedi; gerçek ürüne geçerken ilk sıradadır: kimlik doğrulama ve token yenileme, onay ve para transferi için ikinci doğrulama, anlık bildirim, sertifika sabitleme, ekran görüntüsü koruması, hata izleme servisi, çoklu dil.
 
 ## 4. Ekran görüntüleri
 
@@ -132,6 +157,6 @@ Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekra
 | ------------------------------------- | ----------------------------------------- | ----------------------------------------------- | --------------------------------------- |
 | ![](docs/screenshots/07-children.png) | ![](docs/screenshots/08-transactions.png) | ![](docs/screenshots/09-transaction-detail.png) | ![](docs/screenshots/12-no-pending.png) |
 
-| Hesap yetkileri                                  | Onay isteyen izin                           | Dondurulmuş kart                         | Kaydedildi                         |
-| ------------------------------------------------ | ------------------------------------------- | ---------------------------------------- | ---------------------------------- |
-| ![](docs/screenshots/13-account-permissions.png) | ![](docs/screenshots/14-confirm-enable.png) | ![](docs/screenshots/17-card-frozen.png) | ![](docs/screenshots/19-saved.png) |
+| Hesap yetkileri                                  | Onay isteyen izin                           | Değişiklik özeti                            | Kaydedildi                         |
+| ------------------------------------------------ | ------------------------------------------- | ------------------------------------------- | ---------------------------------- |
+| ![](docs/screenshots/13-account-permissions.png) | ![](docs/screenshots/14-confirm-enable.png) | ![](docs/screenshots/18-change-summary.png) | ![](docs/screenshots/19-saved.png) |
