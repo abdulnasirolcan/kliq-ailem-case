@@ -1,0 +1,87 @@
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { create } from 'zustand';
+
+import CheckCircle from '@/shared/assets/icons/check-circle.svg';
+import CloseSquare from '@/shared/assets/icons/close-square.svg';
+import { colors, radius, spacing } from '@/shared/theme';
+
+import { AppText } from './AppText';
+
+interface ToastContent {
+  type: 'SUCCESS' | 'ERROR' | 'INFO';
+  title: string;
+  message?: string;
+}
+
+const VISIBLE_MS = 4000;
+
+const useToastStore = create<{ current: (ToastContent & { id: number }) | null }>(() => ({
+  current: null,
+}));
+
+let nextId = 0;
+
+export const showToast = (content: ToastContent) =>
+  useToastStore.setState({ current: { ...content, id: ++nextId } });
+
+export const hideToast = () => useToastStore.setState({ current: null });
+
+export function ToastHost() {
+  const toast = useToastStore((state) => state.current);
+  const { top } = useSafeAreaInsets();
+  const id = toast?.id;
+
+  useEffect(() => {
+    if (id === undefined) return;
+    const timer = setTimeout(hideToast, VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [id]);
+
+  if (!toast) return null;
+
+  return (
+    <Animated.View
+      key={toast.id}
+      testID="toast"
+      entering={FadeInUp}
+      exiting={FadeOutUp}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={[styles.toast, styles[toast.type], { top: top + spacing.l }]}
+    >
+      {toast.type === 'SUCCESS' && <CheckCircle />}
+      <View style={styles.texts}>
+        <AppText variant="bodyMBold">{toast.title}</AppText>
+        {toast.message && <AppText variant="bodySRegular">{toast.message}</AppText>}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Bildirimi kapat"
+        hitSlop={12}
+        onPress={hideToast}
+      >
+        <CloseSquare />
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  toast: {
+    position: 'absolute',
+    left: spacing.l,
+    right: spacing.l,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.s,
+    padding: spacing.m,
+    borderRadius: radius.s * 2,
+  },
+  SUCCESS: { backgroundColor: colors.primaryGlow },
+  ERROR: { backgroundColor: '#FFC9CA' },
+  INFO: { backgroundColor: colors.badge },
+  texts: { flex: 1 },
+});

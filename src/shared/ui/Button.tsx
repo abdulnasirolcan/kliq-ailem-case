@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -13,6 +13,7 @@ interface ButtonProps {
   size?: 'large' | 'medium';
   disabled?: boolean;
   loading?: boolean;
+  testID?: string;
 }
 
 const labelColor = { primary: 'text', outline: 'text', danger: 'error' } as const;
@@ -24,11 +25,13 @@ export function Button({
   size = 'large',
   disabled = false,
   loading = false,
+  testID,
 }: ButtonProps) {
   const color = disabled ? 'textDisabled' : labelColor[variant];
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}

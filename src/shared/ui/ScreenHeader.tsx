@@ -1,8 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import ArrowLeft from '@/assets/icons/arrow-left.svg';
-import { spacing } from '@/theme';
+import ArrowLeft from '@/shared/assets/icons/arrow-left.svg';
+import { spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -14,6 +14,7 @@ export function ScreenHeader({ title }: { title: string }) {
       <View style={styles.side}>
         {navigation.canGoBack() && (
           <Pressable
+            testID="back"
             accessibilityRole="button"
             accessibilityLabel="Geri"
             hitSlop={12}

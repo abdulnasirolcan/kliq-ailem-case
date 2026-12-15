@@ -7,7 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, radius } from '@/theme';
+import { colors, radius } from '@/shared/theme';
 
 interface SkeletonProps {
   height: number;
