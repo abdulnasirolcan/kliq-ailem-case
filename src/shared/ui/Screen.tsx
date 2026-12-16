@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/shared/theme';
 
@@ -20,7 +20,11 @@ interface ScreenProps {
 
 const FOOTER_FADE = 42;
 
-export const useBottomInset = () => Math.max(useSafeAreaInsets().bottom, spacing.l);
+export function useBottomInset() {
+  const { bottom } = useSafeAreaInsets();
+  const insetWithoutKeyboard = Math.min(bottom, initialWindowMetrics?.insets.bottom ?? bottom);
+  return Math.max(insetWithoutKeyboard, spacing.l);
+}
 
 export function Screen({
   title,
@@ -39,10 +43,7 @@ export function Screen({
   );
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.container}
-    >
+    <KeyboardAvoidingView behavior="padding" style={styles.container}>
       <View style={[styles.container, { paddingTop: top }]}>
         <ScreenHeader title={title} subtitle={subtitle} action={headerAction} />
         {stickyHeader && <View style={styles.stickyHeader}>{stickyHeader}</View>}
