@@ -7,6 +7,7 @@ export * from './DateField';
 export * from './Dialog';
 export * from './EmptyState';
 export * from './ErrorState';
+export * from './RadioRow';
 export * from './Screen';
 export * from './SegmentedTabs';
 export * from './Skeleton';

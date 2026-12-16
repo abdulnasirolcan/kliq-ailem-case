@@ -173,33 +173,41 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
               Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.
             </AppText>
           )}
-          <Card>
-            <PermissionRow
-              key={tab.masterToggle.id}
-              permission={tab.masterToggle}
-              onConfirmEnable={confirmEnable}
-            />
-          </Card>
-          {masterLimits?.map((limit) => (
-            <Card key={limit.id} style={styles.limit}>
-              <LimitField limit={limit} />
-            </Card>
-          ))}
-          <View style={styles.section}>
-            <AppText variant="bodySBold">{tab.tabTitle}</AppText>
-            <Card style={styles.permissions}>
-              {tab.permissions.map((permission) => (
-                <Fragment key={permission.id}>
-                  <PermissionRow permission={permission} onConfirmEnable={confirmEnable} />
-                  {tab.limits
-                    ?.filter(({ permissionId }) => permissionId === permission.id)
-                    .map((limit) => (
-                      <LimitField key={limit.id} limit={limit} hiddenWhenOff />
-                    ))}
-                </Fragment>
+          {tab.cardSummary?.isCancelled ? (
+            <AppText variant="bodySRegular" color="textMuted">
+              Bu kart iptal edildi; izinleri ve limiti değiştirilemez.
+            </AppText>
+          ) : (
+            <>
+              <Card>
+                <PermissionRow
+                  key={tab.masterToggle.id}
+                  permission={tab.masterToggle}
+                  onConfirmEnable={confirmEnable}
+                />
+              </Card>
+              {masterLimits?.map((limit) => (
+                <Card key={limit.id} style={styles.limit}>
+                  <LimitField limit={limit} />
+                </Card>
               ))}
-            </Card>
-          </View>
+              <View style={styles.section}>
+                <AppText variant="bodySBold">{tab.tabTitle}</AppText>
+                <Card style={styles.permissions}>
+                  {tab.permissions.map((permission) => (
+                    <Fragment key={permission.id}>
+                      <PermissionRow permission={permission} onConfirmEnable={confirmEnable} />
+                      {tab.limits
+                        ?.filter(({ permissionId }) => permissionId === permission.id)
+                        .map((limit) => (
+                          <LimitField key={limit.id} limit={limit} hiddenWhenOff />
+                        ))}
+                    </Fragment>
+                  ))}
+                </Card>
+              </View>
+            </>
+          )}
           <AppText variant="bodyXSRegular" color="textMuted" style={styles.updatedAt}>
             Son güncelleme: {formatDateTime(lastUpdatedAt)}
           </AppText>

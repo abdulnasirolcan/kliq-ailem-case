@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
-import type { ChildPermissions, PermissionUpdate } from '../model/types';
+import type { CardCancellation, ChildPermissions, PermissionUpdate } from '../model/types';
 
 export const usePermissions = (childId: string) =>
   useQuery({
@@ -17,6 +17,24 @@ export function useSavePermissions(childId: string) {
     mutationKey: ['save-permissions', childId],
     mutationFn: async (update: PermissionUpdate) =>
       (await apiClient.put<ChildPermissions>(`/children/${childId}/permissions`, update)).data,
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.permissions(childId), updated);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.children });
+    },
+  });
+}
+
+export function useCancelCard(childId: string) {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['cancel-card', childId],
+    mutationFn: async ({ cardId, reason }: CardCancellation) =>
+      (
+        await apiClient.post<ChildPermissions>(
+          `/children/${childId}/cards/${cardId}/cancellation`,
+          { reason },
+        )
+      ).data,
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.permissions(childId), updated);
       void queryClient.invalidateQueries({ queryKey: queryKeys.children });

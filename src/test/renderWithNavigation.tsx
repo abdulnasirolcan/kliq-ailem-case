@@ -5,7 +5,7 @@ import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AddChildScreen, ChildrenScreen, InviteChildScreen } from '@/features/children';
-import { PermissionsScreen } from '@/features/permissions';
+import { CancelCardScreen, PermissionsScreen } from '@/features/permissions';
 import { TransactionDetailScreen, TransactionsScreen } from '@/features/transactions';
 import { SendAllowanceScreen } from '@/features/wallet';
 import { createQueryClient } from '@/shared/api';
@@ -43,6 +43,7 @@ export async function renderWithNavigation(routes: Route[]) {
             <Stack.Screen name="Transactions" component={TransactionsScreen} />
             <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
             <Stack.Screen name="Permissions" component={PermissionsScreen} />
+            <Stack.Screen name="CancelCard" component={CancelCardScreen} />
             <Stack.Screen name="SendAllowance" component={SendAllowanceScreen} />
           </Stack.Navigator>
         </NavigationContainer>

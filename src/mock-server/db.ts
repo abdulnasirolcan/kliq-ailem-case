@@ -16,6 +16,7 @@ interface MockDb {
   transactions: TransactionsData;
   permissions: PermissionsData;
   wallet: Omit<Wallet, 'fullName'>;
+  cancelledCardIds: string[];
 }
 
 const createDb = (): MockDb =>
@@ -26,6 +27,7 @@ const createDb = (): MockDb =>
       transactions: transactionsJson,
       permissions: permissionsJson,
       wallet: walletJson,
+      cancelledCardIds: [],
     }),
   ) as MockDb;
 

@@ -16,6 +16,14 @@ export interface PermissionCardSummary {
   cardName: string;
   maskedNumber: string;
   badge: string;
+  isCancelled?: boolean;
+}
+
+export type CardCancelReason = 'LOST' | 'STOLEN' | 'UNUSED';
+
+export interface CardCancellation {
+  cardId: string;
+  reason: CardCancelReason;
 }
 
 export interface SpendingLimit {

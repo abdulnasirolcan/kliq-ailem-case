@@ -1,4 +1,5 @@
 import type {
+  CardCancelReason,
   ChildPermissions,
   PermissionTab,
   PermissionUpdate,
@@ -73,12 +74,22 @@ const loadPermissions = (childId: string): ChildPermissions => {
     : withExtras(permissions);
 };
 
+const applyCancellation = (tab: PermissionTab): PermissionTab => {
+  if (!tab.cardSummary || !db.cancelledCardIds.includes(tab.cardSummary.cardId)) return tab;
+  return {
+    ...tab,
+    cardSummary: { ...tab.cardSummary, isCancelled: true },
+    masterToggle: { ...tab.masterToggle, isEnabled: false },
+    permissions: tab.permissions.map((permission) => ({ ...permission, isEnabled: false })),
+  };
+};
+
 export const getPermissions = (childId: string): ChildPermissions => {
   const permissions = loadPermissions(childId);
   const dailyLimit = findChild(childId)?.account?.card.dailyLimit;
   return {
     ...permissions,
-    tabs: permissions.tabs.map((tab) => ({
+    tabs: permissions.tabs.map(applyCancellation).map((tab) => ({
       ...tab,
       limits: tab.limits?.map((limit) =>
         limit.id === CARD_LIMIT_ID && dailyLimit !== undefined
@@ -123,5 +134,29 @@ export const savePermissions = (
   const card = findChild(childId)?.account?.card;
   const cardLimit = amounts[CARD_LIMIT_ID];
   if (card && cardLimit !== undefined) card.dailyLimit = cardLimit;
+  return getPermissions(childId);
+};
+
+const cancelReasons: CardCancelReason[] = ['LOST', 'STOLEN', 'UNUSED'];
+
+export const cancelCard = (
+  childId: string,
+  cardId: string,
+  reason: CardCancelReason,
+): ChildPermissions => {
+  const hasCard = getPermissions(childId).tabs.some(
+    ({ cardSummary }) => cardSummary?.cardId === cardId,
+  );
+  if (!hasCard) throw new HttpError(404, 'CARD_NOT_FOUND', 'Kart bulunamadı.');
+  if (!cancelReasons.includes(reason)) {
+    throw new HttpError(422, 'INVALID_REASON', 'İptal nedeni seçin.');
+  }
+  if (db.cancelledCardIds.includes(cardId)) {
+    throw new HttpError(409, 'ALREADY_CANCELLED', 'Bu kart daha önce iptal edilmiş.');
+  }
+
+  db.cancelledCardIds.push(cardId);
+  const card = findChild(childId)?.account?.card;
+  if (card?.cardId === cardId) card.cardStatus = 'CANCELLED';
   return getPermissions(childId);
 };

@@ -13,7 +13,12 @@ export function ChildAccountDetails({ account }: { account: ChildAccount }) {
     ['Bloke Tutar', formatCurrency(account.blockedAmount)],
     ['Şube', account.branchName],
     ['Hesap No', account.accountNumber],
-    ['Kart No', account.card.maskedCardNumber],
+    [
+      'Kart No',
+      account.card.cardStatus === 'CANCELLED'
+        ? `${account.card.maskedCardNumber} (İptal)`
+        : account.card.maskedCardNumber,
+    ],
     ['Günlük Kart Limiti', formatCurrency(account.card.dailyLimit)],
   ] as const;
 

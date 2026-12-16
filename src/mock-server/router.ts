@@ -1,10 +1,10 @@
 import type { ChildInvitation } from '@/features/children';
 import type { ApprovalDecision } from '@/features/transactions';
-import type { PermissionUpdate } from '@/features/permissions';
+import type { CardCancelReason, PermissionUpdate } from '@/features/permissions';
 
 import { db } from './db';
 import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
-import { getPermissions, savePermissions } from './handlers/permissions';
+import { cancelCard, getPermissions, savePermissions } from './handlers/permissions';
 import { decideTransactions, getTransactions } from './handlers/transactions';
 import { getWallet, sendAllowance } from './handlers/wallet';
 import { HttpError } from './HttpError';
@@ -12,7 +12,7 @@ import { HttpError } from './HttpError';
 interface Route {
   method: string;
   path: RegExp;
-  handle: (id: string, body: unknown) => unknown;
+  handle: (id: string, body: unknown, subId: string) => unknown;
 }
 
 const routes: Route[] = [
@@ -45,6 +45,12 @@ const routes: Route[] = [
   },
   { method: 'get', path: /^\/children\/([^/]+)\/permissions$/, handle: getPermissions },
   {
+    method: 'post',
+    path: /^\/children\/([^/]+)\/cards\/([^/]+)\/cancellation$/,
+    handle: (childId, body, cardId) =>
+      cancelCard(childId, cardId, (body as { reason: CardCancelReason }).reason),
+  },
+  {
     method: 'put',
     path: /^\/children\/([^/]+)\/permissions$/,
     handle: (childId, body) => savePermissions(childId, body as PermissionUpdate),
@@ -54,7 +60,7 @@ const routes: Route[] = [
 export function handleRequest(method: string, url: string, body: unknown): unknown {
   for (const route of routes) {
     const match = route.method === method ? route.path.exec(url) : null;
-    if (match) return route.handle(match[1] ?? '', body);
+    if (match) return route.handle(match[1] ?? '', body, match[2] ?? '');
   }
   throw new HttpError(404, 'ROUTE_NOT_FOUND', 'İstenen kaynak bulunamadı.');
 }

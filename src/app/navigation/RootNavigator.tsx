@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AddChildScreen, ChildrenScreen, InviteChildScreen } from '@/features/children';
 import { HomeScreen } from '@/features/home';
 import { OnboardingScreen } from '@/features/onboarding';
-import { PermissionsScreen } from '@/features/permissions';
+import { CancelCardScreen, PermissionsScreen } from '@/features/permissions';
 import { TransactionDetailScreen, TransactionsScreen } from '@/features/transactions';
 import { SendAllowanceScreen } from '@/features/wallet';
 import type { RootStackParamList } from '@/shared/navigation/types';
@@ -29,6 +29,7 @@ export function RootNavigator() {
         <Stack.Screen name="Transactions" component={TransactionsScreen} />
         <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
         <Stack.Screen name="Permissions" component={PermissionsScreen} />
+        <Stack.Screen name="CancelCard" component={CancelCardScreen} />
         <Stack.Screen name="SendAllowance" component={SendAllowanceScreen} />
       </Stack.Navigator>
     </NavigationContainer>

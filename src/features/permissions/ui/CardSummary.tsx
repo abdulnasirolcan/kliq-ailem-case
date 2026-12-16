@@ -11,7 +11,17 @@ interface CardSummaryProps {
   isActive: boolean;
 }
 
+const getStatus = (isCancelled: boolean, isActive: boolean) => {
+  if (isCancelled) return { label: 'İPTAL', color: 'error' } as const;
+  return isActive
+    ? ({ label: 'AKTİF', color: 'surface' } as const)
+    : ({ label: 'PASİF', color: 'textMuted' } as const);
+};
+
 export function CardSummary({ card, isActive }: CardSummaryProps) {
+  const isCancelled = card.isCancelled === true;
+  const { label, color } = getStatus(isCancelled, isActive);
+
   return (
     <Card style={styles.card}>
       <View style={styles.plastic}>
@@ -26,9 +36,11 @@ export function CardSummary({ card, isActive }: CardSummaryProps) {
           {card.maskedNumber}
         </AppText>
       </View>
-      <View style={[styles.badge, isActive && styles.activeBadge]}>
-        <AppText variant="bodyXSBold" color={isActive ? 'surface' : 'textMuted'}>
-          {isActive ? 'AKTİF' : 'PASİF'}
+      <View
+        style={[styles.badge, isActive && styles.activeBadge, isCancelled && styles.cancelledBadge]}
+      >
+        <AppText variant="bodyXSBold" color={color}>
+          {label}
         </AppText>
       </View>
     </Card>
@@ -61,4 +73,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.disabled,
   },
   activeBadge: { backgroundColor: colors.info },
+  cancelledBadge: { backgroundColor: colors.errorSoft },
 });
