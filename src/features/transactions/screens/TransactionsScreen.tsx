@@ -21,9 +21,9 @@ import {
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
 import { ALL_DATES, filterTransactions, getPendingIds } from '../model/filterTransactions';
 import type { TransactionFilterKey } from '../model/types';
-import { DateRangeFilter } from '../ui/DateRangeFilter';
 import { SummaryBar } from '../ui/SummaryBar';
 import { TransactionCard } from '../ui/TransactionCard';
+import { TransactionFilters } from '../ui/TransactionFilters';
 
 export function TransactionsScreen({
   navigation,
@@ -34,11 +34,12 @@ export function TransactionsScreen({
   const decide = useDecideTransactions(childId);
   const [filter, setFilter] = useState<TransactionFilterKey>('ALL');
   const [range, setRange] = useState(ALL_DATES);
+  const [search, setSearch] = useState('');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const visibleItems = useMemo(
-    () => (data ? filterTransactions(data.items, filter, range) : []),
-    [data, filter, range],
+    () => (data ? filterTransactions(data.items, filter, range, search) : []),
+    [data, filter, range, search],
   );
   const openDetail = useCallback(
     (transactionId: string) =>
@@ -94,6 +95,8 @@ export function TransactionsScreen({
         renderItem={({ item }) => <TransactionCard transaction={item} onPress={openDetail} />}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -103,10 +106,12 @@ export function TransactionsScreen({
         }
         ListHeaderComponent={
           hasTransactions ? (
-            <DateRangeFilter
+            <TransactionFilters
+              search={search}
+              onSearch={setSearch}
               range={range}
               latestDay={items[0]?.date.slice(0, 10)}
-              onChange={setRange}
+              onChangeRange={setRange}
             />
           ) : undefined
         }
@@ -128,12 +133,16 @@ export function TransactionsScreen({
             <EmptyState
               illustration={NotFound}
               title="İşlem Bulunamadı"
-              description="Seçilen tarih ve işlem türüne ait işlemin bulunmuyor."
+              description={
+                search.trim()
+                  ? `“${search.trim()}” aramasıyla eşleşen işlem yok.`
+                  : 'Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.'
+              }
             />
           )
         }
       />
-      {hasTransactions && (
+      {hasTransactions && search === '' && (
         <SummaryBar summary={summary} onApproveAll={() => setIsConfirmOpen(true)} />
       )}
       {isConfirmOpen && (

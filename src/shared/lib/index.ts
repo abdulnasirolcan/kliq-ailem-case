@@ -4,5 +4,6 @@ export * from './getAge';
 export * from './getInitials';
 export * from './amountInput';
 export * from './day';
+export * from './normalizeText';
 export * from './phone';
 export * from './formatIban';

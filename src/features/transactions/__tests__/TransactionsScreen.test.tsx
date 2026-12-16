@@ -23,6 +23,18 @@ it('sekmeye göre filtreler', async () => {
   expect(screen.getAllByTestId(/^transaction-/)).toHaveLength(2);
 });
 
+it('arama sonuçları daraltır, temizlenince liste geri gelir', async () => {
+  await setup('chd_101');
+  await fireEvent.changeText(screen.getByTestId('search-transactions'), 'migros');
+  expect(screen.getAllByTestId(/^transaction-/)).toHaveLength(1);
+
+  await fireEvent.changeText(screen.getByTestId('search-transactions'), 'yok böyle');
+  expect(screen.getByText('“yok böyle” aramasıyla eşleşen işlem yok.')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByTestId('clear-search'));
+  expect(screen.getByTestId('transaction-trx_9001')).toBeOnTheScreen();
+});
+
 it('hareketi olmayan çocukta JSON boş durumunu gösterir', async () => {
   await setup('chd_102');
   expect(screen.getByText('Henüz Hesap Hareketi Bulunmuyor')).toBeOnTheScreen();

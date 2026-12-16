@@ -24,3 +24,20 @@ it('tek uç seçildiğinde diğer uç sınırsızdır', () => {
 it('tarih ve işlem türünü birlikte uygular', () => {
   expect(getIds('INCOME', { from: '2026-10-10', to: null })).toEqual(['trx_9003']);
 });
+
+it.each([
+  ['ISTANBULKART', ['trx_9005']],
+  ['kirtasiye', ['trx_9002']],
+  ['125,50', ['trx_9004']],
+  ['yılmaz egitim', ['trx_9008']],
+  ['  ', 8],
+  ['bulunmayan', []],
+])('"%s" aramasını Türkçe karakterden ve harf boyutundan bağımsız yapar', (search, expected) => {
+  const ids = getIds('ALL', ALL_DATES, search);
+  if (typeof expected === 'number') expect(ids).toHaveLength(expected);
+  else expect(ids).toEqual(expected);
+});
+
+it('aramayı sekme ve tarihle birlikte uygular', () => {
+  expect(getIds('INCOME', { from: '2026-10-10', to: null }, 'harçlık')).toEqual(['trx_9003']);
+});

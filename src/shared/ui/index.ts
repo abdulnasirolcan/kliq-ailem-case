@@ -9,6 +9,7 @@ export * from './EmptyState';
 export * from './ErrorState';
 export * from './RadioRow';
 export * from './Screen';
+export * from './SearchField';
 export * from './SegmentedTabs';
 export * from './Skeleton';
 export * from './TextField';

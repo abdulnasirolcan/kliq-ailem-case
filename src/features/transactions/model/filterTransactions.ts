@@ -1,3 +1,5 @@
+import { normalizeText } from '@/shared/lib';
+
 import type { Transaction, TransactionFilterKey } from './types';
 
 export interface DateRange {
@@ -17,11 +19,26 @@ const matchesRange = ({ date }: Transaction, { from, to }: DateRange) => {
   return (from === null || day >= from) && (to === null || day <= to);
 };
 
+const matchesSearch = (
+  { title, category, formattedAmount, formattedDate }: Transaction,
+  words: string[],
+) => {
+  if (words.length === 0) return true;
+  const text = normalizeText([title, category, formattedAmount, formattedDate].join(' '));
+  return words.every((word) => text.includes(word));
+};
+
 export const filterTransactions = (
   items: Transaction[],
   filter: TransactionFilterKey,
   range: DateRange = ALL_DATES,
-): Transaction[] => items.filter((item) => matchesType(item, filter) && matchesRange(item, range));
+  search = '',
+): Transaction[] => {
+  const words = normalizeText(search).split(/\s+/).filter(Boolean);
+  return items.filter(
+    (item) => matchesType(item, filter) && matchesRange(item, range) && matchesSearch(item, words),
+  );
+};
 
 export const getPendingIds = (items: Transaction[]): string[] =>
   items.filter(({ requiresParentAction }) => requiresParentAction).map(({ id }) => id);
