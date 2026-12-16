@@ -1,5 +1,5 @@
 import { usePreventRemove } from '@react-navigation/native';
-import { type ComponentProps, useContext, useState } from 'react';
+import { type ComponentProps, useCallback, useContext, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
@@ -52,7 +52,10 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
 
   const tab = tabs.find(({ tabId }) => tabId === selectedTabId);
   const closeDialog = () => setDialog(null);
-  const confirmEnable = (permission: Permission) => setDialog({ type: 'enable', permission });
+  const confirmEnable = useCallback(
+    (permission: Permission) => setDialog({ type: 'enable', permission }),
+    [],
+  );
 
   const confirmSave = () => {
     if (!store) return;
