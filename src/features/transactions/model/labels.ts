@@ -1,4 +1,4 @@
-import type { TransactionStatus, TransactionType } from './types';
+import type { Transaction, TransactionStatus } from './types';
 
 const channelLabels: Record<string, string> = {
   ATM_QR: 'ATM (QR)',
@@ -12,9 +12,9 @@ const channelLabels: Record<string, string> = {
 
 export const getChannelLabel = (channel: string) => channelLabels[channel] ?? channel;
 
-export const typeLabels: Record<TransactionType, string> = {
-  EXPENSE: 'Harcama',
-  INCOME: 'Gelen Transfer',
+export const getTypeLabel = ({ type, channel }: Pick<Transaction, 'type' | 'channel'>) => {
+  if (type === 'INCOME') return 'Gelen Transfer';
+  return channel.endsWith('_TRANSFER') ? 'Giden Transfer' : 'Harcama';
 };
 
 export const statusLabels: Record<TransactionStatus, string> = {

@@ -1,6 +1,6 @@
 import { formatIban } from '@/shared/lib';
 
-import { getChannelLabel, typeLabels } from './labels';
+import { getChannelLabel, getTypeLabel } from './labels';
 import type { Receipt } from './types';
 
 export type DetailRow = readonly [label: string, value: string];
@@ -14,7 +14,7 @@ export const getReceiptRows = (receipt: Receipt): DetailRow[] => [
   ['Gönderen IBAN', getIban(receipt.sender.iban)],
   ['Alıcı', receipt.receiver.name],
   ['Alıcı IBAN', getIban(receipt.receiver.iban)],
-  ['İşlem Tipi', typeLabels[receipt.type]],
+  ['İşlem Tipi', getTypeLabel(receipt)],
   ['Kategori', receipt.category],
   ['İşlem Tarihi', receipt.formattedDate],
   ['Kanal', getChannelLabel(receipt.channel)],

@@ -17,6 +17,7 @@ export interface Transaction {
   channel: string;
   requiresParentAction: boolean;
   approvalNote?: string;
+  recipientChildId?: string;
 }
 
 export interface TransactionSummary {

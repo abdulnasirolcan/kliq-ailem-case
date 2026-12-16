@@ -20,14 +20,15 @@ export const usePendingApprovalCount = (childId: string): number =>
     select: ({ summary }) => summary.pendingApprovalCount,
   }).data ?? 0;
 
-export const useReceipt = (childId: string, transactionId: string) =>
+export const useReceipt = (transactionId: string, childId?: string) =>
   useQuery({
-    queryKey: queryKeys.receipt(transactionId),
+    queryKey: queryKeys.receipt(transactionId, childId),
     queryFn: async ({ signal }) =>
       (
-        await apiClient.get<Receipt>(`/children/${childId}/transactions/${transactionId}/receipt`, {
-          signal,
-        })
+        await apiClient.get<Receipt>(
+          `${childId ? `/children/${childId}` : '/wallet'}/transactions/${transactionId}/receipt`,
+          { signal },
+        )
       ).data,
     staleTime: Infinity,
   });

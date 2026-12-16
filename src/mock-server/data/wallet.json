@@ -37,6 +37,7 @@
     {
       "id": "wlt_3",
       "title": "Can Yılmaz",
+      "recipientChildId": "chd_101",
       "category": "Harçlık / Para Transferi",
       "categoryIcon": "arrow-up-right",
       "type": "EXPENSE",
@@ -82,6 +83,7 @@
     {
       "id": "wlt_6",
       "title": "Can Yılmaz",
+      "recipientChildId": "chd_101",
       "category": "Harçlık / Para Transferi",
       "categoryIcon": "arrow-up-right",
       "type": "EXPENSE",

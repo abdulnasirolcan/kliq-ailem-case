@@ -3,10 +3,11 @@ import type { ApprovalDecision } from '@/features/transactions';
 import type { CardCancelReason, PermissionUpdate } from '@/features/permissions';
 import type { NewMoneyRequest, TopUp } from '@/features/wallet';
 
+import contract from './data/contract.json';
 import { db } from './db';
 import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
 import { cancelCard, getPermissions, savePermissions } from './handlers/permissions';
-import { getReceipt } from './handlers/receipts';
+import { getReceipt, getWalletReceipt } from './handlers/receipts';
 import { decideTransactions, getTransactions } from './handlers/transactions';
 import { getWallet, sendAllowance } from './handlers/wallet';
 import {
@@ -29,6 +30,12 @@ interface Route {
 const routes: Route[] = [
   { method: 'get', path: /^\/onboarding$/, handle: () => db.onboarding },
   { method: 'get', path: /^\/wallet$/, handle: getWallet },
+  { method: 'get', path: /^\/contract$/, handle: () => contract },
+  {
+    method: 'get',
+    path: /^\/wallet\/transactions\/([^/]+)\/receipt$/,
+    handle: getWalletReceipt,
+  },
   { method: 'get', path: /^\/wallet\/top-up-options$/, handle: getTopUpOptions },
   { method: 'post', path: /^\/wallet\/top-ups$/, handle: (_, body) => topUp(body as TopUp) },
   { method: 'get', path: /^\/wallet\/money-requests$/, handle: getMoneyRequests },

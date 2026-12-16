@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { RegisteredChild } from '@/features/children';
@@ -42,6 +42,11 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParam
     }
   };
 
+  const openTransaction = useCallback(
+    (transactionId: string) => navigation.navigate('WalletTransaction', { transactionId }),
+    [navigation],
+  );
+
   const openChildCard = ({ id, fullName }: RegisteredChild) =>
     navigation.navigate('Permissions', {
       childId: id,
@@ -52,7 +57,9 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParam
   return (
     <View style={styles.container}>
       {isFocused && <StatusBar style="light" />}
-      {tab === 'wallet' && <WalletTab onOpenAction={openAction} />}
+      {tab === 'wallet' && (
+        <WalletTab onOpenAction={openAction} onOpenTransaction={openTransaction} />
+      )}
       {tab === 'cards' && <CardsTab onOpenChildCard={openChildCard} />}
       {tab === 'operations' && <OperationsTab onOpenAction={openAction} />}
       <BottomBar selected={tab} onSelect={setTab} />

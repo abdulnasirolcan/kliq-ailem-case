@@ -4,41 +4,19 @@ import { StyleSheet, View } from 'react-native';
 import { ApiError } from '@/shared/api';
 import NotFound from '@/shared/assets/illustrations/not-found.svg';
 import type { RootStackParamList } from '@/shared/navigation/types';
-import { colors, radius, spacing } from '@/shared/theme';
-import {
-  AppText,
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  Screen,
-  showToast,
-  Skeleton,
-} from '@/shared/ui';
+import { spacing } from '@/shared/theme';
+import { AppText, Button, EmptyState, ErrorState, Screen, showToast, Skeleton } from '@/shared/ui';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
 import { isRepeatable } from '../model/filterTransactions';
-import { getChannelLabel, statusLabels, typeLabels } from '../model/labels';
-import type { DetailRow } from '../model/receiptRows';
-import type { ApprovalDecision, Transaction } from '../model/types';
-import { DetailRows } from '../ui/DetailRows';
+import type { ApprovalDecision } from '../model/types';
 import { HomeButton } from '../ui/HomeButton';
-import { TransactionIcon } from '../ui/TransactionIcon';
+import { TransactionSummaryCard } from '../ui/TransactionSummaryCard';
 
 const successTitles: Record<ApprovalDecision, string> = {
   APPROVE: 'İşlem onaylandı',
   REJECT: 'İşlem reddedildi',
 };
-
-const getRows = (transaction: Transaction): DetailRow[] => [
-  ['İşlem No', transaction.id],
-  ['İşlem Tipi', typeLabels[transaction.type]],
-  ['Kategori', transaction.category],
-  ['İşlem Tarihi', transaction.formattedDate],
-  ['Kanal', getChannelLabel(transaction.channel)],
-  ['Durum', statusLabels[transaction.status]],
-  ['Açıklama', (transaction.requiresParentAction && transaction.approvalNote) || '-'],
-];
 
 export function TransactionDetailScreen({
   navigation,
@@ -117,37 +95,13 @@ export function TransactionDetailScreen({
       }
     >
       {transaction ? (
-        <Card style={styles.card}>
-          <View
-            style={[
-              styles.summary,
-              {
-                backgroundColor:
-                  transaction.type === 'EXPENSE' ? colors.errorSoft : colors.successSoft,
-              },
-            ]}
-          >
-            <TransactionIcon name={transaction.categoryIcon} background="surface" />
-            <View style={styles.summaryTexts}>
-              <AppText variant="bodyLBold" numberOfLines={2}>
-                {transaction.title}
-              </AppText>
-              <AppText variant="bodyMMedium" color="textMuted" numberOfLines={1}>
-                {transaction.category}
-              </AppText>
-            </View>
-          </View>
-          <DetailRows
-            rows={getRows(transaction)}
-            totalLabel="Tutar"
-            total={transaction.formattedAmount}
-          />
+        <TransactionSummaryCard transaction={transaction}>
           {transaction.requiresParentAction && (
             <AppText variant="bodyXSRegular" color="textMuted">
               Kararınız yalnızca bu işlem için geçerlidir; çocuğunuzun izin ayarları değişmez.
             </AppText>
           )}
-        </Card>
+        </TransactionSummaryCard>
       ) : data ? (
         <EmptyState
           illustration={NotFound}
@@ -164,19 +118,5 @@ export function TransactionDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.xl,
-    marginTop: -spacing.s,
-    padding: spacing.xl,
-    borderRadius: radius.s * 2,
-  },
-  summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s,
-    padding: spacing.m,
-    borderRadius: radius.m,
-  },
-  summaryTexts: { flex: 1, gap: spacing.xs },
   actions: { gap: spacing.s },
 });

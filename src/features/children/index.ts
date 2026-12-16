@@ -1,4 +1,5 @@
 export type {
+  CardStatus,
   ChildInvitation,
   ChildrenData,
   RegisteredChild,
@@ -6,5 +7,6 @@ export type {
 } from './model/types';
 export { useChildren } from './api/childrenApi';
 export { AddChildScreen } from './screens/AddChildScreen';
+export { ContractScreen } from './screens/ContractScreen';
 export { InviteChildScreen } from './screens/InviteChildScreen';
 export { ChildrenScreen } from './screens/ChildrenScreen';

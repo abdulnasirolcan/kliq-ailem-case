@@ -8,12 +8,22 @@ import { isValidPhone } from '@/shared/lib';
 
 import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
+import { getCardStatus } from './permissions';
+
+const withCardStatus = (child: RegisteredChild): RegisteredChild => {
+  const { account } = child;
+  if (!account) return child;
+  return {
+    ...child,
+    account: { ...account, card: { ...account.card, cardStatus: getCardStatus(child.id) } },
+  };
+};
 
 export const listChildren = (): ChildrenData => {
   const { registeredChildren, availableToAddChildren, parentInfo } = db.children;
   return {
     parentInfo,
-    registeredChildren,
+    registeredChildren: registeredChildren.map(withCardStatus),
     availableToAddChildren: availableToAddChildren.filter(
       ({ id }) => !registeredChildren.some((child) => child.id === id),
     ),

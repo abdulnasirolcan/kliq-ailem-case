@@ -82,3 +82,34 @@ it('kart dondurulur ve çocuğun kartından kart yetkilerine geçilir', async ()
   expect(navigation.getCurrentRoute()?.name).toBe('Permissions');
   expect(await screen.findByTestId('perm_card_active')).toBeOnTheScreen();
 });
+
+it('velinin harçlık işleminde dekont iki tarafı gösterir ve işlem tekrarlanır', async () => {
+  const { navigation } = await renderWithNavigation([{ name: 'Home' }]);
+  await press('transaction-wlt_3');
+  expect(await screen.findByText('Giden Transfer')).toBeOnTheScreen();
+  await press('view-receipt');
+  expect(await screen.findByText('TR44 0006 2001 0420 0008 8912 03')).toBeOnTheScreen();
+  expect(screen.getByText('TR12 0850 1111 0112 0113 0114 05')).toBeOnTheScreen();
+
+  await press('back');
+  await press('repeat');
+  expect(await screen.findByTestId('allowance-amount')).toHaveDisplayValue('2.000');
+  expect(navigation.getCurrentRoute()?.params).toMatchObject({ childId: 'chd_101' });
+});
+
+it('velinin harcamasında dekont sunar, tekrarla sunmaz', async () => {
+  await renderWithNavigation([{ name: 'WalletTransaction', params: { transactionId: 'wlt_1' } }]);
+  expect(await screen.findByTestId('view-receipt')).toBeOnTheScreen();
+  expect(screen.queryByTestId('repeat')).toBeNull();
+});
+
+it('çocuğun dondurulan kartı kartlarımda görünür', async () => {
+  await apiClient.put('/children/chd_101/permissions', {
+    permissions: { perm_card_active: false },
+    limits: {},
+  });
+  await renderWithNavigation([{ name: 'Home' }]);
+  await press('home-tab-cards');
+  expect(await screen.findByText('Donduruldu')).toBeOnTheScreen();
+  expect(screen.getByText('Kullanıma kapalı')).toBeOnTheScreen();
+});

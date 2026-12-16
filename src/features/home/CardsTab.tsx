@@ -1,13 +1,19 @@
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { type RegisteredChild, useChildren } from '@/features/children';
+import { type CardStatus, type RegisteredChild, useChildren } from '@/features/children';
 import { useWalletCards, WalletCardView } from '@/features/wallet';
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
 import { formatCurrency } from '@/shared/lib';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
-import { AppText, ErrorState, Skeleton } from '@/shared/ui';
+import { AppText, Badge, ErrorState, Skeleton } from '@/shared/ui';
 
 import { TabHeader } from './TabHeader';
+
+const cardStatusLabels: Partial<Record<CardStatus, string>> = {
+  FROZEN: 'Donduruldu',
+  INACTIVE: 'Kullanıma kapalı',
+  CANCELLED: 'İptal edildi',
+};
 
 interface CardsTabProps {
   onOpenChildCard: (child: RegisteredChild) => void;
@@ -63,16 +69,14 @@ export function CardsTab({ onOpenChildCard }: CardsTabProps) {
 function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () => void }) {
   const card = child.account?.card;
   if (!card) return null;
-  const detail =
-    card.cardStatus === 'CANCELLED'
-      ? 'İptal edildi'
-      : `Günlük limit ${formatCurrency(card.dailyLimit)}`;
+  const status = cardStatusLabels[card.cardStatus];
+  const limit = `Günlük limit ${formatCurrency(card.dailyLimit)}`;
 
   return (
     <Pressable
       testID={`child-card-${child.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`${child.fullName} kart yetkileri, ${detail}`}
+      accessibilityLabel={`${child.fullName} kart yetkileri, ${status ?? limit}`}
       onPress={onPress}
       style={styles.row}
     >
@@ -81,9 +85,12 @@ function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () 
           {child.fullName}
         </AppText>
         <AppText variant="bodyXSRegular" color="textMuted" numberOfLines={1}>
-          {card.maskedCardNumber} · {detail}
+          {card.maskedCardNumber} · {limit}
         </AppText>
       </View>
+      {status && (
+        <Badge label={status} tone={card.cardStatus === 'CANCELLED' ? 'error' : 'neutral'} />
+      )}
       <ChevronRight />
     </Pressable>
   );

@@ -5,11 +5,13 @@ export interface ParentInfo {
   maxAllowedChildren: number;
 }
 
+export type CardStatus = 'ACTIVE' | 'FROZEN' | 'INACTIVE' | 'CANCELLED';
+
 export interface ChildCard {
   cardId: string;
   maskedCardNumber: string;
   cardType: string;
-  cardStatus: string;
+  cardStatus: CardStatus;
   dailyLimit: number;
 }
 
@@ -61,6 +63,12 @@ export interface AvailableChild extends ChildIdentity {
 export interface ChildInvitation {
   childId: string;
   phone: string;
+}
+
+export interface FamilyContract {
+  title: string;
+  version: string;
+  sections: { title: string; body: string }[];
 }
 
 export interface ChildrenData {

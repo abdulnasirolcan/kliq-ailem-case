@@ -15,4 +15,5 @@ export { PayBillScreen } from './screens/PayBillScreen';
 export { RequestMoneyScreen } from './screens/RequestMoneyScreen';
 export { SendAllowanceScreen } from './screens/SendAllowanceScreen';
 export { TopUpScreen } from './screens/TopUpScreen';
+export { WalletTransactionScreen } from './screens/WalletTransactionScreen';
 export { WalletCardView } from './ui/WalletCardView';

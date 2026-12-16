@@ -1,7 +1,7 @@
 import { usePreventRemove } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
 import Success from '@/shared/assets/illustrations/success.svg';
@@ -158,9 +158,22 @@ export function InviteChildScreen({
             kaydınızdan alınır, yeniden girmeniz gerekmez.
           </AppText>
           <Card style={styles.contract}>
-            <AppText variant="bodySMedium" style={styles.contractText}>
-              {CONTRACT_LABEL}
-            </AppText>
+            <View style={styles.contractText}>
+              <AppText variant="bodySMedium">{CONTRACT_LABEL}</AppText>
+              <Pressable
+                testID="open-contract"
+                accessibilityRole="link"
+                hitSlop={12}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  navigation.navigate('Contract');
+                }}
+              >
+                <AppText variant="bodySBold" color="info">
+                  Sözleşmeyi Oku
+                </AppText>
+              </Pressable>
+            </View>
             <Toggle
               testID="contract"
               value={hasAcceptedContract}
@@ -192,5 +205,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s,
     paddingHorizontal: spacing.m,
   },
-  contractText: { flex: 1 },
+  contractText: { flex: 1, gap: spacing.s },
 });

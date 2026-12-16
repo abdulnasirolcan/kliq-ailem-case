@@ -85,3 +85,16 @@ it('tekrar denemede bağlantı koparsa pencereyi kapatıp hatayı gösterir', as
   expect(await findText('Çocuk eklenemedi')).toBeOnTheScreen();
   expect(screen.queryByText('Çocuk Ekleme İşlemi Başarısız')).toBeNull();
 });
+
+it('sözleşme okunup dönülünce formdaki bilgiler korunur', async () => {
+  await renderWithNavigation([
+    { name: 'AddChild' },
+    { name: 'InviteChild', params: { childId: 'chd_103' } },
+  ]);
+  await fireEvent.changeText(await screen.findByTestId('phone'), '532 123 45 67');
+  await fireEvent.press(screen.getByTestId('open-contract'));
+  expect(await screen.findByText('2. Velinin yetkileri')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByTestId('back'));
+  expect(await screen.findByTestId('phone')).toHaveDisplayValue('532 123 45 67');
+});

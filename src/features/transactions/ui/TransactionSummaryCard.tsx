@@ -1,0 +1,74 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { colors, radius, spacing } from '@/shared/theme';
+import { AppText, Card } from '@/shared/ui';
+
+import { getChannelLabel, getTypeLabel, statusLabels } from '../model/labels';
+import type { DetailRow } from '../model/receiptRows';
+import type { Transaction } from '../model/types';
+import { DetailRows } from './DetailRows';
+import { TransactionIcon } from './TransactionIcon';
+
+const getRows = (transaction: Transaction): DetailRow[] => [
+  ['İşlem No', transaction.id],
+  ['İşlem Tipi', getTypeLabel(transaction)],
+  ['Kategori', transaction.category],
+  ['İşlem Tarihi', transaction.formattedDate],
+  ['Kanal', getChannelLabel(transaction.channel)],
+  ['Durum', statusLabels[transaction.status]],
+  ['Açıklama', (transaction.requiresParentAction && transaction.approvalNote) || '-'],
+];
+
+interface TransactionSummaryCardProps {
+  transaction: Transaction;
+  children?: ReactNode;
+}
+
+export function TransactionSummaryCard({ transaction, children }: TransactionSummaryCardProps) {
+  return (
+    <Card style={styles.card}>
+      <View
+        style={[
+          styles.summary,
+          {
+            backgroundColor: transaction.type === 'EXPENSE' ? colors.errorSoft : colors.successSoft,
+          },
+        ]}
+      >
+        <TransactionIcon name={transaction.categoryIcon} background="surface" />
+        <View style={styles.summaryTexts}>
+          <AppText variant="bodyLBold" numberOfLines={2}>
+            {transaction.title}
+          </AppText>
+          <AppText variant="bodyMMedium" color="textMuted" numberOfLines={1}>
+            {transaction.category}
+          </AppText>
+        </View>
+      </View>
+      <DetailRows
+        rows={getRows(transaction)}
+        totalLabel="Tutar"
+        total={transaction.formattedAmount}
+      />
+      {children}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    gap: spacing.xl,
+    marginTop: -spacing.s,
+    padding: spacing.xl,
+    borderRadius: radius.s * 2,
+  },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
+    padding: spacing.m,
+    borderRadius: radius.m,
+  },
+  summaryTexts: { flex: 1, gap: spacing.xs },
+});

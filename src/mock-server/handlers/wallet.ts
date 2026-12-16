@@ -12,21 +12,24 @@ export const getWallet = (): Wallet => ({
   fullName: db.children.parentInfo.fullName,
 });
 
+type TransferDetails = Pick<Transaction, 'category' | 'channel' | 'recipientChildId'>;
+
+const ALLOWANCE: TransferDetails = {
+  category: 'Harçlık / Para Transferi',
+  channel: 'INTERNAL_TRANSFER',
+};
+
 const createTransfer = (
   title: string,
   type: TransactionType,
   amount: number,
-  { category, channel }: Pick<Transaction, 'category' | 'channel'> = {
-    category: 'Harçlık / Para Transferi',
-    channel: 'INTERNAL_TRANSFER',
-  },
+  details: TransferDetails = ALLOWANCE,
 ): Transaction => {
   const now = new Date();
   const isIncome = type === 'INCOME';
   return {
     id: `trx_${now.getTime()}`,
     title,
-    category,
     categoryIcon: isIncome ? 'arrow-down-left' : 'arrow-up-right',
     type,
     status: 'COMPLETED',
@@ -35,8 +38,8 @@ const createTransfer = (
     currency: 'TRY',
     date: toOffsetIso(now),
     formattedDate: formatShortDateTime(now),
-    channel,
     requiresParentAction: false,
+    ...details,
   };
 };
 
@@ -44,7 +47,7 @@ export const moveBalance = (
   title: string,
   type: TransactionType,
   amount: number,
-  details?: Pick<Transaction, 'category' | 'channel'>,
+  details?: TransferDetails,
 ) => {
   const { wallet } = db;
   if (type === 'EXPENSE' && amount > wallet.balance) {
@@ -67,7 +70,7 @@ export const sendAllowance = (childId: string, amount: number): Wallet => {
     throw new HttpError(422, 'INVALID_AMOUNT', 'Geçerli bir tutar girin.');
   }
 
-  moveBalance(child.fullName, 'EXPENSE', amount);
+  moveBalance(child.fullName, 'EXPENSE', amount, { ...ALLOWANCE, recipientChildId: childId });
 
   account.balance += amount;
   account.availableBalance += amount;

@@ -30,7 +30,12 @@ const actions: { label: string; icon: LucideIcon; action: HomeAction }[] = [
   { label: 'Öde', icon: Minus, action: { key: 'pay', title: 'Ödeme Yap' } },
 ];
 
-export function WalletTab({ onOpenAction }: { onOpenAction: (action: HomeAction) => void }) {
+interface WalletTabProps {
+  onOpenAction: (action: HomeAction) => void;
+  onOpenTransaction: (transactionId: string) => void;
+}
+
+export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
   const { top } = useSafeAreaInsets();
   const { data: wallet, error, isFetching, isRefetching, refetch } = useWallet();
   const [isShowingAll, setIsShowingAll] = useState(false);
@@ -176,7 +181,11 @@ export function WalletTab({ onOpenAction }: { onOpenAction: (action: HomeAction)
           <View style={styles.list}>
             {transactions ? (
               transactions.map((transaction) => (
-                <TransactionCard key={transaction.id} transaction={transaction} />
+                <TransactionCard
+                  key={transaction.id}
+                  transaction={transaction}
+                  onPress={onOpenTransaction}
+                />
               ))
             ) : error ? (
               <ErrorState error={error} retrying={isFetching} onRetry={refetch} />

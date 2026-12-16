@@ -4,7 +4,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AddChildScreen, ChildrenScreen, InviteChildScreen } from '@/features/children';
+import {
+  AddChildScreen,
+  ChildrenScreen,
+  ContractScreen,
+  InviteChildScreen,
+} from '@/features/children';
 import { HomeScreen } from '@/features/home';
 import { OnboardingScreen } from '@/features/onboarding';
 import { CancelCardScreen, PermissionsScreen } from '@/features/permissions';
@@ -18,6 +23,7 @@ import {
   RequestMoneyScreen,
   SendAllowanceScreen,
   TopUpScreen,
+  WalletTransactionScreen,
 } from '@/features/wallet';
 import { createQueryClient } from '@/shared/api';
 import type { RootStackParamList } from '@/shared/navigation/types';
@@ -52,6 +58,7 @@ export async function renderWithNavigation(routes: Route[]) {
             <Stack.Screen name="Children" component={ChildrenScreen} />
             <Stack.Screen name="AddChild" component={AddChildScreen} />
             <Stack.Screen name="InviteChild" component={InviteChildScreen} />
+            <Stack.Screen name="Contract" component={ContractScreen} />
             <Stack.Screen name="Transactions" component={TransactionsScreen} />
             <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
             <Stack.Screen name="Receipt" component={ReceiptScreen} />
@@ -61,6 +68,7 @@ export async function renderWithNavigation(routes: Route[]) {
             <Stack.Screen name="TopUp" component={TopUpScreen} />
             <Stack.Screen name="RequestMoney" component={RequestMoneyScreen} />
             <Stack.Screen name="PayBill" component={PayBillScreen} />
+            <Stack.Screen name="WalletTransaction" component={WalletTransactionScreen} />
           </Stack.Navigator>
         </NavigationContainer>
         <ToastHost />

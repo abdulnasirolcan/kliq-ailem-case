@@ -2,13 +2,26 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
-import type { ChildInvitation, ChildrenData, ResultModalContent } from '../model/types';
+import type {
+  ChildInvitation,
+  ChildrenData,
+  FamilyContract,
+  ResultModalContent,
+} from '../model/types';
 
 export const useChildren = () =>
   useQuery({
     queryKey: queryKeys.children,
     queryFn: async ({ signal }) =>
       (await apiClient.get<ChildrenData>('/children', { signal })).data,
+  });
+
+export const useContract = () =>
+  useQuery({
+    queryKey: queryKeys.contract,
+    queryFn: async ({ signal }) =>
+      (await apiClient.get<FamilyContract>('/contract', { signal })).data,
+    staleTime: Infinity,
   });
 
 export function useAddChild() {

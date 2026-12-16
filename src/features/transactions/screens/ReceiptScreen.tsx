@@ -15,7 +15,7 @@ import { HomeButton } from '../ui/HomeButton';
 
 export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Receipt'>) {
   const { childId, childName, transactionId } = route.params;
-  const { data: receipt, error, isFetching, refetch } = useReceipt(childId, transactionId);
+  const { data: receipt, error, isFetching, refetch } = useReceipt(transactionId, childId);
   const [isSharing, setIsSharing] = useState(false);
 
   const share = async (current: Receipt) => {

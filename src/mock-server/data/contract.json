@@ -1,0 +1,26 @@
+{
+  "title": "Kliq Aile Sözleşmesi",
+  "version": "Sürüm 1.0 · Örnek metin",
+  "sections": [
+    {
+      "title": "1. Taraflar ve konu",
+      "body": "Bu sözleşme, velinin 18 yaşından küçük çocuğu adına Kliq Ailem hesabı ve kartı kullandırmasına ilişkin koşulları düzenler."
+    },
+    {
+      "title": "2. Velinin yetkileri",
+      "body": "Veli; çocuğunun hesap hareketlerini görüntüleyebilir, onay bekleyen işlemleri sonuçlandırabilir, hesap ve kart izinleri ile harcama limitlerini belirleyebilir."
+    },
+    {
+      "title": "3. Velinin sorumlulukları",
+      "body": "Veli, verdiği izinler ve onayladığı işlemler kapsamında çocuğunun yaptığı harcamalardan sorumludur. Kartın kaybolması veya çalınması hâlinde kartı gecikmeden iptal etmelidir."
+    },
+    {
+      "title": "4. Kişisel veriler",
+      "body": "Davet için verilen telefon numarası yalnızca üyelik sürecini yürütmek amacıyla kullanılır. Kimlik bilgileri banka kayıtlarından alınır."
+    },
+    {
+      "title": "5. Sona erme",
+      "body": "Veli, çocuğunu dilediği zaman aile hesabından çıkarabilir. Çocuk 18 yaşını doldurduğunda sözleşme kendiliğinden sona erer."
+    }
+  ]
+}

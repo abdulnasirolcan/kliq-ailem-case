@@ -9,9 +9,11 @@ export type RootStackParamList = {
   Children: undefined;
   AddChild: undefined;
   InviteChild: { childId: string };
+  Contract: undefined;
   Transactions: ChildParams;
   TransactionDetail: ChildParams & { transactionId: string };
-  Receipt: ChildParams & { transactionId: string };
+  Receipt: Partial<ChildParams> & { transactionId: string };
+  WalletTransaction: { transactionId: string };
   Permissions: ChildParams & { tabId?: string };
   CancelCard: ChildParams & { kind: 'PHYSICAL' | 'VIRTUAL' };
   TopUp: undefined;

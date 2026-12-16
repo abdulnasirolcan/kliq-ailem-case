@@ -1,3 +1,4 @@
+import type { CardStatus } from '@/features/children';
 import type {
   CardCancelReason,
   ChildPermissions,
@@ -10,6 +11,7 @@ import extra from '../data/permissions-extra.json';
 import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
 
+const CARD_TAB_ID = 'CARD_PERMISSIONS';
 const CARD_LIMIT_ID = 'limit_card';
 
 const limitsByTab: Record<string, SpendingLimit[]> = extra.limitsByTab;
@@ -100,6 +102,13 @@ export const getPermissions = (childId: string): ChildPermissions => {
   };
 };
 
+export const getCardStatus = (childId: string): CardStatus => {
+  const card = getPermissions(childId).tabs.find(({ tabId }) => tabId === CARD_TAB_ID);
+  if (card?.cardSummary?.isCancelled) return 'CANCELLED';
+  if (card?.masterToggle.isEnabled) return 'ACTIVE';
+  return childId in db.permissions.permissionsByChild ? 'FROZEN' : 'INACTIVE';
+};
+
 export const savePermissions = (
   childId: string,
   { permissions: values, limits: amounts }: PermissionUpdate,
@@ -156,7 +165,5 @@ export const cancelCard = (
   }
 
   db.cancelledCardIds.push(cardId);
-  const card = findChild(childId)?.account?.card;
-  if (card?.cardId === cardId) card.cardStatus = 'CANCELLED';
   return getPermissions(childId);
 };
