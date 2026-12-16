@@ -3,7 +3,7 @@
 Velinin çocuk hesabı eklediği, hesap hareketlerini onayladığı ve izinleri yönettiği React Native uygulaması.
 
 <p align="center">
-  <img src="docs/demo.gif" width="280" alt="Çocuk ekleme, işlem onayı ve izin düzenleme akışı" />
+  <img src="docs/demo.gif" width="280" alt="Çocuk ekleme, arama, dekont, işlem onayı, izin düzenleme, fatura ödeme ve kart dondurma akışı" />
 </p>
 
 ## 1. Kurulum ve çalıştırma
@@ -24,6 +24,17 @@ npm start          # Expo Go için QR kod
 | `npm run e2e`   | Uçtan uca akış. [Maestro](https://maestro.dev), Java 17 ve açık bir `npm start` oturumu ister. |
 
 Git kancaları `npm install` ile kurulur (Husky). Commit'te değişen dosyalar ESLint ve Prettier'dan geçer, düzeltilebilenler otomatik düzeltilir. Push'tan önce tip kontrolü ve testler çalışır.
+
+### Android APK derleme
+
+```bash
+npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease
+```
+
+JDK 17 ve Android SDK gerekir. Çıktı `android/app/build/outputs/apk/release/app-release.apk` dosyasıdır; bilgisayara bağlı olmadan çalışır. Deneme anahtarıyla imzalanır, mağaza için kendi imza anahtarınız gerekir.
+
+### Veriler
 
 Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'daki ilk hâline döner.
 
@@ -108,12 +119,12 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 - **Geri dönüş:** Başarılı eklemeden sonra navigasyon yığını sıfırlanır. Android geri tuşu ve iOS kaydırması seçim ekranına dönemez.
 - **Çift gönderim:** İstek sürerken butonlar kilitlenir. Buton henüz yeniden çizilmeden gelen ikinci dokunuşu da `useExclusiveMutation` durdurur. Ekleme sürerken ekrandan çıkılamaz.
 - **Performans:** Liste elemanları `memo`'lu ve geri çağrımları sabit, işlemler `FlatList` ile çizilir. Bir izin değişince yalnızca ilgili satırın yeniden çizildiği testle doğrulanır. İkonlar ve fontlar tek tek içe aktarılır.
-- **Klavye:** Odaklanan alan klavyenin ve alt butonun üstünde kalacak kadar kaydırılır; buton klavyeyle birlikte yükselir.
+- **Klavye:** Expo Go ve bağımsız APK klavyeyi farklı bildirir; alt boşluk sabit tutulup klavye tek yerden yönetilir. Odaklanan alan klavyenin ve alt butonun üstünde kalacak kadar kaydırılır; buton klavyeyle birlikte yükselir.
 - **Erişilebilirlik:** Switch, sekme, akordeon ve dialog'lar rol ve durum bilgisi taşır.
 
 ### Testler
 
-Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe çalıştırıldı. Çok uzun isim ve milyarlık tutarlarla ekranlar iPhone SE ve iPhone 16 Pro Max'te ayrıca kontrol edildi.
+Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe, Android'de ayrıca derlenmiş APK ile çalıştırıldı. Çok uzun isim ve milyarlık tutarlarla ekranlar iPhone SE ve iPhone 16 Pro Max'te ayrıca kontrol edildi.
 
 ## 3. İnisiyatifler ve varsayımlar
 
@@ -135,6 +146,9 @@ Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekra
 | İzinlerin ne zaman değiştiği görünmüyor                           | `lastUpdatedAt` verilmiş, tasarımda yok                | "Son güncelleme" satırı                                                                             |
 | Sonucu belirsiz istek (yanıt yolda kaybolursa)                    | Aynı işlem iki kez onaylanabilir                       | Sunucu 409 döner, uygulama gerçek durumu yeniden alır                                               |
 | Uygulamaya geri dönünce veri eski kalıyor                         | React Query bunu React Native'de kendiliğinden yapmaz  | Öne gelince, bir dakikadan eski veriler yenilenir                                                   |
+| "Sözleşmeyi okudum" onayı var, sözleşme yok                       | Okunamayan metne onay istenir                          | "Sözleşmeyi Oku" bağlantısı; dönünce form korunur                                                   |
+| Hesabı henüz açılmayan çocuğa harçlık                             | Para yanlış çocuğa gidebilir                           | Başka çocuk seçilmez, hesabın hazırlandığı yazılır                                                  |
+| Velinin kendi hareketlerinin detayı yok                           | Veli kendi ödemesinin dekontunu alamaz                 | Aynı detay ve dekont ekranı; gönderilen harçlık tekrarlanabilir                                     |
 | Çevrimdışı durum                                                  | Kullanıcı sorunun kendi bağlantısında olduğunu bilmez  | Üstte "İnternet bağlantınız yok" uyarısı                                                            |
 | Beklenmeyen render hatası                                         | Beyaz ekranda kalınır                                  | Ana ekrana dönüş sunan `ErrorBoundary`                                                              |
 
@@ -147,7 +161,7 @@ Görsel dil (ölçü, renk, tipografi, bileşen) Figma'dan; içerik ve yapı gö
 | Çocuk ekleme                | GSM/TCKN formu                                | Önce `availableToAddChildren` içinden seçim, sonra davet formu. TCKN bankada kayıtlı olduğundan maskeli gösterilir, yalnızca telefon istenir                                  |
 | Çocuk detayı                | Ayrı sayfa                                    | Dokümandaki akordeon; sayfadaki işlemler akordeonun içinde                                                                                                                    |
 | Üyelik onayı                | Her yeni üye "Onay Bekliyor", ayarları kapalı | JSON'da başarılı eklenen çocuk hemen yönetilebilir, bu yüzden `ACTIVE` başlar. `status: PENDING` gelirse Figma'daki etiket ve bilgilendirme gösterilir                        |
-| Sözleşme onayı              | Formda onay anahtarı                          | Onay verilmeden davet gönderilemez                                                                                                                                            |
+| Sözleşme onayı              | Formda onay anahtarı                          | Onay verilmeden davet gönderilemez; metin formdan açılıp okunabilir                                                                                                           |
 | Ana sayfa                   | Bakiye, hızlı işlemler, son hareketler        | Aynısı; veriler `wallet.json` içinden gelir                                                                                                                                   |
 | Kart iptali                 | Fiziki ve sanal kart için ayrı satırlar       | Aynısı; her satır yalnızca kendi kartını iptal eder ve iptal edilen kartın izinleri kilitlenir                                                                                |
 | Yükle, İste, Öde, Kartlarım | Yalnızca düğmeleri var, ekranları yok         | Aynı bileşenlerle tamamlandı (aşağıda)                                                                                                                                        |
@@ -162,18 +176,19 @@ Görsel dil (ölçü, renk, tipografi, bileşen) Figma'dan; içerik ve yapı gö
 
 Ana sayfadaki bu düğmelerin Figma'da ekranı yok. Akışları harçlık ekranındaki kurallarla tasarladım: para çıkaran ya da taşıyan her işlem onay ister, istek sürerken ekrandan çıkılamaz, tutar sunucuda da doğrulanır.
 
-| İşlem     | Davranış                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------- |
-| Yükle     | Bağlı banka hesabı ve tutar seçilir; bakiye ve hareketler güncellenir. Tek seferde en fazla 100.000 TL              |
-| İste      | Kişi, tutar ve isteğe bağlı açıklama. Karşı taraf onaylayana kadar bakiye değişmez; bekleyen istek iptal edilebilir |
-| Öde       | Bekleyen faturalar. Bakiye yetmezse ödenemez, ödenen fatura ikinci kez ödenemez (409)                               |
-| Kartlarım | Velinin fiziki ve sanal kartı dondurulup açılır; çocukların kartlarından doğrudan kart yetkilerine geçilir          |
+| İşlem     | Davranış                                                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Yükle     | Bağlı banka hesabı ve tutar seçilir; bakiye ve hareketler güncellenir. Tek seferde en fazla 100.000 TL                                                                              |
+| İste      | Kişi, tutar ve isteğe bağlı açıklama. Karşı taraf onaylayana kadar bakiye değişmez; bekleyen istek iptal edilebilir                                                                 |
+| Öde       | Bekleyen faturalar. Bakiye yetmezse ödenemez, ödenen fatura ikinci kez ödenemez (409)                                                                                               |
+| Kartlarım | Velinin fiziki ve sanal kartı dondurulup açılır; çocukların kartlarından doğrudan kart yetkilerine geçilir. Dondurulan, iptal edilen ya da henüz açılmayan kart etiketle gösterilir |
 
 ### JSON'da olmayan veriler
 
 Verilen dört dosya değiştirilmedi. Tasarımın gerektirdiği ek veriler `src/mock-server/data` içindedir ve aynı API katmanından gelir:
 
 - `wallet.json`: velinin bakiyesi, IBAN'ı ve son hareketleri
+- `contract.json`: örnek sözleşme metni
 - `wallet-services.json`: bağlı banka hesapları, kişiler, faturalar ve velinin kartları
 - `permissions-extra.json`: limitler ve sanal kart izinleri
 
@@ -222,6 +237,10 @@ Arka uç ya da ürün kararı gerektirdiği için eklenmedi; gerçek ürüne ge�
 | Kartlarım                          | Para yükleme                        | Para isteme                                | Fatura ödeme                          |
 | ---------------------------------- | ----------------------------------- | ------------------------------------------ | ------------------------------------- |
 | ![](docs/screenshots/22-cards.png) | ![](docs/screenshots/23-top-up.png) | ![](docs/screenshots/24-request-money.png) | ![](docs/screenshots/25-pay-bill.png) |
+
+| Sözleşme                               | Velinin işlem detayı                       |
+| -------------------------------------- | ------------------------------------------ |
+| ![](docs/screenshots/04c-contract.png) | ![](docs/screenshots/26-wallet-detail.png) |
 
 | Onay isteyen izin                           | Değişiklik özeti                            | Kaydedildi                         |
 | ------------------------------------------- | ------------------------------------------- | ---------------------------------- |
