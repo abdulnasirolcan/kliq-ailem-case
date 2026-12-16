@@ -1,7 +1,7 @@
 import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { AddChildScreen, ChildrenScreen } from '@/features/children';
+import { AddChildScreen, ChildrenScreen, InviteChildScreen } from '@/features/children';
 import { HomeScreen } from '@/features/home';
 import { OnboardingScreen } from '@/features/onboarding';
 import { PermissionsScreen } from '@/features/permissions';
@@ -24,6 +24,7 @@ export function RootNavigator() {
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="Children" component={ChildrenScreen} />
         <Stack.Screen name="AddChild" component={AddChildScreen} />
+        <Stack.Screen name="InviteChild" component={InviteChildScreen} />
         <Stack.Screen name="Transactions" component={TransactionsScreen} />
         <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
         <Stack.Screen name="Permissions" component={PermissionsScreen} />

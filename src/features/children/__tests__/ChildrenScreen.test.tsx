@@ -30,4 +30,7 @@ it('üyeliği başlamamış çocuğun detayını açmaz, bilgi verir', async () 
   expect(screen.getByText('Onay Bekliyor')).toBeOnTheScreen();
   expect(screen.getByText(/Üyelik süreci aktifleştirildiğinde/)).toBeOnTheScreen();
   expect(screen.getByTestId('child-chd_102')).not.toBeExpanded();
+
+  await fireEvent.press(screen.getByText('Hatırlatma Gönder'));
+  expect(await screen.findByText('Hatırlatma gönderildi')).toBeOnTheScreen();
 });

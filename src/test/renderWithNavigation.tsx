@@ -4,7 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AddChildScreen, ChildrenScreen } from '@/features/children';
+import { AddChildScreen, ChildrenScreen, InviteChildScreen } from '@/features/children';
 import { PermissionsScreen } from '@/features/permissions';
 import { TransactionDetailScreen, TransactionsScreen } from '@/features/transactions';
 import { createQueryClient } from '@/shared/api';
@@ -38,6 +38,7 @@ export async function renderWithNavigation(routes: Route[]) {
             <Stack.Screen name="Home">{() => null}</Stack.Screen>
             <Stack.Screen name="Children" component={ChildrenScreen} />
             <Stack.Screen name="AddChild" component={AddChildScreen} />
+            <Stack.Screen name="InviteChild" component={InviteChildScreen} />
             <Stack.Screen name="Transactions" component={TransactionsScreen} />
             <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
             <Stack.Screen name="Permissions" component={PermissionsScreen} />

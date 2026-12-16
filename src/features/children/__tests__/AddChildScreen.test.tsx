@@ -10,6 +10,9 @@ const addChild = async (childId: string) => {
     { name: 'AddChild' },
   ]);
   await fireEvent.press(await screen.findByTestId(`select-${childId}`));
+  await fireEvent.press(screen.getByTestId('continue-child'));
+  await fireEvent.changeText(await screen.findByTestId('phone'), '0532 123 45 67');
+  await fireEvent.press(screen.getByTestId('contract'));
   await fireEvent.press(screen.getByTestId('submit-child'));
   return result;
 };
@@ -18,7 +21,20 @@ const findText = (text: string) => screen.findByText(text);
 
 it('çocuk seçilmeden buton pasiftir', async () => {
   await renderWithNavigation([{ name: 'AddChild' }]);
+  expect(screen.getByTestId('continue-child')).toBeDisabled();
+});
+
+it('davet için geçerli telefon ve sözleşme onayı ister', async () => {
+  await renderWithNavigation([{ name: 'InviteChild', params: { childId: 'chd_103' } }]);
+  const phone = await screen.findByTestId('phone');
+  await fireEvent.press(screen.getByTestId('contract'));
+  await fireEvent.changeText(phone, '0212 123 45 67');
+  await fireEvent(phone, 'blur');
+  expect(screen.getByText(/cep telefonu numarası girin/)).toBeOnTheScreen();
   expect(screen.getByTestId('submit-child')).toBeDisabled();
+
+  await fireEvent.changeText(phone, '532 123 45 67');
+  expect(screen.getByTestId('submit-child')).toBeEnabled();
 });
 
 it('istek sürerken ikinci gönderimi engeller', async () => {
@@ -57,7 +73,7 @@ it.each([
   await fireEvent.press(screen.getByText(closeLabel));
 
   await waitFor(() => expect(screen.queryByText(title)).toBeNull());
-  expect(routeNames()).toEqual(['Home', 'Children', 'AddChild']);
+  expect(routeNames()).toEqual(['Home', 'Children', 'AddChild', 'InviteChild']);
 });
 
 it('tekrar denemede bağlantı koparsa pencereyi kapatıp hatayı gösterir', async () => {

@@ -8,6 +8,7 @@ export type RootStackParamList = {
   Onboarding: undefined;
   Children: undefined;
   AddChild: undefined;
+  InviteChild: { childId: string };
   Transactions: ChildParams;
   TransactionDetail: ChildParams & { transactionId: string };
   Permissions: ChildParams;

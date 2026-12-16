@@ -1,0 +1,196 @@
+import { usePreventRemove } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useState } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
+
+import { ApiError } from '@/shared/api';
+import Success from '@/shared/assets/illustrations/success.svg';
+import Warning from '@/shared/assets/illustrations/warning.svg';
+import { formatPhone, isValidPhone, parsePhoneInput } from '@/shared/lib';
+import type { RootStackParamList } from '@/shared/navigation/types';
+import { spacing } from '@/shared/theme';
+import {
+  AppText,
+  Button,
+  Card,
+  Dialog,
+  ErrorState,
+  Screen,
+  showToast,
+  Skeleton,
+  TextField,
+  Toggle,
+} from '@/shared/ui';
+
+import { useAddChild, useChildren } from '../api/childrenApi';
+import type { AvailableChild, ResultModalContent } from '../model/types';
+
+const CONTRACT_LABEL = 'Kliq Aile Sözleşmesi’ni okudum, onaylıyorum.';
+
+export function InviteChildScreen({
+  navigation,
+  route,
+}: NativeStackScreenProps<RootStackParamList, 'InviteChild'>) {
+  const { data, error, isFetching, refetch } = useChildren();
+  const [child, setChild] = useState<AvailableChild | null>(null);
+  const addChild = useAddChild();
+  const [phone, setPhone] = useState('');
+  const [isPhoneTouched, setIsPhoneTouched] = useState(false);
+  const [hasAcceptedContract, setHasAcceptedContract] = useState(false);
+  const [result, setResult] = useState<ResultModalContent | null>(null);
+
+  const available = data?.availableToAddChildren.find(({ id }) => id === route.params.childId);
+  if (available && child === null) setChild(available);
+
+  usePreventRemove(addChild.isPending, () => {});
+
+  const isPhoneValid = isValidPhone(phone);
+
+  const submit = (childId: string) => {
+    Keyboard.dismiss();
+    addChild.mutate(
+      { childId, phone },
+      {
+        onSuccess: setResult,
+        onError: (cause) => {
+          setResult(null);
+          showToast({
+            type: 'ERROR',
+            title: 'Çocuk eklenemedi',
+            message: ApiError.from(cause).message,
+          });
+        },
+      },
+    );
+  };
+
+  const finish = (openPermissionsOf?: AvailableChild) =>
+    navigation.reset({
+      index: openPermissionsOf ? 2 : 1,
+      routes: [
+        { name: 'Home' },
+        { name: 'Children' },
+        ...(openPermissionsOf
+          ? [
+              {
+                name: 'Permissions' as const,
+                params: { childId: openPermissionsOf.id, childName: openPermissionsOf.fullName },
+              },
+            ]
+          : []),
+      ],
+    });
+
+  const renderResult = (content: ResultModalContent, invited: AvailableChild) => {
+    const close = () => setResult(null);
+    const { errorCode, title, message, primaryButtonText, secondaryButtonText } = content;
+
+    if (content.type === 'SUCCESS') {
+      return (
+        <Dialog
+          illustration={Success}
+          title={title}
+          message={message}
+          primary={{ label: primaryButtonText, onPress: () => finish() }}
+          secondary={
+            secondaryButtonText
+              ? { label: secondaryButtonText, onPress: () => finish(invited) }
+              : undefined
+          }
+          onDismiss={() => finish()}
+        />
+      );
+    }
+    return (
+      <Dialog
+        illustration={Warning}
+        title={title}
+        message={message}
+        caption={errorCode && `Hata kodu: ${errorCode}`}
+        loading={addChild.isPending}
+        primary={{
+          label: primaryButtonText,
+          onPress: secondaryButtonText ? () => submit(invited.id) : close,
+        }}
+        secondary={secondaryButtonText ? { label: secondaryButtonText, onPress: close } : undefined}
+      />
+    );
+  };
+
+  return (
+    <Screen
+      title="Aile Üyesi Ekle"
+      subtitle={child?.fullName}
+      footer={
+        <Button
+          testID="submit-child"
+          title="Davet Gönder"
+          disabled={!child || !isPhoneValid || !hasAcceptedContract}
+          loading={addChild.isPending && result === null}
+          onPress={() => {
+            if (child) submit(child.id);
+          }}
+        />
+      }
+    >
+      {child ? (
+        <View style={styles.form}>
+          <TextField
+            testID="phone"
+            label="GSM No"
+            prefix="+90"
+            placeholder="5XX XXX XX XX"
+            keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            value={formatPhone(phone)}
+            editable={!addChild.isPending}
+            error={
+              isPhoneTouched && !isPhoneValid
+                ? '5 ile başlayan 10 haneli cep telefonu numarası girin.'
+                : null
+            }
+            onBlur={() => setIsPhoneTouched(true)}
+            onChangeText={(text) => setPhone(parsePhoneInput(text))}
+          />
+          <TextField label="TCKN" value={child.maskedIdentityNumber} editable={false} />
+          <AppText variant="bodyXSRegular" color="textMuted">
+            Davet bağlantısı çocuğunuzun telefonuna SMS ile gönderilir. Kimlik bilgisi banka
+            kaydınızdan alınır, yeniden girmeniz gerekmez.
+          </AppText>
+          <Card style={styles.contract}>
+            <AppText variant="bodySMedium" style={styles.contractText}>
+              {CONTRACT_LABEL}
+            </AppText>
+            <Toggle
+              testID="contract"
+              value={hasAcceptedContract}
+              accessibilityLabel={CONTRACT_LABEL}
+              disabled={addChild.isPending}
+              onPress={() => setHasAcceptedContract((current) => !current)}
+            />
+          </Card>
+        </View>
+      ) : error ? (
+        <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
+      ) : (
+        <View style={styles.form}>
+          <Skeleton height={52} />
+          <Skeleton height={52} />
+        </View>
+      )}
+      {result && child && renderResult(result, child)}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: spacing.xl },
+  contract: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.m,
+    paddingVertical: spacing.s,
+    paddingHorizontal: spacing.m,
+  },
+  contractText: { flex: 1 },
+});

@@ -1,8 +1,9 @@
+import type { ChildInvitation } from '@/features/children';
 import type { ApprovalDecision } from '@/features/transactions';
 import type { PermissionValues } from '@/features/permissions';
 
 import { db } from './db';
-import { addChild, listChildren, removeChild } from './handlers/children';
+import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
 import { getPermissions, savePermissions } from './handlers/permissions';
 import { decideTransactions, getTransactions } from './handlers/transactions';
 import { HttpError } from './HttpError';
@@ -19,8 +20,9 @@ const routes: Route[] = [
   {
     method: 'post',
     path: /^\/children$/,
-    handle: (_, body) => addChild((body as { childId: string }).childId),
+    handle: (_, body) => addChild(body as ChildInvitation),
   },
+  { method: 'post', path: /^\/children\/([^/]+)\/reminders$/, handle: remindChild },
   { method: 'delete', path: /^\/children\/([^/]+)$/, handle: removeChild },
   { method: 'get', path: /^\/children\/([^/]+)\/transactions$/, handle: getTransactions },
   {

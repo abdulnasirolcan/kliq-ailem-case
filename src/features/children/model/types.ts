@@ -58,6 +58,11 @@ export interface AvailableChild extends ChildIdentity {
   expectedModal: ResultModalContent;
 }
 
+export interface ChildInvitation {
+  childId: string;
+  phone: string;
+}
+
 export interface ChildrenData {
   parentInfo: ParentInfo;
   registeredChildren: RegisteredChild[];

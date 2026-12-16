@@ -3,9 +3,11 @@ import { apiClient } from '@/shared/api';
 
 import { db } from '../db';
 
+const phone = '5321234567';
+
 it('sınır aşıldığında 409 yanıtını ApiError olarak iletir', async () => {
   db.children.parentInfo.maxAllowedChildren = 2;
-  await expect(apiClient.post('/children', { childId: 'chd_103' })).rejects.toMatchObject({
+  await expect(apiClient.post('/children', { childId: 'chd_103', phone })).rejects.toMatchObject({
     name: 'ApiError',
     code: 'CHILD_LIMIT_REACHED',
     status: 409,
@@ -61,9 +63,15 @@ it('bakiye yetmiyorsa onayı reddeder ve işlemi beklemede bırakır', async () 
 
 it('yeniden eklenen çocuk hesabını korur ama izinleri kapalı başlar', async () => {
   await apiClient.delete('/children/chd_101');
-  await apiClient.post('/children', { childId: 'chd_101' });
+  await apiClient.post('/children', { childId: 'chd_101', phone });
   expect(getAccount()?.balance).toBe(4250.75);
 
   const { data } = await apiClient.get<ChildPermissions>('/children/chd_101/permissions');
   expect(data.tabs.some(({ masterToggle }) => masterToggle.isEnabled)).toBe(false);
+});
+
+it('geçersiz telefonla davet kabul etmez', async () => {
+  await expect(
+    apiClient.post('/children', { childId: 'chd_103', phone: '212' }),
+  ).rejects.toMatchObject({ code: 'INVALID_PHONE', status: 422 });
 });

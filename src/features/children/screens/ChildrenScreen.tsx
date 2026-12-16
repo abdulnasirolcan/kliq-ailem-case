@@ -19,7 +19,7 @@ import {
   Skeleton,
 } from '@/shared/ui';
 
-import { useChildren, useRemoveChild } from '../api/childrenApi';
+import { useChildren, useRemindChild, useRemoveChild } from '../api/childrenApi';
 import { getAddRestriction } from '../model/getAddRestriction';
 import type { RegisteredChild } from '../model/types';
 import { ChildCard } from '../ui/ChildCard';
@@ -35,15 +35,16 @@ export function ChildrenScreen({
 }: NativeStackScreenProps<RootStackParamList, 'Children'>) {
   const { data, error, isFetching, refetch } = useChildren();
   const removeChild = useRemoveChild();
+  const remindChild = useRemindChild();
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [isPendingInfoOpen, setIsPendingInfoOpen] = useState(false);
+  const [pendingChild, setPendingChild] = useState<RegisteredChild | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  const handlePress = useCallback(({ id, status }: RegisteredChild) => {
-    if (status === 'PENDING') {
-      setIsPendingInfoOpen(true);
+  const handlePress = useCallback((child: RegisteredChild) => {
+    if (child.status === 'PENDING') {
+      setPendingChild(child);
     } else {
-      setExpandedId((current) => (current === id ? null : id));
+      setExpandedId((current) => (current === child.id ? null : child.id));
     }
   }, []);
   const openTransactions = useCallback(
@@ -60,6 +61,21 @@ export function ChildrenScreen({
   const children = data?.registeredChildren;
   const removingChild = children?.find(({ id }) => id === removingId);
   const restriction = data ? getAddRestriction(data) : null;
+
+  const closePending = () => setPendingChild(null);
+
+  const remind = ({ id, fullName }: RegisteredChild) =>
+    remindChild.mutate(id, {
+      onSuccess: () =>
+        showToast({ type: 'SUCCESS', title: 'Hatırlatma gönderildi', message: fullName }),
+      onError: (cause) =>
+        showToast({
+          type: 'ERROR',
+          title: 'Hatırlatma gönderilemedi',
+          message: ApiError.from(cause).message,
+        }),
+      onSettled: closePending,
+    });
 
   const confirmRemoval = ({ id, fullName }: RegisteredChild) =>
     removeChild.mutate(id, {
@@ -133,12 +149,15 @@ export function ChildrenScreen({
           />
         )}
       </View>
-      {isPendingInfoOpen && (
+      {pendingChild && (
         <Dialog
           illustration={Info}
           title="Bilgilendirme"
           message="Üyelik süreci aktifleştirildiğinde detayları görebilirsin."
-          primary={{ label: 'Tamam', onPress: () => setIsPendingInfoOpen(false) }}
+          loading={remindChild.isPending}
+          primary={{ label: 'Tamam', onPress: closePending }}
+          secondary={{ label: 'Hatırlatma Gönder', onPress: () => remind(pendingChild) }}
+          onDismiss={closePending}
         />
       )}
       {removingChild && (

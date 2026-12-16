@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
-import type { ChildrenData, ResultModalContent } from '../model/types';
+import type { ChildInvitation, ChildrenData, ResultModalContent } from '../model/types';
 
 export const useChildren = () =>
   useQuery({
@@ -15,13 +15,21 @@ export function useAddChild() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['add-child'],
-    mutationFn: async (childId: string) =>
-      (await apiClient.post<ResultModalContent>('/children', { childId })).data,
+    mutationFn: async (invitation: ChildInvitation) =>
+      (await apiClient.post<ResultModalContent>('/children', invitation)).data,
     onSuccess: ({ type }) => {
       if (type === 'SUCCESS') void queryClient.invalidateQueries({ queryKey: queryKeys.children });
     },
   });
 }
+
+export const useRemindChild = () =>
+  useExclusiveMutation({
+    mutationKey: ['remind-child'],
+    mutationFn: async (childId: string) => {
+      await apiClient.post(`/children/${childId}/reminders`);
+    },
+  });
 
 export function useRemoveChild() {
   const queryClient = useQueryClient();

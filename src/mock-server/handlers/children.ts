@@ -1,4 +1,10 @@
-import type { ChildrenData, RegisteredChild, ResultModalContent } from '@/features/children';
+import type {
+  ChildInvitation,
+  ChildrenData,
+  RegisteredChild,
+  ResultModalContent,
+} from '@/features/children';
+import { isValidPhone } from '@/shared/lib';
 
 import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
@@ -14,7 +20,7 @@ export const listChildren = (): ChildrenData => {
   };
 };
 
-export const addChild = (childId: string): ResultModalContent => {
+export const addChild = ({ childId, phone }: ChildInvitation): ResultModalContent => {
   const { parentInfo, registeredChildren } = db.children;
   const candidate = listChildren().availableToAddChildren.find(({ id }) => id === childId);
 
@@ -23,6 +29,9 @@ export const addChild = (childId: string): ResultModalContent => {
   }
   if (!parentInfo.hasActiveContract) {
     throw new HttpError(403, 'CONTRACT_REQUIRED', 'Çocuk eklemek için aktif sözleşme gerekir.');
+  }
+  if (!isValidPhone(phone)) {
+    throw new HttpError(422, 'INVALID_PHONE', 'Geçerli bir cep telefonu numarası girin.');
   }
   if (registeredChildren.length >= parentInfo.maxAllowedChildren) {
     throw new HttpError(
@@ -60,6 +69,14 @@ const makeAvailable = (child: RegisteredChild) => {
       message: template.expectedModal.message.replace(template.fullName, child.fullName),
     },
   });
+};
+
+export const remindChild = (childId: string): null => {
+  const child = db.children.registeredChildren.find(({ id }) => id === childId);
+  if (child?.status !== 'PENDING') {
+    throw new HttpError(409, 'NOT_PENDING', 'Bu üyelik onay beklemiyor.');
+  }
+  return null;
 };
 
 export const removeChild = (childId: string): null => {
