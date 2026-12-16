@@ -42,9 +42,14 @@ export function SendAllowanceScreen({
   const recipients = children.data?.registeredChildren.filter(
     ({ account, status }) => account && status === 'ACTIVE',
   );
+  const requestedId = route.params?.childId;
+  const isRequestedReady = !requestedId || recipients?.some(({ id }) => id === requestedId);
+  const requestedName = children.data?.registeredChildren.find(
+    ({ id }) => id === requestedId,
+  )?.fullName;
   const recipient =
     recipients?.find(({ id }) => id === selectedId) ??
-    (recipients?.length === 1 ? recipients[0] : undefined);
+    (!requestedId && recipients?.length === 1 ? recipients[0] : undefined);
   const error = wallet.data ? validateAllowance(amount, wallet.data.balance) : null;
 
   const send = () => {
@@ -77,7 +82,8 @@ export function SendAllowanceScreen({
     <Screen
       title="Harçlık Gönder"
       footer={
-        recipients?.length !== 0 && (
+        recipients?.length !== 0 &&
+        isRequestedReady && (
           <Button
             testID="send-allowance"
             title="Devam Et"
@@ -91,7 +97,17 @@ export function SendAllowanceScreen({
       }
     >
       {wallet.data && recipients ? (
-        recipients.length === 0 ? (
+        !isRequestedReady ? (
+          <EmptyState
+            illustration={NoMember}
+            title={requestedName ? 'Hesap Henüz Hazır Değil' : 'Hesap Bulunamadı'}
+            description={
+              requestedName
+                ? `${requestedName} için hesap hazırlanıyor. Hesap açıldığında harçlık gönderebilirsiniz.`
+                : 'Bu çocuk aile hesabınızda bulunmuyor.'
+            }
+          />
+        ) : recipients.length === 0 ? (
           <EmptyState
             illustration={NoMember}
             title="Harçlık Gönderilecek Hesap Yok"
