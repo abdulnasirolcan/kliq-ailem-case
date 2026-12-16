@@ -2,9 +2,19 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
+import NotFound from '@/shared/assets/illustrations/not-found.svg';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { colors, radius, spacing } from '@/shared/theme';
-import { AppText, Button, Card, ErrorState, Screen, showToast, Skeleton } from '@/shared/ui';
+import {
+  AppText,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Screen,
+  showToast,
+  Skeleton,
+} from '@/shared/ui';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
 import { getChannelLabel, statusLabels } from '../model/labels';
@@ -129,6 +139,12 @@ export function TransactionDetailScreen({
             </AppText>
           )}
         </Card>
+      ) : data ? (
+        <EmptyState
+          illustration={NotFound}
+          title="İşlem Bulunamadı"
+          description="Bu işlem artık görüntülenemiyor."
+        />
       ) : error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
       ) : (

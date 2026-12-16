@@ -47,3 +47,13 @@ it('detaydan reddedilen işlem listede reddedildi görünür', async () => {
   expect(await screen.findByText('Reddedildi')).toBeOnTheScreen();
   expect(screen.getByText('1 işlem onay bekliyor')).toBeOnTheScreen();
 });
+
+it('kayıtlı olmayan işlemde yükleniyor durumunda takılmaz', async () => {
+  await renderWithNavigation([
+    {
+      name: 'TransactionDetail',
+      params: { childId: 'chd_101', childName: 'Can Yılmaz', transactionId: 'trx_yok' },
+    },
+  ]);
+  expect(await screen.findByText('İşlem Bulunamadı')).toBeOnTheScreen();
+});

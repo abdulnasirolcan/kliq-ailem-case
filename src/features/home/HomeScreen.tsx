@@ -14,7 +14,7 @@ import { BottomBar } from './BottomBar';
 import { FAMILY_MENU_KEY, menuItems } from './menuItems';
 
 const showOutOfScope = (title: string) =>
-  showToast({ type: 'INFO', title, message: 'Bu işlem case kapsamında yer almıyor.' });
+  showToast({ type: 'INFO', title, message: 'Bu özellik yakında kullanıma açılacak.' });
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
   const { top } = useSafeAreaInsets();

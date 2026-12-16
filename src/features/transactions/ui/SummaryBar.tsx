@@ -20,7 +20,13 @@ export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
     <View testID="summary-bar" style={[styles.bar, { paddingBottom }]}>
       <View style={styles.row}>
         <AppText variant="bodySBold">{periodLabel}</AppText>
-        <AppText variant="bodySMedium" color="textMuted" numberOfLines={1} style={styles.totals}>
+        <AppText
+          variant="bodySMedium"
+          color="textMuted"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={styles.totals}
+        >
           Gelen {formatCurrency(totalIncome)} · Harcama {formatCurrency(totalExpense)}
         </AppText>
       </View>

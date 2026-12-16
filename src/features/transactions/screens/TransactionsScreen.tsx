@@ -113,7 +113,7 @@ export function TransactionsScreen({
                     showToast({
                       type: 'INFO',
                       title: emptyState.ctaText,
-                      message: 'Bu işlem case kapsamında yer almıyor.',
+                      message: 'Bu özellik yakında kullanıma açılacak.',
                     })
                   }
                 />
