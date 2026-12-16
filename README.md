@@ -29,17 +29,18 @@ Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'dak
 
 ### Senaryoları deneme
 
-| Senaryo                  | Nasıl görülür                                                          |
-| ------------------------ | ---------------------------------------------------------------------- |
-| Başarılı ekleme          | Kliq Ailem → Kliq Aileme Ekle → Kerem Yılmaz                           |
-| Muvafakatname hatası     | Aynı ekranda Elif Su Yılmaz                                            |
-| Yaş sınırı hatası        | Aynı ekranda Mert Efe Yılmaz                                           |
-| Onay bekleyen işlemler   | Can Yılmaz → Hesap Hareketleri                                         |
-| Boş işlem listesi        | Zeynep Nazlıcan İdil Yılmaz → Hesap Hareketleri                        |
-| Bağımlı izinler          | Can Yılmaz → İzinleri Düzenle → Kart Yetkileri → kartı dondur          |
-| Onay isteyen izin        | Can Yılmaz → İzinleri Düzenle → Para Transferi                         |
-| Kaydedilmemiş değişiklik | Bir izni değiştirip geri dön                                           |
-| Çocuk sınırı             | `mock-data/children.json` içinde `maxAllowedChildren` değerini 2 yapın |
+| Senaryo                  | Nasıl görülür                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| Başarılı ekleme          | Kliq Ailem → Kliq Aileme Ekle → Kerem Yılmaz                                           |
+| Muvafakatname hatası     | Aynı ekranda Elif Su Yılmaz                                                            |
+| Yaş sınırı hatası        | Aynı ekranda Mert Efe Yılmaz                                                           |
+| Onay bekleyen işlemler   | Can Yılmaz → Hesap Hareketleri                                                         |
+| Boş işlem listesi        | Zeynep Nazlıcan İdil Yılmaz → Hesap Hareketleri                                        |
+| Bağımlı izinler          | Can Yılmaz → İzinleri Düzenle → Kart Yetkileri → kartı dondur                          |
+| Onay isteyen izin        | Can Yılmaz → İzinleri Düzenle → Para Transferi                                         |
+| Kaydedilmemiş değişiklik | Bir izni değiştirip geri dön                                                           |
+| Üyelik onayı bekleyen    | `mock-data/children.json` içinde kayıtlı bir çocuğun `status` değerini `PENDING` yapın |
+| Çocuk sınırı             | `mock-data/children.json` içinde `maxAllowedChildren` değerini 2 yapın                 |
 
 ## 2. Mimari kararlar
 
@@ -77,15 +78,16 @@ Sahte veri ekranlara ya da hook'lara değil, **Axios'un ağ katmanına** bağlan
 
 ### Teknoloji seçimleri
 
-| Teknoloji                 | Neden                                                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Expo SDK 58               | Native proje dosyası taşımadan kurulum ve sürüm yükseltme. Gerekirse `expo prebuild` ile native projeye çıkılır. |
-| TypeScript (strict)       | `any` lint ile yasak, `noUncheckedIndexedAccess` açık.                                                           |
-| TanStack Query            | Sunucu verisi: önbellek, yükleniyor/hata durumları, işlem sonrası güncelleme.                                    |
-| Zustand                   | İstemci durumu: izin taslağı, toast, tanıtımın görülmesi. Seçicilerle yalnızca değişen satır yeniden çizilir.    |
-| Axios                     | Adapter ve interceptor desteği. Sahte sunucu ve tek hata tipi bunlara dayanır.                                   |
-| React Navigation (native) | Platformun kendi geçişleri ve geri hareketi. `usePreventRemove` ile çıkış engellenebilir.                        |
-| Reanimated                | Akordeon, switch ve toast animasyonları UI thread'de çalışır.                                                    |
+| Teknoloji                 | Neden                                                                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Expo SDK 58               | Native proje dosyası taşımadan kurulum ve sürüm yükseltme. Gerekirse `expo prebuild` ile native projeye çıkılır.                                                                                             |
+| TypeScript (strict)       | `any` lint ile yasak, `noUncheckedIndexedAccess` açık.                                                                                                                                                       |
+| TanStack Query            | Sunucu verisi: önbellek, yükleniyor/hata durumları, işlem sonrası güncelleme.                                                                                                                                |
+| Zustand                   | İstemci durumu: izin taslağı, toast, tanıtımın görülmesi. Seçicilerle yalnızca değişen satır yeniden çizilir.                                                                                                |
+| Axios                     | Adapter ve interceptor desteği. Sahte sunucu ve tek hata tipi bunlara dayanır.                                                                                                                               |
+| React Navigation (native) | Platformun kendi geçişleri ve geri hareketi. `usePreventRemove` ile çıkış engellenebilir.                                                                                                                    |
+| StyleSheet + tema dosyası | Figma'daki renk, boşluk ve yazı stilleri `shared/theme` içinde tipli sabitlerdir. Tek tema ve sabit bir tasarım olduğu için ek stil kütüphanesinin getireceği bağımlılık ve derleme adımına gerek görülmedi. |
+| Reanimated                | Akordeon, switch ve toast animasyonları UI thread'de çalışır.                                                                                                                                                |
 
 Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması böylece önlenir. Tek istisna izin taslağıdır: kullanıcı kaydedene kadar yerelde durur ve ekran kapanınca silinir.
 
@@ -94,12 +96,12 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 - **Bağımlı izinler:** `dependsOn` zinciri (temassız → yurt içi POS → kart) saf fonksiyonlarla çözülür. Üst izin kapanınca alt izinler kapanır ve kilitlenir. Kaydetmeden geri açılırsa önceki seçimler korunur. Bir izni açıp kapatmak "değişiklik" sayılmaz.
 - **Geri dönüş:** Başarılı eklemeden sonra navigasyon yığını sıfırlanır. Android geri tuşu ve iOS kaydırması seçim ekranına dönemez.
 - **Çift gönderim:** İstek sürerken butonlar kilitlenir. Buton henüz yeniden çizilmeden gelen ikinci dokunuşu da `useExclusiveMutation` durdurur. Ekleme sürerken ekrandan çıkılamaz.
-- **Performans:** Liste elemanları `memo`'lu ve geri çağrımları sabit, işlemler `FlatList` ile çizilir. İkonlar ve fontlar tek tek içe aktarılır.
+- **Performans:** Liste elemanları `memo`'lu ve geri çağrımları sabit, işlemler `FlatList` ile çizilir. Bir izin değişince yalnızca ilgili satırın yeniden çizildiği testle doğrulanır. İkonlar ve fontlar tek tek içe aktarılır.
 - **Erişilebilirlik:** Switch, sekme, akordeon ve dialog'lar rol ve durum bilgisi taşır.
 
 ### Testler
 
-Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe çalıştırıldı.
+Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe çalıştırıldı. Çok uzun isim ve milyarlık tutarlarla ekranlar iPhone SE ve iPhone 16 Pro Max'te ayrıca kontrol edildi.
 
 ## 3. İnisiyatifler ve varsayımlar
 
@@ -128,13 +130,17 @@ Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekra
 
 Görsel dil (ölçü, renk, tipografi, bileşen) Figma'dan; içerik ve yapı görev dokümanı ile JSON'dan alındı:
 
-| Konu               | Figma                   | Uygulama                                          |
-| ------------------ | ----------------------- | ------------------------------------------------- |
-| Çocuk ekleme       | GSM/TCKN formu          | `availableToAddChildren` içinden seçim            |
-| Çocuk detayı       | Ayrı sayfa              | Dokümandaki akordeon                              |
-| İşlem filtresi     | Tarih ve tip seçimi     | `filterTabs` sekmeleri                            |
-| İzinler            | 3 sekme, limit alanları | JSON'daki 2 sekme; limit verisi olmadığı için yok |
-| 3. tanıtım görseli | Yok                     | Figma'daki bilgi illüstrasyonu kullanıldı         |
+| Konu               | Figma                                                        | Uygulama                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Çocuk ekleme       | GSM/TCKN formu                                               | `availableToAddChildren` içinden seçim                                                                                                                 |
+| Çocuk detayı       | Ayrı sayfa                                                   | Dokümandaki akordeon                                                                                                                                   |
+| Üyelik onayı       | Her yeni üye "Onay Bekliyor", ayarları kapalı                | JSON'da başarılı eklenen çocuk hemen yönetilebilir, bu yüzden `ACTIVE` başlar. `status: PENDING` gelirse Figma'daki etiket ve bilgilendirme gösterilir |
+| Sözleşme onayı     | Başarı penceresinin arkasında kalan formda bir onay anahtarı | Velinin sözleşmesi zaten var; `hasActiveContract` kontrol edilir                                                                                       |
+| Ana sayfa          | Bakiye ve son hareketlerin olduğu pano                       | Verisi JSON'da yok; uygulama, Kliq Ailem'e girilen İşlemler ekranıyla açılır                                                                           |
+| Hesap ayarları     | Kart iptali, hesap kapatma, para gönderme                    | Doküman ve JSON kapsamında yok                                                                                                                         |
+| İşlem filtresi     | Tarih ve tip seçimi                                          | `filterTabs` sekmeleri                                                                                                                                 |
+| İzinler            | 3 sekme, limit alanları                                      | JSON'daki 2 sekme; limit verisi olmadığı için yok                                                                                                      |
+| 3. tanıtım görseli | Yok                                                          | Figma'daki bilgi illüstrasyonu kullanıldı                                                                                                              |
 
 ### Varsayımlar
 
