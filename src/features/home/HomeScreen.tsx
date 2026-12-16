@@ -4,33 +4,58 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import type { RegisteredChild } from '@/features/children';
 import { useOnboardingStore } from '@/features/onboarding';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { colors } from '@/shared/theme';
 import { showToast } from '@/shared/ui';
 
 import { BottomBar, type HomeTab } from './BottomBar';
+import { CardsTab } from './CardsTab';
+import type { HomeAction } from './homeActions';
 import { OperationsTab } from './OperationsTab';
 import { WalletTab } from './WalletTab';
-
-const showOutOfScope = (title: string) =>
-  showToast({ type: 'INFO', title, message: 'Bu özellik yakında kullanıma açılacak.' });
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
   const isFocused = useIsFocused();
   const hasSeenOnboarding = useOnboardingStore((state) => state.hasSeen);
   const [tab, setTab] = useState<HomeTab>('wallet');
-  const Content = tab === 'wallet' ? WalletTab : OperationsTab;
+
+  const openAction = ({ key, title }: HomeAction) => {
+    switch (key) {
+      case 'family':
+        return navigation.navigate(hasSeenOnboarding ? 'Children' : 'Onboarding');
+      case 'send':
+        return navigation.navigate('SendAllowance');
+      case 'top-up':
+        return navigation.navigate('TopUp');
+      case 'request':
+        return navigation.navigate('RequestMoney');
+      case 'pay':
+        return navigation.navigate('PayBill');
+      default:
+        return showToast({
+          type: 'INFO',
+          title,
+          message: 'Bu özellik yakında kullanıma açılacak.',
+        });
+    }
+  };
+
+  const openChildCard = ({ id, fullName }: RegisteredChild) =>
+    navigation.navigate('Permissions', {
+      childId: id,
+      childName: fullName,
+      tabId: 'CARD_PERMISSIONS',
+    });
 
   return (
     <View style={styles.container}>
       {isFocused && <StatusBar style="light" />}
-      <Content
-        onOpenFamily={() => navigation.navigate(hasSeenOnboarding ? 'Children' : 'Onboarding')}
-        onSendAllowance={() => navigation.navigate('SendAllowance')}
-        onOutOfScope={showOutOfScope}
-      />
-      <BottomBar selected={tab} onSelect={setTab} onOutOfScope={showOutOfScope} />
+      {tab === 'wallet' && <WalletTab onOpenAction={openAction} />}
+      {tab === 'cards' && <CardsTab onOpenChildCard={openChildCard} />}
+      {tab === 'operations' && <OperationsTab onOpenAction={openAction} />}
+      <BottomBar selected={tab} onSelect={setTab} />
     </View>
   );
 }

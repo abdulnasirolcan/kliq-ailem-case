@@ -1,34 +1,17 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, Badge } from '@/shared/ui';
 
-import { FAMILY_MENU_KEY, menuItems, SEND_MENU_KEY } from './menuItems';
+import type { HomeAction } from './homeActions';
+import { menuItems } from './menuItems';
+import { TabHeader } from './TabHeader';
 
-interface OperationsTabProps {
-  onOpenFamily: () => void;
-  onSendAllowance: () => void;
-  onOutOfScope: (title: string) => void;
-}
-
-export function OperationsTab({ onOpenFamily, onSendAllowance, onOutOfScope }: OperationsTabProps) {
-  const { top } = useSafeAreaInsets();
-
-  const handlePress = (key: string, title: string) => {
-    if (key === FAMILY_MENU_KEY) onOpenFamily();
-    else if (key === SEND_MENU_KEY) onSendAllowance();
-    else onOutOfScope(title);
-  };
-
+export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAction) => void }) {
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: top + spacing.l }]}>
-        <AppText variant="heading4" color="surface" accessibilityRole="header">
-          İşlemler
-        </AppText>
-      </View>
+      <TabHeader title="İşlemler" />
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
         {menuItems.map(({ key, title, icon: Icon, iconBackground, isNew }) => (
           <Pressable
@@ -36,7 +19,7 @@ export function OperationsTab({ onOpenFamily, onSendAllowance, onOutOfScope }: O
             testID={`menu-${key}`}
             accessibilityRole="button"
             accessibilityLabel={title}
-            onPress={() => handlePress(key, title)}
+            onPress={() => onOpenAction({ key, title })}
             style={styles.item}
           >
             <View style={[styles.icon, { backgroundColor: iconBackground }]}>
@@ -56,12 +39,6 @@ export function OperationsTab({ onOpenFamily, onSendAllowance, onOutOfScope }: O
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: spacing.l,
-    backgroundColor: colors.text,
-  },
   list: { gap: spacing.m, padding: spacing.xl },
   item: {
     flexDirection: 'row',

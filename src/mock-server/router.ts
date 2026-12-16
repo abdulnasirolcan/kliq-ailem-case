@@ -1,6 +1,7 @@
 import type { ChildInvitation } from '@/features/children';
 import type { ApprovalDecision } from '@/features/transactions';
 import type { CardCancelReason, PermissionUpdate } from '@/features/permissions';
+import type { NewMoneyRequest, TopUp } from '@/features/wallet';
 
 import { db } from './db';
 import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
@@ -8,6 +9,15 @@ import { cancelCard, getPermissions, savePermissions } from './handlers/permissi
 import { getReceipt } from './handlers/receipts';
 import { decideTransactions, getTransactions } from './handlers/transactions';
 import { getWallet, sendAllowance } from './handlers/wallet';
+import {
+  cancelMoneyRequest,
+  createMoneyRequest,
+  getMoneyRequests,
+  getTopUpOptions,
+  payBill,
+  setCardFrozen,
+  topUp,
+} from './handlers/walletServices';
 import { HttpError } from './HttpError';
 
 interface Route {
@@ -19,6 +29,23 @@ interface Route {
 const routes: Route[] = [
   { method: 'get', path: /^\/onboarding$/, handle: () => db.onboarding },
   { method: 'get', path: /^\/wallet$/, handle: getWallet },
+  { method: 'get', path: /^\/wallet\/top-up-options$/, handle: getTopUpOptions },
+  { method: 'post', path: /^\/wallet\/top-ups$/, handle: (_, body) => topUp(body as TopUp) },
+  { method: 'get', path: /^\/wallet\/money-requests$/, handle: getMoneyRequests },
+  {
+    method: 'post',
+    path: /^\/wallet\/money-requests$/,
+    handle: (_, body) => createMoneyRequest(body as NewMoneyRequest),
+  },
+  { method: 'delete', path: /^\/wallet\/money-requests\/([^/]+)$/, handle: cancelMoneyRequest },
+  { method: 'get', path: /^\/wallet\/bills$/, handle: () => db.walletServices.bills },
+  { method: 'post', path: /^\/wallet\/bills\/([^/]+)\/payment$/, handle: payBill },
+  { method: 'get', path: /^\/wallet\/cards$/, handle: () => db.walletServices.cards },
+  {
+    method: 'put',
+    path: /^\/wallet\/cards\/([^/]+)$/,
+    handle: (cardId, body) => setCardFrozen(cardId, (body as { isFrozen: boolean }).isFrozen),
+  },
   {
     method: 'post',
     path: /^\/children\/([^/]+)\/allowances$/,

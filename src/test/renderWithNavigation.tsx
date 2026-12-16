@@ -13,7 +13,12 @@ import {
   TransactionDetailScreen,
   TransactionsScreen,
 } from '@/features/transactions';
-import { SendAllowanceScreen } from '@/features/wallet';
+import {
+  PayBillScreen,
+  RequestMoneyScreen,
+  SendAllowanceScreen,
+  TopUpScreen,
+} from '@/features/wallet';
 import { createQueryClient } from '@/shared/api';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { ToastHost } from '@/shared/ui';
@@ -53,6 +58,9 @@ export async function renderWithNavigation(routes: Route[]) {
             <Stack.Screen name="Permissions" component={PermissionsScreen} />
             <Stack.Screen name="CancelCard" component={CancelCardScreen} />
             <Stack.Screen name="SendAllowance" component={SendAllowanceScreen} />
+            <Stack.Screen name="TopUp" component={TopUpScreen} />
+            <Stack.Screen name="RequestMoney" component={RequestMoneyScreen} />
+            <Stack.Screen name="PayBill" component={PayBillScreen} />
           </Stack.Navigator>
         </NavigationContainer>
         <ToastHost />

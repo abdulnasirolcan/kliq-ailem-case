@@ -10,28 +10,27 @@ import WalletFilled from '@/shared/assets/icons/wallet-filled.svg';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, useBottomInset } from '@/shared/ui';
 
-export type HomeTab = 'wallet' | 'operations';
+export type HomeTab = 'wallet' | 'cards' | 'operations';
 
 interface TabItem {
   title: string;
   icon: FC<SvgProps>;
   activeIcon?: FC<SvgProps>;
-  tab?: HomeTab;
+  tab: HomeTab;
 }
 
 const tabs: TabItem[] = [
   { title: 'Hesaplarım', icon: Wallet, activeIcon: WalletFilled, tab: 'wallet' },
-  { title: 'Kartlarım', icon: Cards },
+  { title: 'Kartlarım', icon: Cards, tab: 'cards' },
   { title: 'İşlemler', icon: OperationsOutline, activeIcon: Operations, tab: 'operations' },
 ];
 
 interface BottomBarProps {
   selected: HomeTab;
   onSelect: (tab: HomeTab) => void;
-  onOutOfScope: (title: string) => void;
 }
 
-export function BottomBar({ selected, onSelect, onOutOfScope }: BottomBarProps) {
+export function BottomBar({ selected, onSelect }: BottomBarProps) {
   const paddingBottom = useBottomInset();
 
   return (
@@ -42,11 +41,11 @@ export function BottomBar({ selected, onSelect, onOutOfScope }: BottomBarProps) 
         return (
           <Pressable
             key={title}
-            testID={tab && `home-tab-${tab}`}
+            testID={`home-tab-${tab}`}
             accessibilityRole="tab"
             accessibilityLabel={title}
             accessibilityState={{ selected: isActive }}
-            onPress={() => (tab ? onSelect(tab) : onOutOfScope(title))}
+            onPress={() => onSelect(tab)}
             style={styles.tab}
           >
             <View style={styles.icon}>

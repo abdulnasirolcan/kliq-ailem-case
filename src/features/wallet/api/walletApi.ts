@@ -2,7 +2,15 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
-import type { Wallet } from '../model/types';
+import type {
+  Bill,
+  MoneyRequests,
+  NewMoneyRequest,
+  TopUp,
+  TopUpOptions,
+  Wallet,
+  WalletCard,
+} from '../model/types';
 
 export const useWallet = () =>
   useQuery({
@@ -25,6 +33,100 @@ export function useSendAllowance() {
       queryClient.setQueryData(queryKeys.wallet, wallet);
       void queryClient.invalidateQueries({ queryKey: queryKeys.children });
       void queryClient.invalidateQueries({ queryKey: queryKeys.transactions(childId) });
+    },
+  });
+}
+
+export const useTopUpOptions = () =>
+  useQuery({
+    queryKey: queryKeys.topUpOptions,
+    queryFn: async ({ signal }) =>
+      (await apiClient.get<TopUpOptions>('/wallet/top-up-options', { signal })).data,
+  });
+
+export function useTopUp() {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['top-up'],
+    mutationFn: async (topUp: TopUp) =>
+      (await apiClient.post<Wallet>('/wallet/top-ups', topUp)).data,
+    onSuccess: (wallet) => {
+      queryClient.setQueryData(queryKeys.wallet, wallet);
+    },
+  });
+}
+
+export const useMoneyRequests = () =>
+  useQuery({
+    queryKey: queryKeys.moneyRequests,
+    queryFn: async ({ signal }) =>
+      (await apiClient.get<MoneyRequests>('/wallet/money-requests', { signal })).data,
+  });
+
+export function useCreateMoneyRequest() {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['create-money-request'],
+    mutationFn: async (request: NewMoneyRequest) =>
+      (await apiClient.post<MoneyRequests>('/wallet/money-requests', request)).data,
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.moneyRequests, updated);
+    },
+  });
+}
+
+export function useCancelMoneyRequest() {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['cancel-money-request'],
+    mutationFn: async (requestId: string) =>
+      (await apiClient.delete<MoneyRequests>(`/wallet/money-requests/${requestId}`)).data,
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.moneyRequests, updated);
+    },
+  });
+}
+
+export const useBills = () =>
+  useQuery({
+    queryKey: queryKeys.bills,
+    queryFn: async ({ signal }) => (await apiClient.get<Bill[]>('/wallet/bills', { signal })).data,
+  });
+
+export function usePayBill() {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['pay-bill'],
+    mutationFn: async (billId: string) =>
+      (await apiClient.post<Wallet>(`/wallet/bills/${billId}/payment`)).data,
+    onSuccess: (wallet, billId) => {
+      queryClient.setQueryData(queryKeys.wallet, wallet);
+      queryClient.setQueryData<Bill[]>(queryKeys.bills, (bills) =>
+        bills?.filter(({ id }) => id !== billId),
+      );
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.bills });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+    },
+  });
+}
+
+export const useWalletCards = () =>
+  useQuery({
+    queryKey: queryKeys.walletCards,
+    queryFn: async ({ signal }) =>
+      (await apiClient.get<WalletCard[]>('/wallet/cards', { signal })).data,
+  });
+
+export function useFreezeCard() {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['freeze-card'],
+    mutationFn: async ({ id, isFrozen }: Pick<WalletCard, 'id' | 'isFrozen'>) =>
+      (await apiClient.put<WalletCard[]>(`/wallet/cards/${id}`, { isFrozen })).data,
+    onSuccess: (cards) => {
+      queryClient.setQueryData(queryKeys.walletCards, cards);
     },
   });
 }

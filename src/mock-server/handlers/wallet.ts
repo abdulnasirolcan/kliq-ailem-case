@@ -4,6 +4,7 @@ import { formatCurrency, formatShortDateTime, toOffsetIso } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
+import { roundToCents } from '../roundToCents';
 import { addTransaction } from './transactions';
 
 export const getWallet = (): Wallet => ({
@@ -11,13 +12,21 @@ export const getWallet = (): Wallet => ({
   fullName: db.children.parentInfo.fullName,
 });
 
-const createTransfer = (title: string, type: TransactionType, amount: number): Transaction => {
+const createTransfer = (
+  title: string,
+  type: TransactionType,
+  amount: number,
+  { category, channel }: Pick<Transaction, 'category' | 'channel'> = {
+    category: 'Harçlık / Para Transferi',
+    channel: 'INTERNAL_TRANSFER',
+  },
+): Transaction => {
   const now = new Date();
   const isIncome = type === 'INCOME';
   return {
     id: `trx_${now.getTime()}`,
     title,
-    category: 'Harçlık / Para Transferi',
+    category,
     categoryIcon: isIncome ? 'arrow-down-left' : 'arrow-up-right',
     type,
     status: 'COMPLETED',
@@ -26,13 +35,28 @@ const createTransfer = (title: string, type: TransactionType, amount: number): T
     currency: 'TRY',
     date: toOffsetIso(now),
     formattedDate: formatShortDateTime(now),
-    channel: 'INTERNAL_TRANSFER',
+    channel,
     requiresParentAction: false,
   };
 };
 
+export const moveBalance = (
+  title: string,
+  type: TransactionType,
+  amount: number,
+  details?: Pick<Transaction, 'category' | 'channel'>,
+) => {
+  const { wallet } = db;
+  if (type === 'EXPENSE' && amount > wallet.balance) {
+    throw new HttpError(422, 'INSUFFICIENT_BALANCE', 'Bakiyeniz bu tutar için yeterli değil.');
+  }
+  wallet.balance = roundToCents(wallet.balance + (type === 'INCOME' ? amount : -amount));
+  wallet.formattedBalance = formatCurrency(wallet.balance);
+  wallet.transactions = [createTransfer(title, type, amount, details), ...wallet.transactions];
+};
+
 export const sendAllowance = (childId: string, amount: number): Wallet => {
-  const { wallet, children } = db;
+  const { children } = db;
   const child = children.registeredChildren.find(({ id }) => id === childId);
   const account = child?.account;
 
@@ -42,13 +66,8 @@ export const sendAllowance = (childId: string, amount: number): Wallet => {
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new HttpError(422, 'INVALID_AMOUNT', 'Geçerli bir tutar girin.');
   }
-  if (amount > wallet.balance) {
-    throw new HttpError(422, 'INSUFFICIENT_BALANCE', 'Bakiyeniz bu tutar için yeterli değil.');
-  }
 
-  wallet.balance -= amount;
-  wallet.formattedBalance = formatCurrency(wallet.balance);
-  wallet.transactions = [createTransfer(child.fullName, 'EXPENSE', amount), ...wallet.transactions];
+  moveBalance(child.fullName, 'EXPENSE', amount);
 
   account.balance += amount;
   account.availableBalance += amount;

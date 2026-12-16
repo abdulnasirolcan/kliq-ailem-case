@@ -9,6 +9,7 @@ import { formatCurrency, formatPeriod } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
+import { roundToCents } from '../roundToCents';
 
 export const getTransactions = (childId: string): ChildTransactions => {
   const { transactionsByChild } = db.transactions;
@@ -46,8 +47,6 @@ export const addTransaction = (childId: string, transaction: Transaction) => {
     summary: summarize(items),
   };
 };
-
-const roundToCents = (amount: number) => Math.round(amount * 100) / 100;
 
 const settleAccount = (childId: string, approvedTotal: number, pendingTotal: number) => {
   const account = db.children.registeredChildren.find(({ id }) => id === childId)?.account;

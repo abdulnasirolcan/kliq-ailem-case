@@ -1,0 +1,60 @@
+{
+  "maxTopUpAmount": 100000,
+  "maxRequestAmount": 20000,
+  "bankAccounts": [
+    { "id": "bnk_1", "bankName": "Garanti BBVA", "maskedIban": "TR62 **** 4471" },
+    { "id": "bnk_2", "bankName": "Ziraat Bankası", "maskedIban": "TR18 **** 9026" }
+  ],
+  "contacts": [
+    { "id": "cnt_1", "fullName": "Selim Fırat" },
+    { "id": "cnt_2", "fullName": "Ayşe Yılmaz" },
+    { "id": "cnt_3", "fullName": "Deniz Kaya" }
+  ],
+  "moneyRequests": [],
+  "bills": [
+    {
+      "id": "bil_1",
+      "provider": "Enerjisa",
+      "category": "Elektrik Faturası",
+      "subscriberNo": "4410 2286",
+      "amount": 684.35,
+      "dueDate": "2026-12-28"
+    },
+    {
+      "id": "bil_2",
+      "provider": "İSKİ",
+      "category": "Su Faturası",
+      "subscriberNo": "7730 1154",
+      "amount": 312.9,
+      "dueDate": "2026-12-30"
+    },
+    {
+      "id": "bil_3",
+      "provider": "Türk Telekom",
+      "category": "İnternet Faturası",
+      "subscriberNo": "2125 5501",
+      "amount": 549,
+      "dueDate": "2027-01-05"
+    }
+  ],
+  "cards": [
+    {
+      "id": "wcd_1",
+      "name": "Kliq Kart",
+      "kind": "PHYSICAL",
+      "maskedNumber": "5400 **** **** 1148",
+      "expiry": "09/29",
+      "dailyLimit": 20000,
+      "isFrozen": false
+    },
+    {
+      "id": "wcd_2",
+      "name": "Kliq Sanal Kart",
+      "kind": "VIRTUAL",
+      "maskedNumber": "5400 **** **** 6630",
+      "expiry": "03/28",
+      "dailyLimit": 5000,
+      "isFrozen": false
+    }
+  ]
+}

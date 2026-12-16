@@ -2,13 +2,31 @@ import type { ChildrenData } from '@/features/children';
 import type { OnboardingData } from '@/features/onboarding';
 import type { PermissionsData } from '@/features/permissions';
 import type { TransactionsData } from '@/features/transactions';
-import type { Wallet } from '@/features/wallet';
+import type {
+  BankAccount,
+  Bill,
+  Contact,
+  MoneyRequest,
+  Wallet,
+  WalletCard,
+} from '@/features/wallet';
 
 import childrenJson from '../../mock-data/children.json';
 import onboardingJson from '../../mock-data/onboarding.json';
 import permissionsJson from '../../mock-data/permissions.json';
 import transactionsJson from '../../mock-data/transactions.json';
 import walletJson from './data/wallet.json';
+import walletServicesJson from './data/wallet-services.json';
+
+interface WalletServices {
+  maxTopUpAmount: number;
+  maxRequestAmount: number;
+  bankAccounts: BankAccount[];
+  contacts: Contact[];
+  moneyRequests: MoneyRequest[];
+  bills: Bill[];
+  cards: WalletCard[];
+}
 
 interface MockDb {
   onboarding: OnboardingData;
@@ -16,6 +34,7 @@ interface MockDb {
   transactions: TransactionsData;
   permissions: PermissionsData;
   wallet: Omit<Wallet, 'fullName'>;
+  walletServices: WalletServices;
   cancelledCardIds: string[];
 }
 
@@ -27,6 +46,7 @@ const createDb = (): MockDb =>
       transactions: transactionsJson,
       permissions: permissionsJson,
       wallet: walletJson,
+      walletServices: walletServicesJson,
       cancelledCardIds: [],
     }),
   ) as MockDb;

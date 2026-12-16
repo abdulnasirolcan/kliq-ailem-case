@@ -19,25 +19,21 @@ import { formatIban, getInitials } from '@/shared/lib';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 
+import type { HomeAction } from './homeActions';
+
 const VISIBLE_TRANSACTIONS = 4;
 
-interface WalletTabProps {
-  onOpenFamily: () => void;
-  onSendAllowance: () => void;
-  onOutOfScope: (title: string) => void;
-}
+const actions: { label: string; icon: LucideIcon; action: HomeAction }[] = [
+  { label: 'Yükle', icon: Plus, action: { key: 'top-up', title: 'Para Yükle' } },
+  { label: 'Gönder', icon: ArrowUp, action: { key: 'send', title: 'Para Gönder' } },
+  { label: 'İste', icon: ArrowDown, action: { key: 'request', title: 'Para İste' } },
+  { label: 'Öde', icon: Minus, action: { key: 'pay', title: 'Ödeme Yap' } },
+];
 
-export function WalletTab({ onOpenFamily, onSendAllowance, onOutOfScope }: WalletTabProps) {
+export function WalletTab({ onOpenAction }: { onOpenAction: (action: HomeAction) => void }) {
   const { top } = useSafeAreaInsets();
   const { data: wallet, error, isFetching, isRefetching, refetch } = useWallet();
   const [isShowingAll, setIsShowingAll] = useState(false);
-
-  const actions: { title: string; icon: LucideIcon; onPress: () => void }[] = [
-    { title: 'Yükle', icon: Plus, onPress: () => onOutOfScope('Para Yükle') },
-    { title: 'Gönder', icon: ArrowUp, onPress: onSendAllowance },
-    { title: 'İste', icon: ArrowDown, onPress: () => onOutOfScope('Para İste') },
-    { title: 'Öde', icon: Minus, onPress: () => onOutOfScope('Ödeme Yap') },
-  ];
 
   const transactions = isShowingAll
     ? wallet?.transactions
@@ -83,7 +79,7 @@ export function WalletTab({ onOpenFamily, onSendAllowance, onOutOfScope }: Walle
               accessibilityRole="button"
               accessibilityLabel="Bildirimler"
               hitSlop={8}
-              onPress={() => onOutOfScope('Bildirimler')}
+              onPress={() => onOpenAction({ key: 'notifications', title: 'Bildirimler' })}
               style={styles.bell}
             >
               <Bell size={22} strokeWidth={1.5} color={colors.surface} />
@@ -106,18 +102,18 @@ export function WalletTab({ onOpenFamily, onSendAllowance, onOutOfScope }: Walle
           </AppText>
         </View>
         <View style={styles.actions}>
-          {actions.map(({ title, icon: Icon, onPress }) => (
+          {actions.map(({ label, icon: Icon, action }) => (
             <Pressable
-              key={title}
-              testID={`action-${title}`}
+              key={label}
+              testID={`action-${label}`}
               accessibilityRole="button"
-              accessibilityLabel={title}
-              onPress={onPress}
+              accessibilityLabel={action.title}
+              onPress={() => onOpenAction(action)}
               style={({ pressed }) => [styles.action, pressed && styles.pressed]}
             >
               <Icon size={24} strokeWidth={1.75} color={colors.text} />
               <AppText variant="bodySBold" numberOfLines={1}>
-                {title}
+                {label}
               </AppText>
             </Pressable>
           ))}
@@ -126,7 +122,7 @@ export function WalletTab({ onOpenFamily, onSendAllowance, onOutOfScope }: Walle
           testID="family-banner"
           accessibilityRole="button"
           accessibilityLabel="Kliq Ailem, çocuğunun Kliq yolculuğu başlasın"
-          onPress={onOpenFamily}
+          onPress={() => onOpenAction({ key: 'family', title: 'Kliq Ailem' })}
           style={styles.banner}
         >
           <LinearGradient

@@ -43,12 +43,18 @@ type OpenDialog =
 interface PermissionsFormProps {
   childName: string;
   permissions: ChildPermissions;
+  initialTabId?: string;
   onLeave: (action: LeaveAction) => void;
 }
 
 export type LeaveAction = Parameters<Parameters<typeof usePreventRemove>[1]>[0]['data']['action'];
 
-export function PermissionsForm({ childName, permissions, onLeave }: PermissionsFormProps) {
+export function PermissionsForm({
+  childName,
+  permissions,
+  initialTabId,
+  onLeave,
+}: PermissionsFormProps) {
   const { childId, lastUpdatedAt, tabs, notifications } = permissions;
   const store = useContext(PermissionDraftContext);
   const isDirty = usePermissionDraft(selectIsDirty);
@@ -56,7 +62,7 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
   const toggle = usePermissionDraft((state) => state.toggle);
   const sync = usePermissionDraft((state) => state.sync);
   const savePermissions = useSavePermissions(childId);
-  const [selectedTabId, setSelectedTabId] = useState(tabs[0]?.tabId ?? '');
+  const [selectedTabId, setSelectedTabId] = useState(initialTabId ?? tabs[0]?.tabId ?? '');
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
 
   const isSaving = savePermissions.isPending;

@@ -1,0 +1,90 @@
+import { Image, StyleSheet, View } from 'react-native';
+
+import mastercard from '@/shared/assets/mastercard.png';
+import { ApiError } from '@/shared/api';
+import { formatCurrency } from '@/shared/lib';
+import { colors, radius, spacing } from '@/shared/theme';
+import { AppText, Badge, Card, showToast, Toggle } from '@/shared/ui';
+
+import { useFreezeCard } from '../api/walletApi';
+import type { WalletCard } from '../model/types';
+
+export function WalletCardView({ card }: { card: WalletCard }) {
+  const { id, name, kind, maskedNumber, expiry, dailyLimit, isFrozen } = card;
+  const freezeCard = useFreezeCard();
+
+  const toggle = () =>
+    freezeCard.mutate(
+      { id, isFrozen: !isFrozen },
+      {
+        onSuccess: () =>
+          showToast({
+            type: 'SUCCESS',
+            title: isFrozen ? 'Kart kullanıma açıldı' : 'Kart donduruldu',
+            message: name,
+          }),
+        onError: (cause) =>
+          showToast({
+            type: 'ERROR',
+            title: 'Kart güncellenemedi',
+            message: ApiError.from(cause).message,
+          }),
+      },
+    );
+
+  return (
+    <Card style={styles.card}>
+      <View
+        style={[styles.plastic, kind === 'VIRTUAL' && styles.virtual, isFrozen && styles.frozen]}
+      >
+        <View style={styles.row}>
+          <AppText variant="bodyLBold" color="surface" numberOfLines={1} style={styles.grow}>
+            {name}
+          </AppText>
+          {isFrozen && <Badge label="Donduruldu" tone="neutral" />}
+        </View>
+        <AppText variant="heading6" color="surface" numberOfLines={1} adjustsFontSizeToFit>
+          {maskedNumber}
+        </AppText>
+        <View style={styles.row}>
+          <AppText variant="bodySMedium" color="surface" style={styles.grow}>
+            Son kullanma {expiry}
+          </AppText>
+          <Image source={mastercard} style={styles.logo} />
+        </View>
+      </View>
+      <View style={styles.row}>
+        <View style={styles.texts}>
+          <AppText variant="bodyMSemiBold">Kullanıma Aç / Geçici Dondur</AppText>
+          <AppText variant="bodyXSRegular" color="textMuted">
+            Günlük limit {formatCurrency(dailyLimit)}
+          </AppText>
+        </View>
+        <Toggle
+          testID={`freeze-${id}`}
+          accessibilityLabel={`${name} kullanıma açık`}
+          value={!isFrozen}
+          disabled={freezeCard.isPending}
+          onPress={toggle}
+        />
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: spacing.l },
+  plastic: {
+    height: 168,
+    justifyContent: 'space-between',
+    padding: spacing.l,
+    borderRadius: radius.l,
+    backgroundColor: colors.text,
+  },
+  virtual: { backgroundColor: colors.info },
+  frozen: { backgroundColor: colors.textDisabled },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
+  grow: { flex: 1 },
+  texts: { flex: 1, gap: spacing.xs },
+  logo: { width: 43, height: 24 },
+});
