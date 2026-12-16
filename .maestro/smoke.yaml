@@ -59,6 +59,19 @@ appId: host.exp.Exponent
           id: phone
           text: '532 123 45 67'
 - tapOn:
+    id: open-contract
+- extendedWaitUntil:
+    visible:
+      id: contract-text
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 04c-contract
+- tapOn:
+    id: back
+- assertVisible:
+    id: phone
+    text: '532 123 45 67'
+- tapOn:
     id: contract
 - waitForAnimationToEnd
 - takeScreenshot: 04b-invite
@@ -336,6 +349,18 @@ appId: host.exp.Exponent
 - takeScreenshot: 22b-card-frozen
 - tapOn:
     id: home-tab-wallet
+- tapOn:
+    id: transaction-wlt_1
+- waitForAnimationToEnd
+- takeScreenshot: 26-wallet-detail
+- tapOn:
+    id: view-receipt
+- extendedWaitUntil:
+    visible:
+      id: share-receipt
+    timeout: 5000
+- tapOn:
+    id: go-home
 - tapOn:
     id: action-Yükle
 - tapOn:
