@@ -8,6 +8,7 @@ import { StyleSheet, View } from 'react-native';
 
 import CardIcon from '@/shared/assets/icons/card.svg';
 import Inbound from '@/shared/assets/icons/inbound.svg';
+import Outbound from '@/shared/assets/icons/outbound.svg';
 import { colors } from '@/shared/theme';
 
 const icons = {
@@ -21,6 +22,7 @@ const icons = {
 
 function renderIcon(name: string) {
   if (name === 'arrow-down-left') return <Inbound />;
+  if (name === 'arrow-up-right') return <Outbound />;
   if (!(name in icons)) return <CardIcon />;
   const Icon = icons[name as keyof typeof icons];
   return <Icon size={24} strokeWidth={1.5} color={colors.text} />;

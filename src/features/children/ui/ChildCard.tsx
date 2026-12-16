@@ -19,6 +19,7 @@ interface ChildCardProps {
   onPress: (child: RegisteredChild) => void;
   onOpenTransactions: (child: RegisteredChild) => void;
   onEditPermissions: (child: RegisteredChild) => void;
+  onSendAllowance: (child: RegisteredChild) => void;
   onRemove: (childId: string) => void;
 }
 
@@ -33,6 +34,7 @@ export const ChildCard = memo(function ChildCard({
   onPress,
   onOpenTransactions,
   onEditPermissions,
+  onSendAllowance,
   onRemove,
 }: ChildCardProps) {
   const isMembershipPending = child.status === 'PENDING';
@@ -89,6 +91,13 @@ export const ChildCard = memo(function ChildCard({
               title="İzinleri Düzenle"
               onPress={() => onEditPermissions(child)}
             />
+            {child.account && (
+              <DetailLink
+                testID={`allowance-${child.id}`}
+                title="Harçlık Gönder"
+                onPress={() => onSendAllowance(child)}
+              />
+            )}
           </View>
           <Button
             testID={`remove-${child.id}`}

@@ -1,5 +1,6 @@
 import {
   formatAmountInput,
+  formatPeriod,
   formatPhone,
   isValidPhone,
   parseAmountInput,
@@ -26,4 +27,10 @@ it('sabit hat numarasını kabul etmez', () => {
 
 it('gün anahtarı tarihe çevrilip geri alınınca değişmez', () => {
   expect(toDayKey(parseDay('2026-10-05'))).toBe('2026-10-05');
+});
+
+it('dönemi ilk ve son işlemin aylarından üretir', () => {
+  expect(formatPeriod(['2026-10-23T13:45:00Z', '2026-10-05'])).toBe('Ekim 2026');
+  expect(formatPeriod(['2026-12-16', '2026-10-05'])).toBe('Ekim – Aralık 2026');
+  expect(formatPeriod(['2027-01-02', '2026-12-16'])).toBe('Aralık 2026 – Ocak 2027');
 });

@@ -6,6 +6,7 @@ import { db } from './db';
 import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
 import { getPermissions, savePermissions } from './handlers/permissions';
 import { decideTransactions, getTransactions } from './handlers/transactions';
+import { getWallet, sendAllowance } from './handlers/wallet';
 import { HttpError } from './HttpError';
 
 interface Route {
@@ -16,6 +17,12 @@ interface Route {
 
 const routes: Route[] = [
   { method: 'get', path: /^\/onboarding$/, handle: () => db.onboarding },
+  { method: 'get', path: /^\/wallet$/, handle: getWallet },
+  {
+    method: 'post',
+    path: /^\/children\/([^/]+)\/allowances$/,
+    handle: (childId, body) => sendAllowance(childId, (body as { amount: number }).amount),
+  },
   { method: 'get', path: /^\/children$/, handle: listChildren },
   {
     method: 'post',

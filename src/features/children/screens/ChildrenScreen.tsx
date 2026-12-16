@@ -58,6 +58,11 @@ export function ChildrenScreen({
     [navigation],
   );
 
+  const sendAllowance = useCallback(
+    ({ id }: RegisteredChild) => navigation.navigate('SendAllowance', { childId: id }),
+    [navigation],
+  );
+
   const children = data?.registeredChildren;
   const removingChild = children?.find(({ id }) => id === removingId);
   const restriction = data ? getAddRestriction(data) : null;
@@ -130,6 +135,7 @@ export function ChildrenScreen({
               onPress={handlePress}
               onOpenTransactions={openTransactions}
               onEditPermissions={editPermissions}
+              onSendAllowance={sendAllowance}
               onRemove={setRemovingId}
             />
           ))

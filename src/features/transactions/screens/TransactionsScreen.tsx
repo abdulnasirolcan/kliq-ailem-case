@@ -120,13 +120,7 @@ export function TransactionsScreen({
                 <Button
                   title={emptyState.ctaText}
                   size="medium"
-                  onPress={() =>
-                    showToast({
-                      type: 'INFO',
-                      title: emptyState.ctaText,
-                      message: 'Bu özellik yakında kullanıma açılacak.',
-                    })
-                  }
+                  onPress={() => navigation.navigate('SendAllowance', { childId })}
                 />
               }
             />

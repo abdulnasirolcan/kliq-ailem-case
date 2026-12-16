@@ -5,7 +5,7 @@ import type {
   TransactionSummary,
 } from '@/features/transactions';
 
-import { formatCurrency } from '@/shared/lib';
+import { formatCurrency, formatPeriod } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
@@ -25,7 +25,7 @@ export const getTransactions = (childId: string): ChildTransactions => {
 const sumAmounts = (items: Transaction[]) =>
   items.reduce((total, { amount }) => total + Math.abs(amount), 0);
 
-const summarize = (items: Transaction[], periodLabel: string): TransactionSummary => {
+const summarize = (items: Transaction[]): TransactionSummary => {
   const completed = items.filter(({ status }) => status === 'COMPLETED');
   const pending = items.filter(({ status }) => status === 'PENDING_APPROVAL');
   return {
@@ -33,7 +33,17 @@ const summarize = (items: Transaction[], periodLabel: string): TransactionSummar
     totalExpense: sumAmounts(completed.filter(({ type }) => type === 'EXPENSE')),
     pendingApprovalCount: pending.length,
     pendingApprovalTotal: sumAmounts(pending),
-    periodLabel,
+    periodLabel: formatPeriod(items.map(({ date }) => date)),
+  };
+};
+
+export const addTransaction = (childId: string, transaction: Transaction) => {
+  const current = getTransactions(childId);
+  const items = [transaction, ...current.items];
+  db.transactions.transactionsByChild[childId] = {
+    ...current,
+    items,
+    summary: summarize(items),
   };
 };
 
@@ -76,7 +86,7 @@ export const decideTransactions = (
         }
       : item,
   );
-  const summary = summarize(items, current.summary.periodLabel);
+  const summary = summarize(items);
   const approvedTotal =
     decision === 'APPROVE'
       ? sumAmounts(current.items.filter(({ id }) => transactionIds.includes(id)))

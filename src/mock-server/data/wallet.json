@@ -1,0 +1,53 @@
+{
+  "kliqId": "5102020200",
+  "iban": "TR120850111101120113011405",
+  "balance": 255500,
+  "formattedBalance": "255.500,00 TL",
+  "transactions": [
+    {
+      "id": "wlt_1",
+      "title": "Starbucks Coffee",
+      "category": "Giden para",
+      "categoryIcon": "arrow-up-right",
+      "type": "EXPENSE",
+      "status": "COMPLETED",
+      "amount": -90,
+      "formattedAmount": "-90,00 TL",
+      "currency": "TRY",
+      "date": "2026-10-24T12:07:00Z",
+      "formattedDate": "24 Eki 2026, 12:07",
+      "channel": "POS_CONTACTLESS",
+      "requiresParentAction": false
+    },
+    {
+      "id": "wlt_2",
+      "title": "Garanti BBVA",
+      "category": "Bankadan para yükleme",
+      "categoryIcon": "arrow-down-left",
+      "type": "INCOME",
+      "status": "COMPLETED",
+      "amount": 2400,
+      "formattedAmount": "+2.400,00 TL",
+      "currency": "TRY",
+      "date": "2026-10-22T11:40:00Z",
+      "formattedDate": "22 Eki 2026, 11:40",
+      "channel": "FAST_TRANSFER",
+      "requiresParentAction": false
+    },
+    {
+      "id": "wlt_3",
+      "title": "Can Yılmaz",
+      "category": "Harçlık / Para Transferi",
+      "categoryIcon": "arrow-up-right",
+      "type": "EXPENSE",
+      "status": "COMPLETED",
+      "amount": -2000,
+      "formattedAmount": "-2.000,00 TL",
+      "currency": "TRY",
+      "date": "2026-10-21T09:00:00Z",
+      "formattedDate": "21 Eki 2026, 09:00",
+      "channel": "FAST_TRANSFER",
+      "requiresParentAction": false
+    }
+  ]
+}

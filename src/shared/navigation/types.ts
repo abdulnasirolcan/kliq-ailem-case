@@ -12,4 +12,5 @@ export type RootStackParamList = {
   Transactions: ChildParams;
   TransactionDetail: ChildParams & { transactionId: string };
   Permissions: ChildParams;
+  SendAllowance: { childId: string } | undefined;
 };
