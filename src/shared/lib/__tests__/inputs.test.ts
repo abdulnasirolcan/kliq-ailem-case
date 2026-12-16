@@ -1,0 +1,29 @@
+import {
+  formatAmountInput,
+  formatPhone,
+  isValidPhone,
+  parseAmountInput,
+  parseDay,
+  parsePhoneInput,
+  toDayKey,
+} from '@/shared/lib';
+
+it('tutarı binlik ayraçla gösterir ve geri okur', () => {
+  expect(formatAmountInput(1000000)).toBe('1.000.000');
+  expect(parseAmountInput('1.000.000')).toBe(1000000);
+  expect(formatAmountInput(parseAmountInput(''))).toBe('');
+});
+
+it.each(['5321234567', '0532 123 45 67', '+90 532 123 45 67'])('%s numarasını tanır', (text) => {
+  const digits = parsePhoneInput(text);
+  expect(isValidPhone(digits)).toBe(true);
+  expect(formatPhone(digits)).toBe('532 123 45 67');
+});
+
+it('sabit hat numarasını kabul etmez', () => {
+  expect(isValidPhone(parsePhoneInput('0212 123 45 67'))).toBe(false);
+});
+
+it('gün anahtarı tarihe çevrilip geri alınınca değişmez', () => {
+  expect(toDayKey(parseDay('2026-10-05'))).toBe('2026-10-05');
+});

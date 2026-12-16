@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/shared/theme';
@@ -33,34 +33,37 @@ export function Screen({
   const [footerHeight, setFooterHeight] = useState(0);
 
   return (
-    <View style={[styles.container, { paddingTop: top }]}>
-      <ScreenHeader title={title} subtitle={subtitle} />
-      {stickyHeader && <View style={styles.stickyHeader}>{stickyHeader}</View>}
-      {scrollable ? (
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            { paddingBottom: footer ? footerHeight : bottom + spacing.xl },
-          ]}
-          showsVerticalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        children
-      )}
-      {footer && (
-        <LinearGradient
-          pointerEvents="box-none"
-          onLayout={({ nativeEvent }) => setFooterHeight(nativeEvent.layout.height)}
-          colors={['#F9F8FF00', '#F9F8FFA3', colors.background]}
-          locations={[0.07, 0.27, 0.66]}
-          style={[styles.footer, { paddingBottom: bottom }]}
-        >
-          {footer}
-        </LinearGradient>
-      )}
-    </View>
+    <KeyboardAvoidingView behavior="padding" style={styles.container}>
+      <View style={[styles.container, { paddingTop: top }]}>
+        <ScreenHeader title={title} subtitle={subtitle} />
+        {stickyHeader && <View style={styles.stickyHeader}>{stickyHeader}</View>}
+        {scrollable ? (
+          <ScrollView
+            contentContainerStyle={[
+              styles.content,
+              { paddingBottom: footer ? footerHeight : bottom + spacing.xl },
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          children
+        )}
+        {footer && (
+          <LinearGradient
+            pointerEvents="box-none"
+            onLayout={({ nativeEvent }) => setFooterHeight(nativeEvent.layout.height)}
+            colors={['#F9F8FF00', '#F9F8FFA3', colors.background]}
+            locations={[0.07, 0.27, 0.66]}
+            style={[styles.footer, { paddingBottom: bottom }]}
+          >
+            {footer}
+          </LinearGradient>
+        )}
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 

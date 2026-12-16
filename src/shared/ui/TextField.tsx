@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+
+import { colors, radius, typography } from '@/shared/theme';
+
+import { AppText } from './AppText';
+import { FieldLabel } from './FieldLabel';
+
+interface TextFieldProps extends TextInputProps {
+  label: string;
+  error?: string | null;
+  prefix?: string;
+  suffix?: string;
+}
+
+export function TextField({
+  label,
+  error,
+  prefix,
+  suffix,
+  editable = true,
+  onFocus,
+  onBlur,
+  ...props
+}: TextFieldProps) {
+  const [isFocused, setIsFocused] = useState(false);
+
+  return (
+    <View style={styles.container}>
+      <View
+        style={[
+          styles.box,
+          isFocused && styles.focused,
+          !editable && styles.readOnly,
+          Boolean(error) && styles.invalid,
+        ]}
+      >
+        <FieldLabel>{label}</FieldLabel>
+        {prefix && <AppText variant="bodyMMedium">{prefix}</AppText>}
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={colors.textDisabled}
+          maxFontSizeMultiplier={1.3}
+          editable={editable}
+          onFocus={(event) => {
+            setIsFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setIsFocused(false);
+            onBlur?.(event);
+          }}
+          {...props}
+          style={[styles.input, !editable && styles.mutedText]}
+        />
+        {suffix && <AppText variant="bodyMMedium">{suffix}</AppText>}
+      </View>
+      {error && (
+        <AppText variant="bodyXSMedium" color="error" accessibilityLiveRegion="polite">
+          {error}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+const { fontFamily, fontSize, letterSpacing } = typography.bodyMMedium;
+
+const styles = StyleSheet.create({
+  container: { gap: 6 },
+  box: {
+    height: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: colors.textDisabled,
+    borderRadius: radius.m,
+    backgroundColor: colors.surface,
+  },
+  focused: { borderColor: colors.primary },
+  readOnly: { borderColor: colors.disabled },
+  invalid: { borderColor: colors.error },
+  input: {
+    flex: 1,
+    height: '100%',
+    padding: 0,
+    color: colors.text,
+    fontFamily,
+    fontSize,
+    letterSpacing,
+  },
+  mutedText: { color: colors.textMuted },
+});
