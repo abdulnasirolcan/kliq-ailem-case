@@ -289,13 +289,14 @@ appId: host.exp.Exponent
     id: back
 - scrollUntilVisible:
     element:
-      id: cancel-card-chd_101
+      id: cancel-virtual-card-chd_101
     visibilityPercentage: 100
     centerElement: true
 - tapOn:
-    id: cancel-card-chd_101
-- tapOn:
-    id: card-crd_6601
+    id: cancel-virtual-card-chd_101
+- extendedWaitUntil:
+    visible: Sanal Kart İptal
+    timeout: 5000
 - tapOn:
     id: reason-UNUSED
 - waitForAnimationToEnd
@@ -307,4 +308,86 @@ appId: host.exp.Exponent
     id: dialog-primary
 - extendedWaitUntil:
     visible: Kart iptal edildi
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+
+- tapOn:
+    id: back
+- tapOn:
+    id: home-tab-cards
+- extendedWaitUntil:
+    visible:
+      id: freeze-wcd_1
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 22-cards
+- tapOn:
+    id: freeze-wcd_1
+- extendedWaitUntil:
+    visible: Donduruldu
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+- takeScreenshot: 22b-card-frozen
+- tapOn:
+    id: home-tab-wallet
+- tapOn:
+    id: action-Yükle
+- tapOn:
+    id: bank-bnk_1
+- tapOn:
+    id: amount-1000
+- waitForAnimationToEnd
+- takeScreenshot: 23-top-up
+- tapOn:
+    id: top-up
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible: Para yüklendi
+    timeout: 5000
+- assertVisible: 256.250,00 TL
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+- tapOn:
+    id: action-İste
+- tapOn:
+    id: recipient-cnt_1
+- tapOn:
+    id: amount-250
+- tapOn:
+    id: request-money
+- extendedWaitUntil:
+    visible: Bekleyen İsteklerim
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+- takeScreenshot: 24-request-money
+- tapOn:
+    id: back
+- tapOn:
+    id: action-Öde
+- tapOn:
+    id: bill-bil_1
+- waitForAnimationToEnd
+- takeScreenshot: 25-pay-bill
+- tapOn:
+    id: pay-bill
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible: Fatura ödendi
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible:
+      id: bill-bil_1
     timeout: 5000
