@@ -41,7 +41,10 @@ Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'dak
 | İşlemi tekrarlama        | Aynı işlemde Tekrarla                                                                    |
 | Harçlık gönderme         | Ana sayfa → Gönder ya da çocuk kartı → Harçlık Gönder                                    |
 | Limit değiştirme         | Can Yılmaz → İzinleri Düzenle → açık bir iznin altındaki limit                           |
-| Kart iptali              | Can Yılmaz → Kart Kayıp / Çalıntı / İptal                                                |
+| Kart iptali              | Can Yılmaz → Fiziki Kart Kayıp / Çalıntı / İptal ya da Sanal Kart İptal                  |
+| Para yükleme, isteme     | Ana sayfa → Yükle veya İste                                                              |
+| Fatura ödeme             | Ana sayfa → Öde; ödenen fatura listeden kalkar                                           |
+| Kart dondurma            | Alt menü → Kartlarım                                                                     |
 | Boş işlem listesi        | Zeynep Nazlıcan İdil Yılmaz → Hesap Hareketleri                                          |
 | Bağımlı izinler          | Can Yılmaz → İzinleri Düzenle → Kart Yetkileri → kartı dondur                            |
 | Onay isteyen izin        | Can Yılmaz → İzinleri Düzenle → Para Transferi                                           |
@@ -139,26 +142,39 @@ Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekra
 
 Görsel dil (ölçü, renk, tipografi, bileşen) Figma'dan; içerik ve yapı görev dokümanı ile JSON'dan alındı:
 
-| Konu               | Figma                                         | Uygulama                                                                                                                                                                      |
-| ------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Çocuk ekleme       | GSM/TCKN formu                                | Önce `availableToAddChildren` içinden seçim, sonra davet formu. TCKN bankada kayıtlı olduğundan maskeli gösterilir, yalnızca telefon istenir                                  |
-| Çocuk detayı       | Ayrı sayfa                                    | Dokümandaki akordeon; sayfadaki işlemler akordeonun içinde                                                                                                                    |
-| Üyelik onayı       | Her yeni üye "Onay Bekliyor", ayarları kapalı | JSON'da başarılı eklenen çocuk hemen yönetilebilir, bu yüzden `ACTIVE` başlar. `status: PENDING` gelirse Figma'daki etiket ve bilgilendirme gösterilir                        |
-| Sözleşme onayı     | Formda onay anahtarı                          | Onay verilmeden davet gönderilemez                                                                                                                                            |
-| Ana sayfa          | Bakiye, hızlı işlemler, son hareketler        | Aynısı; veriler `wallet.json` içinden gelir                                                                                                                                   |
-| Kart iptali        | Fiziki ve sanal kart için ayrı satırlar       | Tek ekranda kart ve neden seçimi; iptal edilen kartın izinleri kilitlenir                                                                                                     |
-| Hesabı Kapat       | Çocuk detayında kırmızı buton                 | "Çocuğu Kaldır" aynı yerde ve aynı görünümde                                                                                                                                  |
-| İşlem filtresi     | Arama, tarih ve tip seçimi                    | Tip için `filterTabs` sekmeleri; arama ve tarih alanları sekmelerle birlikte çalışır                                                                                          |
-| İşlem detayı       | Her işlemde "Dekont Görüntüle" ve "Tekrarla"  | Dekont yalnızca tamamlanan işlemde, Tekrarla yalnızca gelen harçlıkta görünür; çocuğun harcamasını veli tekrarlayamaz. Onay bekleyen işlemde bu alanda Onayla ve Reddet durur |
-| İzin kaydetme      | Tam ekran yükleme                             | Aynısı; öncesinde JSON'daki onay penceresi açılır                                                                                                                             |
-| İzinler            | 3 sekme, limit alanları                       | JSON'daki 2 sekmeye "Sanal Kart" eklendi. Limit, ilgili izin açıkken görünür ve 1.000.000 TL ile başlar; kart limiti JSON'daki `dailyLimit` değeridir                         |
-| 3. tanıtım görseli | Yok                                           | Figma'daki bilgi illüstrasyonu kullanıldı                                                                                                                                     |
+| Konu                        | Figma                                         | Uygulama                                                                                                                                                                      |
+| --------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Çocuk ekleme                | GSM/TCKN formu                                | Önce `availableToAddChildren` içinden seçim, sonra davet formu. TCKN bankada kayıtlı olduğundan maskeli gösterilir, yalnızca telefon istenir                                  |
+| Çocuk detayı                | Ayrı sayfa                                    | Dokümandaki akordeon; sayfadaki işlemler akordeonun içinde                                                                                                                    |
+| Üyelik onayı                | Her yeni üye "Onay Bekliyor", ayarları kapalı | JSON'da başarılı eklenen çocuk hemen yönetilebilir, bu yüzden `ACTIVE` başlar. `status: PENDING` gelirse Figma'daki etiket ve bilgilendirme gösterilir                        |
+| Sözleşme onayı              | Formda onay anahtarı                          | Onay verilmeden davet gönderilemez                                                                                                                                            |
+| Ana sayfa                   | Bakiye, hızlı işlemler, son hareketler        | Aynısı; veriler `wallet.json` içinden gelir                                                                                                                                   |
+| Kart iptali                 | Fiziki ve sanal kart için ayrı satırlar       | Aynısı; her satır yalnızca kendi kartını iptal eder ve iptal edilen kartın izinleri kilitlenir                                                                                |
+| Yükle, İste, Öde, Kartlarım | Yalnızca düğmeleri var, ekranları yok         | Aynı bileşenlerle tamamlandı (aşağıda)                                                                                                                                        |
+| Hesabı Kapat                | Çocuk detayında kırmızı buton                 | "Çocuğu Kaldır" aynı yerde ve aynı görünümde                                                                                                                                  |
+| İşlem filtresi              | Arama, tarih ve tip seçimi                    | Tip için `filterTabs` sekmeleri; arama ve tarih alanları sekmelerle birlikte çalışır                                                                                          |
+| İşlem detayı                | Her işlemde "Dekont Görüntüle" ve "Tekrarla"  | Dekont yalnızca tamamlanan işlemde, Tekrarla yalnızca gelen harçlıkta görünür; çocuğun harcamasını veli tekrarlayamaz. Onay bekleyen işlemde bu alanda Onayla ve Reddet durur |
+| İzin kaydetme               | Tam ekran yükleme                             | Aynısı; öncesinde JSON'daki onay penceresi açılır                                                                                                                             |
+| İzinler                     | 3 sekme, limit alanları                       | JSON'daki 2 sekmeye "Sanal Kart" eklendi. Limit, ilgili izin açıkken görünür ve 1.000.000 TL ile başlar; kart limiti JSON'daki `dailyLimit` değeridir                         |
+| 3. tanıtım görseli          | Yok                                           | Figma'daki bilgi illüstrasyonu kullanıldı                                                                                                                                     |
+
+### Tasarımda ekranı olmayan işlemler
+
+Ana sayfadaki bu düğmelerin Figma'da ekranı yok. Akışları harçlık ekranındaki kurallarla tasarladım: para çıkaran ya da taşıyan her işlem onay ister, istek sürerken ekrandan çıkılamaz, tutar sunucuda da doğrulanır.
+
+| İşlem     | Davranış                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Yükle     | Bağlı banka hesabı ve tutar seçilir; bakiye ve hareketler güncellenir. Tek seferde en fazla 100.000 TL              |
+| İste      | Kişi, tutar ve isteğe bağlı açıklama. Karşı taraf onaylayana kadar bakiye değişmez; bekleyen istek iptal edilebilir |
+| Öde       | Bekleyen faturalar. Bakiye yetmezse ödenemez, ödenen fatura ikinci kez ödenemez (409)                               |
+| Kartlarım | Velinin fiziki ve sanal kartı dondurulup açılır; çocukların kartlarından doğrudan kart yetkilerine geçilir          |
 
 ### JSON'da olmayan veriler
 
 Verilen dört dosya değiştirilmedi. Tasarımın gerektirdiği ek veriler `src/mock-server/data` içindedir ve aynı API katmanından gelir:
 
 - `wallet.json`: velinin bakiyesi, IBAN'ı ve son hareketleri
+- `wallet-services.json`: bağlı banka hesapları, kişiler, faturalar ve velinin kartları
 - `permissions-extra.json`: limitler ve sanal kart izinleri
 
 ### Varsayımlar
@@ -175,7 +191,7 @@ Verilen dört dosya değiştirilmedi. Tasarımın gerektirdiği ek veriler `src/
 - **Çocuk kaldırma:** Teyit istenir ve hesapta bakiye varsa belirtilir.
 - **Tanıtım:** Yalnızca ilk girişte gösterilir ve bu bilgi cihazda saklanır.
 - **Yaş sınırı hatası:** Tekrar denemek sonucu değiştirmeyeceği için yalnızca "Anladım" seçeneği vardır.
-- **Kapsam dışı öğeler** (Western Union, Kartlarım, Para Yükle vb.) tasarımda kendi ekranları olmadığı için dokununca bilgi mesajı gösterir.
+- **Kapsam dışı öğeler:** Western Union, FAST, QR, Sıkça Sorulan Sorular, Bize Ulaşın ve bildirimler dokununca bilgi mesajı gösterir. Tasarımda ekranları yok; çoğu dış servis ya da içerik ister.
 
 ### Bilinçli olarak yapılmayanlar
 
@@ -202,6 +218,10 @@ Arka uç ya da ürün kararı gerektirdiği için eklenmedi; gerçek ürüne ge�
 | Hesap yetkileri                                  | Kart yetkileri                                | Sanal kart                                | Kart iptali                              |
 | ------------------------------------------------ | --------------------------------------------- | ----------------------------------------- | ---------------------------------------- |
 | ![](docs/screenshots/13-account-permissions.png) | ![](docs/screenshots/16-card-permissions.png) | ![](docs/screenshots/20-virtual-card.png) | ![](docs/screenshots/21-cancel-card.png) |
+
+| Kartlarım                          | Para yükleme                        | Para isteme                                | Fatura ödeme                          |
+| ---------------------------------- | ----------------------------------- | ------------------------------------------ | ------------------------------------- |
+| ![](docs/screenshots/22-cards.png) | ![](docs/screenshots/23-top-up.png) | ![](docs/screenshots/24-request-money.png) | ![](docs/screenshots/25-pay-bill.png) |
 
 | Onay isteyen izin                           | Değişiklik özeti                            | Kaydedildi                         |
 | ------------------------------------------- | ------------------------------------------- | ---------------------------------- |
