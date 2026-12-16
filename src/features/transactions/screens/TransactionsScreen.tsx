@@ -19,8 +19,9 @@ import {
 } from '@/shared/ui';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
-import { filterTransactions, getPendingIds } from '../model/filterTransactions';
+import { ALL_DATES, filterTransactions, getPendingIds } from '../model/filterTransactions';
 import type { TransactionFilterKey } from '../model/types';
+import { DateRangeFilter } from '../ui/DateRangeFilter';
 import { SummaryBar } from '../ui/SummaryBar';
 import { TransactionCard } from '../ui/TransactionCard';
 
@@ -32,11 +33,12 @@ export function TransactionsScreen({
   const { data, error, isFetching, isRefetching, refetch } = useTransactions(childId);
   const decide = useDecideTransactions(childId);
   const [filter, setFilter] = useState<TransactionFilterKey>('ALL');
+  const [range, setRange] = useState(ALL_DATES);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const visibleItems = useMemo(
-    () => (data ? filterTransactions(data.items, filter) : []),
-    [data, filter],
+    () => (data ? filterTransactions(data.items, filter, range) : []),
+    [data, filter, range],
   );
   const openDetail = useCallback(
     (transactionId: string) =>
@@ -99,6 +101,15 @@ export function TransactionsScreen({
             tintColor={colors.primary}
           />
         }
+        ListHeaderComponent={
+          hasTransactions ? (
+            <DateRangeFilter
+              range={range}
+              latestDay={items[0]?.date.slice(0, 10)}
+              onChange={setRange}
+            />
+          ) : undefined
+        }
         ListEmptyComponent={
           !hasTransactions && emptyState ? (
             <EmptyState
@@ -123,7 +134,7 @@ export function TransactionsScreen({
             <EmptyState
               illustration={NotFound}
               title="İşlem Bulunamadı"
-              description="Seçilen işlem türüne ait işlemin bulunmuyor."
+              description="Seçilen tarih ve işlem türüne ait işlemin bulunmuyor."
             />
           )
         }
