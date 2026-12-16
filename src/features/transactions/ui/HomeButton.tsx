@@ -1,0 +1,23 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import House from 'lucide-react-native/icons/house';
+import { Pressable } from 'react-native';
+
+import type { RootStackParamList } from '@/shared/navigation/types';
+import { colors } from '@/shared/theme';
+
+export function HomeButton() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  return (
+    <Pressable
+      testID="go-home"
+      accessibilityRole="button"
+      accessibilityLabel="Ana sayfaya dön"
+      hitSlop={12}
+      onPress={() => navigation.popTo('Home')}
+    >
+      <House size={24} strokeWidth={1.5} color={colors.text} />
+    </Pressable>
+  );
+}

@@ -2,7 +2,7 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
-import type { ApprovalDecision, ChildTransactions } from '../model/types';
+import type { ApprovalDecision, ChildTransactions, Receipt } from '../model/types';
 
 const transactionsQuery = (childId: string) =>
   queryOptions({
@@ -19,6 +19,18 @@ export const usePendingApprovalCount = (childId: string): number =>
     ...transactionsQuery(childId),
     select: ({ summary }) => summary.pendingApprovalCount,
   }).data ?? 0;
+
+export const useReceipt = (childId: string, transactionId: string) =>
+  useQuery({
+    queryKey: queryKeys.receipt(transactionId),
+    queryFn: async ({ signal }) =>
+      (
+        await apiClient.get<Receipt>(`/children/${childId}/transactions/${transactionId}/receipt`, {
+          signal,
+        })
+      ).data,
+    staleTime: Infinity,
+  });
 
 interface DecisionRequest {
   transactionIds: string[];

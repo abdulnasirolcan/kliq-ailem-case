@@ -11,7 +11,8 @@ export type RootStackParamList = {
   InviteChild: { childId: string };
   Transactions: ChildParams;
   TransactionDetail: ChildParams & { transactionId: string };
+  Receipt: ChildParams & { transactionId: string };
   Permissions: ChildParams;
   CancelCard: ChildParams;
-  SendAllowance: { childId: string } | undefined;
+  SendAllowance: { childId: string; amount?: number } | undefined;
 };

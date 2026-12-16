@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import ArrowLeft from '@/shared/assets/icons/arrow-left.svg';
@@ -11,9 +12,10 @@ const SUBTITLE_HEIGHT = 14;
 interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
+  action?: ReactNode;
 }
 
-export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
   const navigation = useNavigation();
 
   return (
@@ -51,7 +53,7 @@ export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
           </AppText>
         )}
       </View>
-      <View style={styles.side} />
+      <View style={styles.side}>{action}</View>
     </View>
   );
 }

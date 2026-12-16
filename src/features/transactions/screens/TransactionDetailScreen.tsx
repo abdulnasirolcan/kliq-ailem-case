@@ -17,8 +17,12 @@ import {
 } from '@/shared/ui';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
-import { getChannelLabel, statusLabels } from '../model/labels';
+import { isRepeatable } from '../model/filterTransactions';
+import { getChannelLabel, statusLabels, typeLabels } from '../model/labels';
+import type { DetailRow } from '../model/receiptRows';
 import type { ApprovalDecision, Transaction } from '../model/types';
+import { DetailRows } from '../ui/DetailRows';
+import { HomeButton } from '../ui/HomeButton';
 import { TransactionIcon } from '../ui/TransactionIcon';
 
 const successTitles: Record<ApprovalDecision, string> = {
@@ -26,16 +30,15 @@ const successTitles: Record<ApprovalDecision, string> = {
   REJECT: 'İşlem reddedildi',
 };
 
-const getRows = (transaction: Transaction) =>
-  [
-    ['İşlem No', transaction.id],
-    ['İşlem Tipi', transaction.type === 'INCOME' ? 'Gelen Transfer' : 'Harcama'],
-    ['Kategori', transaction.category],
-    ['İşlem Tarihi', transaction.formattedDate],
-    ['Kanal', getChannelLabel(transaction.channel)],
-    ['Durum', statusLabels[transaction.status]],
-    ['Açıklama', (transaction.requiresParentAction && transaction.approvalNote) || '-'],
-  ] as const;
+const getRows = (transaction: Transaction): DetailRow[] => [
+  ['İşlem No', transaction.id],
+  ['İşlem Tipi', typeLabels[transaction.type]],
+  ['Kategori', transaction.category],
+  ['İşlem Tarihi', transaction.formattedDate],
+  ['Kanal', getChannelLabel(transaction.channel)],
+  ['Durum', statusLabels[transaction.status]],
+  ['Açıklama', (transaction.requiresParentAction && transaction.approvalNote) || '-'],
+];
 
 export function TransactionDetailScreen({
   navigation,
@@ -68,8 +71,9 @@ export function TransactionDetailScreen({
     <Screen
       title="İşlem Detayı"
       subtitle={childName}
+      headerAction={<HomeButton />}
       footer={
-        transaction?.requiresParentAction && (
+        transaction?.requiresParentAction ? (
           <View style={styles.actions}>
             <Button
               testID="approve"
@@ -87,6 +91,28 @@ export function TransactionDetailScreen({
               onPress={() => submit('REJECT')}
             />
           </View>
+        ) : (
+          transaction?.status === 'COMPLETED' && (
+            <View style={styles.actions}>
+              <Button
+                testID="view-receipt"
+                title="Dekont Görüntüle"
+                onPress={() =>
+                  navigation.navigate('Receipt', { childId, childName, transactionId })
+                }
+              />
+              {isRepeatable(transaction) && (
+                <Button
+                  testID="repeat"
+                  title="Tekrarla"
+                  variant="outline"
+                  onPress={() =>
+                    navigation.navigate('SendAllowance', { childId, amount: transaction.amount })
+                  }
+                />
+              )}
+            </View>
+          )
         )
       }
     >
@@ -111,28 +137,11 @@ export function TransactionDetailScreen({
               </AppText>
             </View>
           </View>
-          <View style={styles.rows}>
-            {getRows(transaction).map(([label, value]) => (
-              <View key={label} style={styles.row}>
-                <AppText variant="bodyXSRegular" style={styles.label}>
-                  {label}
-                </AppText>
-                <AppText variant="bodyXSRegular">:</AppText>
-                <AppText variant="bodyXSSemiBold" style={styles.value}>
-                  {value}
-                </AppText>
-              </View>
-            ))}
-          </View>
-          <View style={[styles.row, styles.total]}>
-            <AppText variant="bodySRegular" style={styles.label}>
-              Tutar
-            </AppText>
-            <AppText variant="bodySRegular">:</AppText>
-            <AppText variant="heading6" numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
-              {transaction.formattedAmount}
-            </AppText>
-          </View>
+          <DetailRows
+            rows={getRows(transaction)}
+            totalLabel="Tutar"
+            total={transaction.formattedAmount}
+          />
           {transaction.requiresParentAction && (
             <AppText variant="bodyXSRegular" color="textMuted">
               Kararınız yalnızca bu işlem için geçerlidir; çocuğunuzun izin ayarları değişmez.
@@ -169,10 +178,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.m,
   },
   summaryTexts: { flex: 1, gap: spacing.xs },
-  rows: { gap: spacing.m },
-  row: { flexDirection: 'row', gap: spacing.xs },
-  total: { alignItems: 'center', paddingVertical: spacing.s },
-  label: { width: 100 },
-  value: { flex: 1, textAlign: 'right' },
   actions: { gap: spacing.s },
 });

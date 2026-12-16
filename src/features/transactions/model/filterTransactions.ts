@@ -40,5 +40,8 @@ export const filterTransactions = (
   );
 };
 
+export const isRepeatable = ({ status, type }: Transaction): boolean =>
+  status === 'COMPLETED' && type === 'INCOME';
+
 export const getPendingIds = (items: Transaction[]): string[] =>
   items.filter(({ requiresParentAction }) => requiresParentAction).map(({ id }) => id);

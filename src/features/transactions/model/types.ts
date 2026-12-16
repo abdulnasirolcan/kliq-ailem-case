@@ -51,4 +51,23 @@ export interface TransactionsData {
   transactionsByChild: Record<string, ChildTransactions>;
 }
 
+export interface ReceiptParty {
+  name: string;
+  iban: string | null;
+}
+
+export interface Receipt {
+  receiptNo: string;
+  transactionId: string;
+  sender: ReceiptParty;
+  receiver: ReceiptParty;
+  type: TransactionType;
+  category: string;
+  formattedDate: string;
+  channel: string;
+  formattedAmount: string;
+  formattedFee: string;
+  formattedTotal: string;
+}
+
 export type ApprovalDecision = 'APPROVE' | 'REJECT';

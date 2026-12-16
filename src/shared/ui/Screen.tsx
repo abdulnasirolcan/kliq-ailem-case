@@ -11,6 +11,7 @@ import { useFocusedInputScroll } from './useFocusedInputScroll';
 interface ScreenProps {
   title: string;
   subtitle?: string;
+  headerAction?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   stickyHeader?: ReactNode;
@@ -24,6 +25,7 @@ export const useBottomInset = () => Math.max(useSafeAreaInsets().bottom, spacing
 export function Screen({
   title,
   subtitle,
+  headerAction,
   children,
   footer,
   stickyHeader,
@@ -42,7 +44,7 @@ export function Screen({
       style={styles.container}
     >
       <View style={[styles.container, { paddingTop: top }]}>
-        <ScreenHeader title={title} subtitle={subtitle} />
+        <ScreenHeader title={title} subtitle={subtitle} action={headerAction} />
         {stickyHeader && <View style={styles.stickyHeader}>{stickyHeader}</View>}
         {scrollable ? (
           <ScrollView

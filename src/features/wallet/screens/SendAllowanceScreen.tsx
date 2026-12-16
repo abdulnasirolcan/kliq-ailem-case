@@ -35,7 +35,7 @@ export function SendAllowanceScreen({
   const children = useChildren();
   const sendAllowance = useSendAllowance();
   const [selectedId, setSelectedId] = useState(route.params?.childId ?? null);
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState(Math.round(route.params?.amount ?? 0));
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isSent, setIsSent] = useState(false);
 

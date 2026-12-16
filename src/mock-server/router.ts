@@ -5,6 +5,7 @@ import type { CardCancelReason, PermissionUpdate } from '@/features/permissions'
 import { db } from './db';
 import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
 import { cancelCard, getPermissions, savePermissions } from './handlers/permissions';
+import { getReceipt } from './handlers/receipts';
 import { decideTransactions, getTransactions } from './handlers/transactions';
 import { getWallet, sendAllowance } from './handlers/wallet';
 import { HttpError } from './HttpError';
@@ -42,6 +43,11 @@ const routes: Route[] = [
       };
       return decideTransactions(childId, transactionIds, decision);
     },
+  },
+  {
+    method: 'get',
+    path: /^\/children\/([^/]+)\/transactions\/([^/]+)\/receipt$/,
+    handle: (childId, _, transactionId) => getReceipt(childId, transactionId),
   },
   { method: 'get', path: /^\/children\/([^/]+)\/permissions$/, handle: getPermissions },
   {
