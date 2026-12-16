@@ -1,0 +1,307 @@
+import { setStringAsync } from 'expo-clipboard';
+import { LinearGradient } from 'expo-linear-gradient';
+import Bell from 'lucide-react-native/icons/bell';
+import Copy from 'lucide-react-native/icons/copy';
+import ArrowDown from 'lucide-react-native/icons/arrow-down';
+import ArrowRight from 'lucide-react-native/icons/arrow-right';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import Minus from 'lucide-react-native/icons/minus';
+import Plus from 'lucide-react-native/icons/plus';
+import type { LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { TransactionCard } from '@/features/transactions';
+import { useWallet } from '@/features/wallet';
+import OnboardingFamily from '@/shared/assets/illustrations/onboarding-family.svg';
+import { formatIban, getInitials } from '@/shared/lib';
+import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
+
+const VISIBLE_TRANSACTIONS = 4;
+
+interface WalletTabProps {
+  onOpenFamily: () => void;
+  onSendAllowance: () => void;
+  onOutOfScope: (title: string) => void;
+}
+
+export function WalletTab({ onOpenFamily, onSendAllowance, onOutOfScope }: WalletTabProps) {
+  const { top } = useSafeAreaInsets();
+  const { data: wallet, error, isFetching, isRefetching, refetch } = useWallet();
+  const [isShowingAll, setIsShowingAll] = useState(false);
+
+  const actions: { title: string; icon: LucideIcon; onPress: () => void }[] = [
+    { title: 'Yükle', icon: Plus, onPress: () => onOutOfScope('Para Yükle') },
+    { title: 'Gönder', icon: ArrowUp, onPress: onSendAllowance },
+    { title: 'İste', icon: ArrowDown, onPress: () => onOutOfScope('Para İste') },
+    { title: 'Öde', icon: Minus, onPress: () => onOutOfScope('Ödeme Yap') },
+  ];
+
+  const transactions = isShowingAll
+    ? wallet?.transactions
+    : wallet?.transactions.slice(0, VISIBLE_TRANSACTIONS);
+  const canExpand = (wallet?.transactions.length ?? 0) > VISIBLE_TRANSACTIONS;
+
+  return (
+    <View style={styles.container}>
+      <View style={[styles.statusBar, { height: top }]} />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primary}
+          />
+        }
+      >
+        <View style={styles.hero}>
+          <View style={styles.identity}>
+            <View style={styles.numbers}>
+              {wallet ? (
+                <>
+                  <CopyRow
+                    label="Kliq ID"
+                    text={`Kliq ID: ${wallet.kliqId}`}
+                    value={wallet.kliqId}
+                  />
+                  <CopyRow
+                    label="IBAN"
+                    text={formatIban(wallet.iban)}
+                    value={wallet.iban}
+                    isSmall
+                  />
+                </>
+              ) : (
+                <View style={styles.numbersPlaceholder} />
+              )}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Bildirimler"
+              hitSlop={8}
+              onPress={() => onOutOfScope('Bildirimler')}
+              style={styles.bell}
+            >
+              <Bell size={22} strokeWidth={1.5} color={colors.surface} />
+            </Pressable>
+            <View style={styles.avatar}>
+              <AppText variant="bodySBold">{wallet ? getInitials(wallet.fullName) : ''}</AppText>
+            </View>
+          </View>
+          <AppText variant="bodyLBold" color="surface" style={styles.balanceLabel}>
+            Toplam Bakiye
+          </AppText>
+          <AppText
+            testID="wallet-balance"
+            variant="heading2"
+            color="primaryGlow"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {wallet?.formattedBalance ?? '—'}
+          </AppText>
+        </View>
+        <View style={styles.actions}>
+          {actions.map(({ title, icon: Icon, onPress }) => (
+            <Pressable
+              key={title}
+              testID={`action-${title}`}
+              accessibilityRole="button"
+              accessibilityLabel={title}
+              onPress={onPress}
+              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+            >
+              <Icon size={24} strokeWidth={1.75} color={colors.text} />
+              <AppText variant="bodySBold" numberOfLines={1}>
+                {title}
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
+        <Pressable
+          testID="family-banner"
+          accessibilityRole="button"
+          accessibilityLabel="Kliq Ailem, çocuğunun Kliq yolculuğu başlasın"
+          onPress={onOpenFamily}
+          style={styles.banner}
+        >
+          <LinearGradient
+            colors={['#19C1FA', '#8C7BFF', '#FF648C', '#FF616C']}
+            locations={[0, 0.35, 0.68, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradient}
+          >
+            <View style={styles.bannerImage}>
+              <OnboardingFamily width={172} height={123} />
+            </View>
+            <View style={styles.bannerTexts}>
+              <View style={styles.bannerTop}>
+                <AppText variant="bodyXSRegular" color="surface">
+                  Kliq Ailem
+                </AppText>
+                <View style={styles.bannerArrow}>
+                  <ArrowRight size={14} strokeWidth={2} color={colors.text} />
+                </View>
+              </View>
+              <AppText variant="bodyMBold" color="surface" numberOfLines={2}>
+                Çocuğunun Kliq Yolculuğu Başlasın!
+              </AppText>
+              <AppText variant="bodyXSRegular" color="surface" numberOfLines={3}>
+                Harçlığını yönetmeyi ve sorumlu harcama yapmayı güvenli şekilde öğrenebilsin.
+              </AppText>
+            </View>
+          </LinearGradient>
+        </Pressable>
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <AppText variant="bodyXLBold" accessibilityRole="header">
+              Hesap Hareketlerim
+            </AppText>
+            {canExpand && (
+              <Pressable
+                testID="wallet-toggle-all"
+                accessibilityRole="button"
+                hitSlop={12}
+                onPress={() => setIsShowingAll((current) => !current)}
+                style={styles.all}
+              >
+                <AppText variant="bodySBold" color="info">
+                  {isShowingAll ? 'Daha Az' : 'Tümünü Gör'}
+                </AppText>
+                <ArrowRight size={18} strokeWidth={1.5} color={colors.info} />
+              </Pressable>
+            )}
+          </View>
+          <View style={styles.list}>
+            {transactions ? (
+              transactions.map((transaction) => (
+                <TransactionCard key={transaction.id} transaction={transaction} />
+              ))
+            ) : error ? (
+              <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
+            ) : (
+              <>
+                <Skeleton height={80} />
+                <Skeleton height={80} />
+              </>
+            )}
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+interface CopyRowProps {
+  label: string;
+  text: string;
+  value: string;
+  isSmall?: boolean;
+}
+
+function CopyRow({ label, text, value, isSmall = false }: CopyRowProps) {
+  const copy = async () => {
+    const isCopied = await setStringAsync(value).catch(() => false);
+    showToast(
+      isCopied
+        ? { type: 'SUCCESS', title: `${label} kopyalandı` }
+        : { type: 'ERROR', title: `${label} kopyalanamadı` },
+    );
+  };
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label} kopyala`}
+      hitSlop={4}
+      onPress={() => void copy()}
+      style={styles.copyRow}
+    >
+      <AppText
+        variant={isSmall ? 'bodySSemiBold' : 'bodyMSemiBold'}
+        color="surface"
+        numberOfLines={1}
+        style={styles.copyText}
+      >
+        {text}
+      </AppText>
+      <Copy size={14} strokeWidth={1.5} color={colors.surface} />
+    </Pressable>
+  );
+}
+
+const ACTION_OVERLAP = 36;
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  statusBar: { backgroundColor: colors.text },
+  content: { paddingBottom: spacing.xl },
+  hero: {
+    paddingTop: spacing.l,
+    paddingHorizontal: spacing.l,
+    paddingBottom: ACTION_OVERLAP + spacing.xl,
+    backgroundColor: colors.text,
+  },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.l },
+  numbers: { flex: 1, gap: spacing.s },
+  numbersPlaceholder: { height: 41 },
+  copyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  copyText: { flexShrink: 1 },
+  bell: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  avatar: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.surface,
+    borderRadius: 16,
+    backgroundColor: colors.primaryGlow,
+  },
+  balanceLabel: { marginTop: 35, marginBottom: spacing.m },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: -ACTION_OVERLAP,
+    paddingHorizontal: 29,
+  },
+  action: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.m,
+    backgroundColor: colors.primaryGlow,
+    ...shadows.card,
+  },
+  pressed: { opacity: 0.8 },
+  banner: { marginTop: spacing.xl, marginHorizontal: spacing.xl },
+  gradient: {
+    flexDirection: 'row',
+    minHeight: 114,
+    gap: spacing.m,
+    borderRadius: radius.m,
+    overflow: 'hidden',
+  },
+  bannerImage: { width: 114, alignItems: 'center', justifyContent: 'flex-end' },
+  bannerTexts: { flex: 1, gap: spacing.xs, paddingVertical: spacing.m, paddingRight: spacing.m },
+  bannerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bannerArrow: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: colors.primaryGlow,
+  },
+  section: { gap: spacing.l, marginTop: spacing.xl, paddingHorizontal: spacing.l },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  all: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  list: { gap: spacing.m, paddingHorizontal: spacing.s },
+});

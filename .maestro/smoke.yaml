@@ -3,9 +3,12 @@ appId: host.exp.Exponent
 - stopApp
 - openLink: exp://127.0.0.1:8081?__expo_disable_fab=1&__expo_disable_onboarding=1
 - extendedWaitUntil:
-    visible:
-      id: menu-family
+    visible: 255.500,00 TL
     timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 00-home
+- tapOn:
+    id: home-tab-operations
 - tapOn:
     id: menu-family
 - extendedWaitUntil:
@@ -44,6 +47,15 @@ appId: host.exp.Exponent
 - waitForAnimationToEnd
 - takeScreenshot: 04-add-child
 - tapOn:
+    id: continue-child
+- tapOn:
+    id: phone
+- inputText: '5321234567'
+- tapOn:
+    id: contract
+- waitForAnimationToEnd
+- takeScreenshot: 04b-invite
+- tapOn:
     id: submit-child
 - extendedWaitUntil:
     visible: Çocuk Ekleme İşlemi Başarısız
@@ -53,7 +65,16 @@ appId: host.exp.Exponent
 - tapOn:
     id: dialog-secondary
 - tapOn:
+    id: back
+- tapOn:
     id: select-chd_103
+- tapOn:
+    id: continue-child
+- tapOn:
+    id: phone
+- inputText: '5321234567'
+- tapOn:
+    id: contract
 - tapOn:
     id: submit-child
 - extendedWaitUntil:
@@ -71,6 +92,28 @@ appId: host.exp.Exponent
     id: child-chd_101
 - waitForAnimationToEnd
 - takeScreenshot: 07-children
+- scrollUntilVisible:
+    element:
+      id: allowance-chd_101
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: allowance-chd_101
+- tapOn:
+    id: amount-250
+- waitForAnimationToEnd
+- takeScreenshot: 07b-allowance
+- tapOn:
+    id: send-allowance
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible: Harçlık gönderildi
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
 
 - tapOn:
     id: transactions-chd_101
@@ -81,6 +124,29 @@ appId: host.exp.Exponent
 - waitForAnimationToEnd
 - assertVisible: Can Yılmaz
 - takeScreenshot: 08-transactions
+- tapOn:
+    id: date-from
+- waitForAnimationToEnd
+- takeScreenshot: 08b-date
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: date-confirm
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: OK|TAMAM|Tamam
+- waitForAnimationToEnd
+- takeScreenshot: 08c-filtered
+- tapOn:
+    id: clear-dates
+- scrollUntilVisible:
+    element:
+      id: transaction-trx_9001
+    visibilityPercentage: 100
 - tapOn:
     id: transaction-trx_9001
 - waitForAnimationToEnd
@@ -160,3 +226,38 @@ appId: host.exp.Exponent
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: 19-saved
+- extendedWaitUntil:
+    notVisible:
+      id: toast
+    timeout: 8000
+- tapOn:
+    id: tab-VIRTUAL_CARD_PERMISSIONS
+- tapOn:
+    id: perm_virtual_card_active
+- waitForAnimationToEnd
+- takeScreenshot: 20-virtual-card
+- tapOn:
+    id: perm_virtual_card_active
+- tapOn:
+    id: back
+- scrollUntilVisible:
+    element:
+      id: cancel-card-chd_101
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: cancel-card-chd_101
+- tapOn:
+    id: card-crd_6601
+- tapOn:
+    id: reason-UNUSED
+- waitForAnimationToEnd
+- takeScreenshot: 21-cancel-card
+- tapOn:
+    id: cancel-card
+- waitForAnimationToEnd
+- tapOn:
+    id: dialog-primary
+- extendedWaitUntil:
+    visible: Kart iptal edildi
+    timeout: 5000

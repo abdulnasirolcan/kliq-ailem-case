@@ -48,6 +48,51 @@
       "formattedDate": "21 Eki 2026, 09:00",
       "channel": "FAST_TRANSFER",
       "requiresParentAction": false
+    },
+    {
+      "id": "wlt_4",
+      "title": "Selim Fırat",
+      "category": "Gelen para",
+      "categoryIcon": "arrow-down-left",
+      "type": "INCOME",
+      "status": "COMPLETED",
+      "amount": 890,
+      "formattedAmount": "+890,00 TL",
+      "currency": "TRY",
+      "date": "2026-10-19T18:22:00Z",
+      "formattedDate": "19 Eki 2026, 18:22",
+      "channel": "FAST_TRANSFER",
+      "requiresParentAction": false
+    },
+    {
+      "id": "wlt_5",
+      "title": "Kliq Kart",
+      "category": "Kartla harcama",
+      "categoryIcon": "card",
+      "type": "EXPENSE",
+      "status": "COMPLETED",
+      "amount": -110,
+      "formattedAmount": "-110,00 TL",
+      "currency": "TRY",
+      "date": "2026-10-17T13:05:00Z",
+      "formattedDate": "17 Eki 2026, 13:05",
+      "channel": "POS_CHIP",
+      "requiresParentAction": false
+    },
+    {
+      "id": "wlt_6",
+      "title": "Can Yılmaz",
+      "category": "Harçlık / Para Transferi",
+      "categoryIcon": "arrow-up-right",
+      "type": "EXPENSE",
+      "status": "COMPLETED",
+      "amount": -3000,
+      "formattedAmount": "-3.000,00 TL",
+      "currency": "TRY",
+      "date": "2026-10-05T10:00:00Z",
+      "formattedDate": "05 Eki 2026, 10:00",
+      "channel": "INTERNAL_TRANSFER",
+      "requiresParentAction": false
     }
   ]
 }

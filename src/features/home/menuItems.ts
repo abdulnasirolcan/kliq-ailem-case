@@ -21,6 +21,7 @@ export interface MenuItem {
 }
 
 export const FAMILY_MENU_KEY = 'family';
+export const SEND_MENU_KEY = 'send';
 
 export const menuItems: MenuItem[] = [
   {
@@ -40,7 +41,7 @@ export const menuItems: MenuItem[] = [
   { key: FAMILY_MENU_KEY, title: 'Kliq Ailem', icon: Family, isNew: true },
   { key: 'qr', title: 'QR İşlemleri', icon: Scan },
   { key: 'top-up', title: 'Para Yükle', icon: Plus },
-  { key: 'send', title: 'Para Gönder', icon: ArrowUp },
+  { key: SEND_MENU_KEY, title: 'Para Gönder', icon: ArrowUp },
   { key: 'request', title: 'Para İste', icon: ArrowDown },
   { key: 'pay', title: 'Ödeme Yap', icon: Minus },
   { key: 'faq', title: 'Sıkça Sorulan Sorular', icon: Faq },

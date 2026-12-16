@@ -5,6 +5,8 @@ import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AddChildScreen, ChildrenScreen, InviteChildScreen } from '@/features/children';
+import { HomeScreen } from '@/features/home';
+import { OnboardingScreen } from '@/features/onboarding';
 import { CancelCardScreen, PermissionsScreen } from '@/features/permissions';
 import { TransactionDetailScreen, TransactionsScreen } from '@/features/transactions';
 import { SendAllowanceScreen } from '@/features/wallet';
@@ -36,7 +38,8 @@ export async function renderWithNavigation(routes: Route[]) {
       <QueryClientProvider client={queryClient}>
         <NavigationContainer ref={navigation} initialState={{ index: routes.length - 1, routes }}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="Home">{() => null}</Stack.Screen>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Onboarding" component={OnboardingScreen} />
             <Stack.Screen name="Children" component={ChildrenScreen} />
             <Stack.Screen name="AddChild" component={AddChildScreen} />
             <Stack.Screen name="InviteChild" component={InviteChildScreen} />

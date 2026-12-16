@@ -10,7 +10,7 @@ import { TransactionIcon } from './TransactionIcon';
 
 interface TransactionCardProps {
   transaction: Transaction;
-  onPress: (transactionId: string) => void;
+  onPress?: (transactionId: string) => void;
 }
 
 export const TransactionCard = memo(function TransactionCard({
@@ -23,9 +23,10 @@ export const TransactionCard = memo(function TransactionCard({
   return (
     <Pressable
       testID={`transaction-${id}`}
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'text'}
+      disabled={!onPress}
       accessibilityLabel={`${title}, ${formattedAmount}, ${statusLabels[status]}`}
-      onPress={() => onPress(id)}
+      onPress={() => onPress?.(id)}
       style={styles.card}
     >
       <TransactionIcon name={categoryIcon} />

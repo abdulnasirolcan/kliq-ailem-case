@@ -1,10 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
-import { formatCurrency } from '@/shared/lib';
+import { formatCurrency, formatIban } from '@/shared/lib';
 import { colors, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
-import { formatIban } from '../model/formatIban';
 import type { ChildAccount } from '../model/types';
 
 export function ChildAccountDetails({ account }: { account: ChildAccount }) {
