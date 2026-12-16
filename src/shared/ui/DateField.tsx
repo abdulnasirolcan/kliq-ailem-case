@@ -43,9 +43,7 @@ export function DateField({
         mode: 'date',
         value: initial,
         ...limits,
-        onChange: (event, date) => {
-          if (event.type === 'set' && date) onChange(toDayKey(date));
-        },
+        onValueChange: (_, date) => onChange(toDayKey(date)),
       });
       return;
     }
@@ -89,9 +87,7 @@ export function DateField({
               themeVariant="light"
               value={draft}
               {...limits}
-              onChange={(_, date) => {
-                if (date) setDraft(date);
-              }}
+              onValueChange={(_, date) => setDraft(date)}
             />
             <Button
               testID="date-confirm"

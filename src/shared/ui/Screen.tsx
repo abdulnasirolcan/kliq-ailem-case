@@ -1,11 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@/shared/theme';
 
 import { ScreenHeader } from './ScreenHeader';
+import { useFocusedInputScroll } from './useFocusedInputScroll';
 
 interface ScreenProps {
   title: string;
@@ -31,9 +32,15 @@ export function Screen({
   const { top } = useSafeAreaInsets();
   const bottom = useBottomInset();
   const [footerHeight, setFooterHeight] = useState(0);
+  const { scrollRef, handleScroll } = useFocusedInputScroll(
+    footer ? footerHeight - FOOTER_FADE : 0,
+  );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.container}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.container}
+    >
       <View style={[styles.container, { paddingTop: top }]}>
         <ScreenHeader title={title} subtitle={subtitle} />
         {stickyHeader && <View style={styles.stickyHeader}>{stickyHeader}</View>}
@@ -45,6 +52,9 @@ export function Screen({
             ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            ref={scrollRef}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
           >
             {children}
           </ScrollView>

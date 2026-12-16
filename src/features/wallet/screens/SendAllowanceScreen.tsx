@@ -154,7 +154,11 @@ export function SendAllowanceScreen({
                       onPress={() => setAmount(quickAmount)}
                       style={[styles.quickAmount, amount === quickAmount && styles.selectedChip]}
                     >
-                      <AppText variant="bodySSemiBold" numberOfLines={1}>
+                      <AppText
+                        variant="bodySSemiBold"
+                        numberOfLines={1}
+                        style={styles.quickAmountText}
+                      >
                         {quickAmount} TL
                       </AppText>
                     </Pressable>
@@ -218,4 +222,5 @@ const styles = StyleSheet.create({
     borderColor: colors.disabled,
     borderRadius: radius.m,
   },
+  quickAmountText: { alignSelf: 'stretch', textAlign: 'center' },
 });
