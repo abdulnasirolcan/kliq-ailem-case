@@ -75,3 +75,13 @@ it('geçersiz telefonla davet kabul etmez', async () => {
     apiClient.post('/children', { childId: 'chd_103', phone: '212' }),
   ).rejects.toMatchObject({ code: 'INVALID_PHONE', status: 422 });
 });
+
+it('kart limiti kaydedilince çocuğun günlük kart limiti de değişir', async () => {
+  const update = { permissions: {}, limits: { limit_card: 2000 } };
+  await apiClient.put('/children/chd_101/permissions', update);
+  expect(getAccount()?.card.dailyLimit).toBe(2000);
+
+  await expect(
+    apiClient.put('/children/chd_101/permissions', { ...update, limits: { limit_card: 20001 } }),
+  ).rejects.toMatchObject({ code: 'INVALID_LIMIT' });
+});

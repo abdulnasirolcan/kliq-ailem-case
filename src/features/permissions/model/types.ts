@@ -18,12 +18,21 @@ export interface PermissionCardSummary {
   badge: string;
 }
 
+export interface SpendingLimit {
+  id: string;
+  label: string;
+  permissionId: string;
+  amount: number;
+  maxAmount: number;
+}
+
 export interface PermissionTab {
   tabId: string;
   tabTitle: string;
   cardSummary?: PermissionCardSummary;
   masterToggle: PermissionToggle;
   permissions: Permission[];
+  limits?: SpendingLimit[];
 }
 
 export interface PermissionNotifications {
@@ -48,3 +57,9 @@ export interface PermissionsData {
 }
 
 export type PermissionValues = Record<string, boolean>;
+export type LimitAmounts = Record<string, number>;
+
+export interface PermissionUpdate {
+  permissions: PermissionValues;
+  limits: LimitAmounts;
+}

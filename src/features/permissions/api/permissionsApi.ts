@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
 
-import type { ChildPermissions, PermissionValues } from '../model/types';
+import type { ChildPermissions, PermissionUpdate } from '../model/types';
 
 export const usePermissions = (childId: string) =>
   useQuery({
@@ -15,8 +15,11 @@ export function useSavePermissions(childId: string) {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['save-permissions', childId],
-    mutationFn: async (values: PermissionValues) =>
-      (await apiClient.put<ChildPermissions>(`/children/${childId}/permissions`, values)).data,
-    onSuccess: (updated) => queryClient.setQueryData(queryKeys.permissions(childId), updated),
+    mutationFn: async (update: PermissionUpdate) =>
+      (await apiClient.put<ChildPermissions>(`/children/${childId}/permissions`, update)).data,
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.permissions(childId), updated);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.children });
+    },
   });
 }

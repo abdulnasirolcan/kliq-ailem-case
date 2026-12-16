@@ -1,6 +1,6 @@
 import { usePreventRemove } from '@react-navigation/native';
-import { type ComponentProps, useCallback, useContext, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ComponentProps, Fragment, useCallback, useContext, useState } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
 import Warning from '@/shared/assets/illustrations/warning.svg';
@@ -11,21 +11,24 @@ import { AppText, Button, Card, Dialog, Screen, SegmentedTabs, showToast } from 
 import { useSavePermissions } from '../api/permissionsApi';
 import {
   PermissionDraftContext,
+  selectCanSave,
   selectIsDirty,
-  selectValuesToSave,
+  selectUpdate,
   usePermissionDraft,
 } from '../model/permissionDraftStore';
+import { collectLimits } from '../model/limitRules';
 import { describeChanges, type PermissionChange } from '../model/permissionRules';
-import type { ChildPermissions, Permission } from '../model/types';
+import type { ChildPermissions, LimitAmounts, Permission } from '../model/types';
 import { CardSummary } from './CardSummary';
 import { ChangeSummary } from './ChangeSummary';
+import { LimitField } from './LimitField';
 import { PermissionRow } from './PermissionRow';
 
-const CARD_TAB_ID = 'CARD_PERMISSIONS';
+const ACCOUNT_TAB_ID = 'ACCOUNT_PERMISSIONS';
 
 type OpenDialog =
   | { type: 'enable'; permission: Permission }
-  | { type: 'save'; changes: PermissionChange[] }
+  | { type: 'save'; changes: PermissionChange[]; amounts: LimitAmounts }
   | { type: 'discard'; leave: () => void };
 
 interface PermissionsFormProps {
@@ -40,6 +43,7 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
   const { childId, lastUpdatedAt, tabs, notifications } = permissions;
   const store = useContext(PermissionDraftContext);
   const isDirty = usePermissionDraft(selectIsDirty);
+  const canSave = usePermissionDraft(selectCanSave);
   const toggle = usePermissionDraft((state) => state.toggle);
   const sync = usePermissionDraft((state) => state.sync);
   const savePermissions = useSavePermissions(childId);
@@ -51,6 +55,9 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
   );
 
   const tab = tabs.find(({ tabId }) => tabId === selectedTabId);
+  const masterLimits = tab?.limits?.filter(
+    ({ permissionId }) => permissionId === tab.masterToggle.id,
+  );
   const closeDialog = () => setDialog(null);
   const confirmEnable = useCallback(
     (permission: Permission) => setDialog({ type: 'enable', permission }),
@@ -59,13 +66,18 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
 
   const confirmSave = () => {
     if (!store) return;
-    const { saved, draft } = store.getState();
-    setDialog({ type: 'save', changes: describeChanges(tabs, saved, draft) });
+    Keyboard.dismiss();
+    const state = store.getState();
+    setDialog({
+      type: 'save',
+      changes: describeChanges(tabs, state.saved, state.draft),
+      amounts: selectUpdate(state).limits,
+    });
   };
 
   const save = () => {
     if (!store) return;
-    savePermissions.mutate(selectValuesToSave(store.getState()), {
+    savePermissions.mutate(selectUpdate(store.getState()), {
       onSuccess: (updated) => {
         sync(updated.tabs);
         const { title, message } = notifications.saveSuccessToast;
@@ -102,7 +114,13 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
         return {
           title: saveConfirmationModal.title,
           message: saveConfirmationModal.description,
-          children: <ChangeSummary changes={open.changes} />,
+          children: (
+            <ChangeSummary
+              changes={open.changes}
+              limits={collectLimits(tabs)}
+              amounts={open.amounts}
+            />
+          ),
           loading: savePermissions.isPending,
           primary: { label: saveConfirmationModal.confirmButtonText, onPress: save },
           secondary: { label: saveConfirmationModal.cancelButtonText, onPress: closeDialog },
@@ -140,7 +158,7 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
         <Button
           testID="save-permissions"
           title="Değişiklikleri Kaydet"
-          disabled={!isDirty}
+          disabled={!canSave}
           onPress={confirmSave}
         />
       }
@@ -150,7 +168,7 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
           {tab.cardSummary && (
             <CardSummary card={tab.cardSummary} isActive={tab.masterToggle.isEnabled} />
           )}
-          {tab.tabId === CARD_TAB_ID && !tab.cardSummary && (
+          {tab.tabId !== ACCOUNT_TAB_ID && !tab.cardSummary && (
             <AppText variant="bodySRegular" color="textMuted">
               Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.
             </AppText>
@@ -162,15 +180,23 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
               onConfirmEnable={confirmEnable}
             />
           </Card>
+          {masterLimits?.map((limit) => (
+            <Card key={limit.id} style={styles.limit}>
+              <LimitField limit={limit} />
+            </Card>
+          ))}
           <View style={styles.section}>
             <AppText variant="bodySBold">{tab.tabTitle}</AppText>
             <Card style={styles.permissions}>
               {tab.permissions.map((permission) => (
-                <PermissionRow
-                  key={permission.id}
-                  permission={permission}
-                  onConfirmEnable={confirmEnable}
-                />
+                <Fragment key={permission.id}>
+                  <PermissionRow permission={permission} onConfirmEnable={confirmEnable} />
+                  {tab.limits
+                    ?.filter(({ permissionId }) => permissionId === permission.id)
+                    .map((limit) => (
+                      <LimitField key={limit.id} limit={limit} hiddenWhenOff />
+                    ))}
+                </Fragment>
               ))}
             </Card>
           </View>
@@ -189,4 +215,5 @@ const styles = StyleSheet.create({
   updatedAt: { textAlign: 'center' },
   section: { gap: spacing.s },
   permissions: { gap: spacing.xl },
+  limit: { paddingTop: spacing.xl },
 });

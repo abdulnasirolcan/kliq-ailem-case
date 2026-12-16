@@ -1,11 +1,44 @@
-import type { ChildPermissions, PermissionValues } from '@/features/permissions';
+import type {
+  ChildPermissions,
+  PermissionTab,
+  PermissionUpdate,
+  SpendingLimit,
+} from '@/features/permissions';
 
+import extra from '../data/permissions-extra.json';
 import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
 
+const CARD_LIMIT_ID = 'limit_card';
+
+const limitsByTab: Record<string, SpendingLimit[]> = extra.limitsByTab;
+const virtualCards: Record<string, { cardId: string; maskedNumber: string }> = extra.virtualCards;
+
+const findChild = (childId: string) =>
+  db.children.registeredChildren.find(({ id }) => id === childId);
+
+const createVirtualCardTab = (childId: string): PermissionTab => {
+  const card = virtualCards[childId];
+  const firstName = findChild(childId)?.fullName.split(' ')[0] ?? '';
+  return {
+    ...extra.virtualCardTab,
+    ...(card && {
+      cardSummary: { ...card, cardName: `${firstName} Sanal Kart`, badge: 'PASİF' },
+    }),
+  };
+};
+
+const withExtras = (permissions: ChildPermissions): ChildPermissions => ({
+  ...permissions,
+  tabs: [
+    ...permissions.tabs.map((tab) => ({ ...tab, limits: limitsByTab[tab.tabId] })),
+    createVirtualCardTab(permissions.childId),
+  ],
+});
+
 const createDefaultPermissions = (childId: string): ChildPermissions => {
   const template = Object.values(seed.permissions.permissionsByChild)[0];
-  const child = db.children.registeredChildren.find(({ id }) => id === childId);
+  const child = findChild(childId);
   if (!template || !child) {
     throw new HttpError(404, 'PERMISSIONS_NOT_FOUND', 'İzin bilgisi bulunamadı.');
   }
@@ -32,24 +65,63 @@ const createDefaultPermissions = (childId: string): ChildPermissions => {
   };
 };
 
-export const getPermissions = (childId: string): ChildPermissions =>
-  db.permissions.permissionsByChild[childId] ?? createDefaultPermissions(childId);
+const loadPermissions = (childId: string): ChildPermissions => {
+  const stored = db.permissions.permissionsByChild[childId];
+  const permissions = stored ?? createDefaultPermissions(childId);
+  return permissions.tabs.some(({ tabId }) => tabId === extra.virtualCardTab.tabId)
+    ? permissions
+    : withExtras(permissions);
+};
 
-export const savePermissions = (childId: string, values: PermissionValues): ChildPermissions => {
+export const getPermissions = (childId: string): ChildPermissions => {
+  const permissions = loadPermissions(childId);
+  const dailyLimit = findChild(childId)?.account?.card.dailyLimit;
+  return {
+    ...permissions,
+    tabs: permissions.tabs.map((tab) => ({
+      ...tab,
+      limits: tab.limits?.map((limit) =>
+        limit.id === CARD_LIMIT_ID && dailyLimit !== undefined
+          ? { ...limit, amount: dailyLimit }
+          : limit,
+      ),
+    })),
+  };
+};
+
+export const savePermissions = (
+  childId: string,
+  { permissions: values, limits: amounts }: PermissionUpdate,
+): ChildPermissions => {
   const current = getPermissions(childId);
+  const isInvalid = current.tabs
+    .flatMap(({ limits }) => limits ?? [])
+    .some(({ id, amount, maxAmount }) => {
+      const next = amounts[id] ?? amount;
+      return next <= 0 || next > maxAmount;
+    });
+  if (isInvalid) throw new HttpError(422, 'INVALID_LIMIT', 'Limit izin verilen aralıkta değil.');
+
   const apply = <T extends { id: string; isEnabled: boolean }>(toggle: T): T => ({
     ...toggle,
     isEnabled: values[toggle.id] ?? toggle.isEnabled,
   });
-  const updated: ChildPermissions = {
+  db.permissions.permissionsByChild[childId] = {
     ...current,
     lastUpdatedAt: new Date().toISOString(),
     tabs: current.tabs.map((tab) => ({
       ...tab,
       masterToggle: apply(tab.masterToggle),
       permissions: tab.permissions.map(apply),
+      limits: tab.limits?.map((limit) => ({
+        ...limit,
+        amount: amounts[limit.id] ?? limit.amount,
+      })),
     })),
   };
-  db.permissions.permissionsByChild[childId] = updated;
-  return updated;
+
+  const card = findChild(childId)?.account?.card;
+  const cardLimit = amounts[CARD_LIMIT_ID];
+  if (card && cardLimit !== undefined) card.dailyLimit = cardLimit;
+  return getPermissions(childId);
 };

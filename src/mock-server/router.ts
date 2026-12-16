@@ -1,6 +1,6 @@
 import type { ChildInvitation } from '@/features/children';
 import type { ApprovalDecision } from '@/features/transactions';
-import type { PermissionValues } from '@/features/permissions';
+import type { PermissionUpdate } from '@/features/permissions';
 
 import { db } from './db';
 import { addChild, listChildren, remindChild, removeChild } from './handlers/children';
@@ -47,7 +47,7 @@ const routes: Route[] = [
   {
     method: 'put',
     path: /^\/children\/([^/]+)\/permissions$/,
-    handle: (childId, body) => savePermissions(childId, body as PermissionValues),
+    handle: (childId, body) => savePermissions(childId, body as PermissionUpdate),
   },
 ];
 

@@ -1,14 +1,33 @@
 import { StyleSheet, View } from 'react-native';
 
+import { formatCurrency } from '@/shared/lib';
 import { colors, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import type { PermissionChange } from '../model/permissionRules';
+import type { LimitAmounts, SpendingLimit } from '../model/types';
 
-export function ChangeSummary({ changes }: { changes: PermissionChange[] }) {
+interface ChangeSummaryProps {
+  changes: PermissionChange[];
+  limits: SpendingLimit[];
+  amounts: LimitAmounts;
+}
+
+export function ChangeSummary({ changes, limits, amounts }: ChangeSummaryProps) {
+  const toTitles = (enabled: boolean) =>
+    changes
+      .filter(({ isEnabled }) => isEnabled === enabled)
+      .map(({ id, title }) => ({ id, text: title }));
+
   const groups = [
-    { label: 'Açılacak', items: changes.filter(({ isEnabled }) => isEnabled) },
-    { label: 'Kapanacak', items: changes.filter(({ isEnabled }) => !isEnabled) },
+    { label: 'Açılacak', items: toTitles(true) },
+    { label: 'Kapanacak', items: toTitles(false) },
+    {
+      label: 'Yeni limit',
+      items: limits
+        .filter(({ id }) => id in amounts)
+        .map(({ id, label }) => ({ id, text: `${label}: ${formatCurrency(amounts[id] ?? 0)}` })),
+    },
   ].filter(({ items }) => items.length > 0);
 
   return (
@@ -16,9 +35,9 @@ export function ChangeSummary({ changes }: { changes: PermissionChange[] }) {
       {groups.map(({ label, items }) => (
         <View key={label} style={styles.group}>
           <AppText variant="bodySBold">{label}</AppText>
-          {items.map(({ id, title }) => (
+          {items.map(({ id, text }) => (
             <AppText key={id} variant="bodySRegular">
-              • {title}
+              • {text}
             </AppText>
           ))}
         </View>

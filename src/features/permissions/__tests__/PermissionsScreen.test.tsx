@@ -77,3 +77,41 @@ it('kaydetmeden önce hangi izinlerin değişeceğini listeler', async () => {
   expect(screen.getByText('• QR Kod ile İşlem Yapma')).toBeOnTheScreen();
   expect(screen.queryByText('Açılacak')).toBeNull();
 });
+
+const typeLimit = async (testID: string, text: string) =>
+  fireEvent.changeText(await screen.findByTestId(testID), text);
+
+it('limit alanı yalnızca izin açıkken görünür', async () => {
+  await setup();
+  expect(await screen.findByTestId('limit_qr_operations')).toBeOnTheScreen();
+  expect(screen.queryByTestId('limit_money_transfer')).toBeNull();
+
+  await press('perm_money_transfer');
+  await press('dialog-primary');
+  expect(screen.getByTestId('limit_money_transfer')).toBeOnTheScreen();
+});
+
+it('geçersiz limitte kaydetmez, geçerli limiti kaydeder', async () => {
+  await setup();
+  await typeLimit('limit_qr_operations', '1000001');
+  expect(screen.getByText(/En fazla 1\.000\.000,00 TL/)).toBeOnTheScreen();
+  expect(screen.getByTestId('save-permissions')).toBeDisabled();
+
+  await typeLimit('limit_qr_operations', '2500');
+  await press('save-permissions');
+  expect(screen.getByText('• QR İşlem Limiti (Aylık): 2.500,00 TL')).toBeOnTheScreen();
+  await press('dialog-primary');
+
+  expect(await screen.findByText('Değişiklikler Kaydedildi')).toBeOnTheScreen();
+  expect(screen.getByTestId('limit_qr_operations')).toHaveDisplayValue('2.500');
+  expect(screen.getByTestId('save-permissions')).toBeDisabled();
+});
+
+it('kapatılan iznin limit değişikliğini yok sayar', async () => {
+  await setup();
+  await typeLimit('limit_qr_operations', '0');
+  expect(screen.getByTestId('save-permissions')).toBeDisabled();
+
+  await press('perm_qr_operations');
+  expect(screen.getByTestId('save-permissions')).toBeEnabled();
+});

@@ -1,0 +1,78 @@
+{
+  "limitsByTab": {
+    "ACCOUNT_PERMISSIONS": [
+      {
+        "id": "limit_money_transfer",
+        "label": "Para Gönderme Limiti (Aylık)",
+        "permissionId": "perm_money_transfer",
+        "amount": 1000000,
+        "maxAmount": 1000000
+      },
+      {
+        "id": "limit_qr_operations",
+        "label": "QR İşlem Limiti (Aylık)",
+        "permissionId": "perm_qr_operations",
+        "amount": 1000000,
+        "maxAmount": 1000000
+      },
+      {
+        "id": "limit_bill_payment",
+        "label": "Ödeme Limiti (Aylık)",
+        "permissionId": "perm_bill_payment",
+        "amount": 1000000,
+        "maxAmount": 1000000
+      }
+    ],
+    "CARD_PERMISSIONS": [
+      {
+        "id": "limit_card",
+        "label": "Kart Harcama Limiti (Günlük)",
+        "permissionId": "perm_card_active",
+        "amount": 1500,
+        "maxAmount": 20000
+      }
+    ]
+  },
+  "virtualCards": {
+    "chd_101": { "cardId": "crd_6601", "maskedNumber": "5400 **** **** 7421" },
+    "chd_102": { "cardId": "crd_6602", "maskedNumber": "5400 **** **** 2088" }
+  },
+  "virtualCardTab": {
+    "tabId": "VIRTUAL_CARD_PERMISSIONS",
+    "tabTitle": "Sanal Kart",
+    "masterToggle": {
+      "id": "perm_virtual_card_active",
+      "title": "Sanal Kartı Kullanıma Aç / Geçici Dondur",
+      "description": "Kapatıldığında sanal kartla yapılan tüm online ödemeler durdurulur.",
+      "isEnabled": false
+    },
+    "permissions": [
+      {
+        "id": "perm_virtual_ecommerce",
+        "title": "İnternetten Alışveriş",
+        "description": "Yurt içi web siteleri ve mobil uygulamalarda online ödeme.",
+        "isEnabled": false,
+        "dependsOn": "perm_virtual_card_active",
+        "requiresConfirmationOnEnable": false
+      },
+      {
+        "id": "perm_virtual_international",
+        "title": "Yurt Dışı Kullanım",
+        "description": "Yabancı kaynaklı e-ticaret sitelerinde kullanım.",
+        "isEnabled": false,
+        "dependsOn": "perm_virtual_ecommerce",
+        "requiresConfirmationOnEnable": true,
+        "confirmationWarning": "Sanal kartın yurt dışı kullanımını açmak üzeresiniz. Kur farkı kaynaklı harcamalar oluşabilir."
+      }
+    ],
+    "limits": [
+      {
+        "id": "limit_virtual_card",
+        "label": "Alışveriş Limiti (Aylık)",
+        "permissionId": "perm_virtual_card_active",
+        "amount": 5000,
+        "maxAmount": 50000
+      }
+    ]
+  }
+}
