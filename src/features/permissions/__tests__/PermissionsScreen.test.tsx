@@ -56,6 +56,21 @@ it('onaylanınca kaydeder, bildirim gösterir ve butonu pasifleştirir', async (
   expect(screen.getByTestId('perm_qr_operations')).not.toBeChecked();
 });
 
+it('kaydederken tam ekran yükleme gösterir ve ekrandan çıkmayı engeller', async () => {
+  const { navigation, routeNames } = await setup();
+  await press('perm_qr_operations');
+  await press('save-permissions');
+  await press('dialog-primary');
+
+  expect(screen.getByTestId('loading-overlay')).toBeOnTheScreen();
+  await act(async () => navigation.goBack());
+  expect(routeNames()).toEqual(['Home', 'Children', 'Permissions']);
+  expect(screen.queryByText('Kaydedilmemiş değişiklikler var')).toBeNull();
+
+  expect(await screen.findByText('Değişiklikler Kaydedildi')).toBeOnTheScreen();
+  expect(screen.queryByTestId('loading-overlay')).toBeNull();
+});
+
 it('kaydedilmemiş değişiklik varken çıkmadan önce sorar', async () => {
   const { navigation, routeNames } = await setup();
   await press('perm_qr_operations');

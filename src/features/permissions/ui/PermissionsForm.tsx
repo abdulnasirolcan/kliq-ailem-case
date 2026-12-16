@@ -6,7 +6,16 @@ import { ApiError } from '@/shared/api';
 import Warning from '@/shared/assets/illustrations/warning.svg';
 import { formatDateTime } from '@/shared/lib';
 import { spacing } from '@/shared/theme';
-import { AppText, Button, Card, Dialog, Screen, SegmentedTabs, showToast } from '@/shared/ui';
+import {
+  AppText,
+  Button,
+  Card,
+  Dialog,
+  LoadingOverlay,
+  Screen,
+  SegmentedTabs,
+  showToast,
+} from '@/shared/ui';
 
 import { useSavePermissions } from '../api/permissionsApi';
 import {
@@ -50,9 +59,11 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
   const [selectedTabId, setSelectedTabId] = useState(tabs[0]?.tabId ?? '');
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
 
-  usePreventRemove(isDirty, ({ data }) =>
-    setDialog({ type: 'discard', leave: () => onLeave(data.action) }),
-  );
+  const isSaving = savePermissions.isPending;
+
+  usePreventRemove(isDirty || isSaving, ({ data }) => {
+    if (!isSaving) setDialog({ type: 'discard', leave: () => onLeave(data.action) });
+  });
 
   const tab = tabs.find(({ tabId }) => tabId === selectedTabId);
   const masterLimits = tab?.limits?.filter(
@@ -77,6 +88,7 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
 
   const save = () => {
     if (!store) return;
+    closeDialog();
     savePermissions.mutate(selectUpdate(store.getState()), {
       onSuccess: (updated) => {
         sync(updated.tabs);
@@ -89,7 +101,6 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
           title: 'Değişiklikler kaydedilemedi',
           message: ApiError.from(cause).message,
         }),
-      onSettled: closeDialog,
     });
   };
 
@@ -121,7 +132,6 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
               amounts={open.amounts}
             />
           ),
-          loading: savePermissions.isPending,
           primary: { label: saveConfirmationModal.confirmButtonText, onPress: save },
           secondary: { label: saveConfirmationModal.cancelButtonText, onPress: closeDialog },
         };
@@ -144,77 +154,80 @@ export function PermissionsForm({ childName, permissions, onLeave }: Permissions
   };
 
   return (
-    <Screen
-      title="Limit ve Yetki İşlemleri"
-      subtitle={childName}
-      stickyHeader={
-        <SegmentedTabs
-          tabs={tabs.map(({ tabId, tabTitle }) => ({ key: tabId, label: tabTitle }))}
-          selected={selectedTabId}
-          onSelect={setSelectedTabId}
-        />
-      }
-      footer={
-        <Button
-          testID="save-permissions"
-          title="Değişiklikleri Kaydet"
-          disabled={!canSave}
-          onPress={confirmSave}
-        />
-      }
-    >
-      {tab && (
-        <View style={styles.content}>
-          {tab.cardSummary && (
-            <CardSummary card={tab.cardSummary} isActive={tab.masterToggle.isEnabled} />
-          )}
-          {tab.tabId !== ACCOUNT_TAB_ID && !tab.cardSummary && (
-            <AppText variant="bodySRegular" color="textMuted">
-              Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.
-            </AppText>
-          )}
-          {tab.cardSummary?.isCancelled ? (
-            <AppText variant="bodySRegular" color="textMuted">
-              Bu kart iptal edildi; izinleri ve limiti değiştirilemez.
-            </AppText>
-          ) : (
-            <>
-              <Card>
-                <PermissionRow
-                  key={tab.masterToggle.id}
-                  permission={tab.masterToggle}
-                  onConfirmEnable={confirmEnable}
-                />
-              </Card>
-              {masterLimits?.map((limit) => (
-                <Card key={limit.id} style={styles.limit}>
-                  <LimitField limit={limit} />
+    <>
+      <Screen
+        title="Limit ve Yetki İşlemleri"
+        subtitle={childName}
+        stickyHeader={
+          <SegmentedTabs
+            tabs={tabs.map(({ tabId, tabTitle }) => ({ key: tabId, label: tabTitle }))}
+            selected={selectedTabId}
+            onSelect={setSelectedTabId}
+          />
+        }
+        footer={
+          <Button
+            testID="save-permissions"
+            title="Değişiklikleri Kaydet"
+            disabled={!canSave}
+            onPress={confirmSave}
+          />
+        }
+      >
+        {tab && (
+          <View style={styles.content}>
+            {tab.cardSummary && (
+              <CardSummary card={tab.cardSummary} isActive={tab.masterToggle.isEnabled} />
+            )}
+            {tab.tabId !== ACCOUNT_TAB_ID && !tab.cardSummary && (
+              <AppText variant="bodySRegular" color="textMuted">
+                Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.
+              </AppText>
+            )}
+            {tab.cardSummary?.isCancelled ? (
+              <AppText variant="bodySRegular" color="textMuted">
+                Bu kart iptal edildi; izinleri ve limiti değiştirilemez.
+              </AppText>
+            ) : (
+              <>
+                <Card>
+                  <PermissionRow
+                    key={tab.masterToggle.id}
+                    permission={tab.masterToggle}
+                    onConfirmEnable={confirmEnable}
+                  />
                 </Card>
-              ))}
-              <View style={styles.section}>
-                <AppText variant="bodySBold">{tab.tabTitle}</AppText>
-                <Card style={styles.permissions}>
-                  {tab.permissions.map((permission) => (
-                    <Fragment key={permission.id}>
-                      <PermissionRow permission={permission} onConfirmEnable={confirmEnable} />
-                      {tab.limits
-                        ?.filter(({ permissionId }) => permissionId === permission.id)
-                        .map((limit) => (
-                          <LimitField key={limit.id} limit={limit} hiddenWhenOff />
-                        ))}
-                    </Fragment>
-                  ))}
-                </Card>
-              </View>
-            </>
-          )}
-          <AppText variant="bodyXSRegular" color="textMuted" style={styles.updatedAt}>
-            Son güncelleme: {formatDateTime(lastUpdatedAt)}
-          </AppText>
-        </View>
-      )}
-      {dialog && <Dialog {...getDialogProps(dialog)} />}
-    </Screen>
+                {masterLimits?.map((limit) => (
+                  <Card key={limit.id} style={styles.limit}>
+                    <LimitField limit={limit} />
+                  </Card>
+                ))}
+                <View style={styles.section}>
+                  <AppText variant="bodySBold">{tab.tabTitle}</AppText>
+                  <Card style={styles.permissions}>
+                    {tab.permissions.map((permission) => (
+                      <Fragment key={permission.id}>
+                        <PermissionRow permission={permission} onConfirmEnable={confirmEnable} />
+                        {tab.limits
+                          ?.filter(({ permissionId }) => permissionId === permission.id)
+                          .map((limit) => (
+                            <LimitField key={limit.id} limit={limit} hiddenWhenOff />
+                          ))}
+                      </Fragment>
+                    ))}
+                  </Card>
+                </View>
+              </>
+            )}
+            <AppText variant="bodyXSRegular" color="textMuted" style={styles.updatedAt}>
+              Son güncelleme: {formatDateTime(lastUpdatedAt)}
+            </AppText>
+          </View>
+        )}
+        {dialog && <Dialog {...getDialogProps(dialog)} />}
+      </Screen>
+      {isSaving && <LoadingOverlay label="Değişiklikler kaydediliyor" />}
+    </>
   );
 }
 

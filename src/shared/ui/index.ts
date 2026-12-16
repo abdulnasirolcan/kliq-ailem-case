@@ -7,6 +7,7 @@ export * from './DateField';
 export * from './Dialog';
 export * from './EmptyState';
 export * from './ErrorState';
+export * from './LoadingOverlay';
 export * from './RadioRow';
 export * from './Screen';
 export * from './SearchField';
