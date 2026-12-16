@@ -48,9 +48,16 @@ appId: host.exp.Exponent
 - takeScreenshot: 04-add-child
 - tapOn:
     id: continue-child
-- tapOn:
-    id: phone
-- inputText: '5321234567'
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: phone
+      - eraseText: 14
+      - inputText: '5321234567'
+      - assertVisible:
+          id: phone
+          text: '532 123 45 67'
 - tapOn:
     id: contract
 - waitForAnimationToEnd
@@ -70,9 +77,16 @@ appId: host.exp.Exponent
     id: select-chd_103
 - tapOn:
     id: continue-child
-- tapOn:
-    id: phone
-- inputText: '5321234567'
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: phone
+      - eraseText: 14
+      - inputText: '5321234567'
+      - assertVisible:
+          id: phone
+          text: '532 123 45 67'
 - tapOn:
     id: contract
 - tapOn:
