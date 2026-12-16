@@ -16,20 +16,26 @@ import { Collapsible } from './Collapsible';
 interface ChildCardProps {
   child: RegisteredChild;
   expanded: boolean;
-  onToggle: (childId: string) => void;
+  onPress: (child: RegisteredChild) => void;
   onOpenTransactions: (child: RegisteredChild) => void;
   onEditPermissions: (child: RegisteredChild) => void;
   onRemove: (childId: string) => void;
 }
 
+function getAccessibilityLabel({ fullName, status }: RegisteredChild, pendingCount: number) {
+  if (status === 'PENDING') return `${fullName}, üyelik onay bekliyor`;
+  return pendingCount > 0 ? `${fullName}, ${pendingCount} işlem onay bekliyor` : fullName;
+}
+
 export const ChildCard = memo(function ChildCard({
   child,
   expanded,
-  onToggle,
+  onPress,
   onOpenTransactions,
   onEditPermissions,
   onRemove,
 }: ChildCardProps) {
+  const isMembershipPending = child.status === 'PENDING';
   const pendingCount = usePendingApprovalCount(child.id);
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: withTiming(expanded ? '90deg' : '0deg', { duration: 240 }) }],
@@ -40,13 +46,9 @@ export const ChildCard = memo(function ChildCard({
       <Pressable
         testID={`child-${child.id}`}
         accessibilityRole="button"
-        accessibilityLabel={
-          pendingCount > 0
-            ? `${child.fullName}, ${pendingCount} işlem onay bekliyor`
-            : child.fullName
-        }
+        accessibilityLabel={getAccessibilityLabel(child, pendingCount)}
         accessibilityState={{ expanded }}
-        onPress={() => onToggle(child.id)}
+        onPress={() => onPress(child)}
         style={styles.header}
       >
         <ChildAvatar fullName={child.fullName} avatarUrl={child.avatarUrl} showBadge />
@@ -58,7 +60,11 @@ export const ChildCard = memo(function ChildCard({
             {child.account?.formattedBalance ?? 'Hesap hazırlanıyor'}
           </AppText>
         </View>
-        {pendingCount > 0 && <Badge label={`${pendingCount} onay`} tone="new" />}
+        {isMembershipPending ? (
+          <Badge label="Onay Bekliyor" tone="neutral" />
+        ) : (
+          pendingCount > 0 && <Badge label={`${pendingCount} onay`} tone="new" />
+        )}
         <Animated.View style={chevronStyle}>
           <ChevronRight />
         </Animated.View>

@@ -30,12 +30,14 @@ export function AddChildScreen({
   const submit = (childId: string) =>
     addChild.mutate(childId, {
       onSuccess: setResult,
-      onError: (cause) =>
+      onError: (cause) => {
+        setResult(null);
         showToast({
           type: 'ERROR',
           title: 'Çocuk eklenemedi',
           message: ApiError.from(cause).message,
-        }),
+        });
+      },
     });
 
   const finish = (openPermissionsOf?: AvailableChild) =>

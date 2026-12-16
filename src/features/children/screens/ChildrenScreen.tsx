@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
+import Info from '@/shared/assets/illustrations/info.svg';
 import NoMember from '@/shared/assets/illustrations/no-member.svg';
 import Warning from '@/shared/assets/illustrations/warning.svg';
 import type { RootStackParamList } from '@/shared/navigation/types';
@@ -35,12 +36,16 @@ export function ChildrenScreen({
   const { data, error, isFetching, refetch } = useChildren();
   const removeChild = useRemoveChild();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [isPendingInfoOpen, setIsPendingInfoOpen] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  const toggle = useCallback(
-    (childId: string) => setExpandedId((current) => (current === childId ? null : childId)),
-    [],
-  );
+  const handlePress = useCallback(({ id, status }: RegisteredChild) => {
+    if (status === 'PENDING') {
+      setIsPendingInfoOpen(true);
+    } else {
+      setExpandedId((current) => (current === id ? null : id));
+    }
+  }, []);
   const openTransactions = useCallback(
     ({ id, fullName }: RegisteredChild) =>
       navigation.navigate('Transactions', { childId: id, childName: fullName }),
@@ -106,7 +111,7 @@ export function ChildrenScreen({
               key={child.id}
               child={child}
               expanded={child.id === expandedId}
-              onToggle={toggle}
+              onPress={handlePress}
               onOpenTransactions={openTransactions}
               onEditPermissions={editPermissions}
               onRemove={setRemovingId}
@@ -128,6 +133,14 @@ export function ChildrenScreen({
           />
         )}
       </View>
+      {isPendingInfoOpen && (
+        <Dialog
+          illustration={Info}
+          title="Bilgilendirme"
+          message="Üyelik süreci aktifleştirildiğinde detayları görebilirsin."
+          primary={{ label: 'Tamam', onPress: () => setIsPendingInfoOpen(false) }}
+        />
+      )}
       {removingChild && (
         <Dialog
           illustration={Warning}

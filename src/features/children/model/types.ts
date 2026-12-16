@@ -34,8 +34,10 @@ interface ChildIdentity {
   avatarUrl: string;
 }
 
+export type MembershipStatus = 'ACTIVE' | 'PENDING';
+
 export interface RegisteredChild extends ChildIdentity {
-  status: string;
+  status: MembershipStatus;
   addedAt: string;
   account?: ChildAccount;
 }

@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { apiClient } from '@/shared/api';
 import { renderWithNavigation } from '@/test/renderWithNavigation';
 
 const addChild = async (childId: string) => {
@@ -57,4 +58,14 @@ it.each([
 
   await waitFor(() => expect(screen.queryByText(title)).toBeNull());
   expect(routeNames()).toEqual(['Home', 'Children', 'AddChild']);
+});
+
+it('tekrar denemede bağlantı koparsa pencereyi kapatıp hatayı gösterir', async () => {
+  await addChild('chd_104');
+  await findText('Çocuk Ekleme İşlemi Başarısız');
+  jest.spyOn(apiClient, 'post').mockRejectedValueOnce(new Error('network'));
+  await fireEvent.press(screen.getByText('Tekrar Dene'));
+
+  expect(await findText('Çocuk eklenemedi')).toBeOnTheScreen();
+  expect(screen.queryByText('Çocuk Ekleme İşlemi Başarısız')).toBeNull();
 });

@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { db } from '@/mock-server/db';
 import { renderWithNavigation } from '@/test/renderWithNavigation';
 
 it('onay bekleyen işlemi olan çocuğu ve kalan hakkı gösterir', async () => {
@@ -18,4 +19,15 @@ it('kaldırılan çocuk listeden çıkar ve yeniden eklenebilir', async () => {
 
   await fireEvent.press(screen.getByTestId('add-child'));
   expect(await screen.findByTestId('select-chd_101')).toBeOnTheScreen();
+});
+
+it('üyeliği başlamamış çocuğun detayını açmaz, bilgi verir', async () => {
+  const child = db.children.registeredChildren[1];
+  if (child) child.status = 'PENDING';
+  await renderWithNavigation([{ name: 'Home' }, { name: 'Children' }]);
+  await fireEvent.press(await screen.findByTestId('child-chd_102'));
+
+  expect(screen.getByText('Onay Bekliyor')).toBeOnTheScreen();
+  expect(screen.getByText(/Üyelik süreci aktifleştirildiğinde/)).toBeOnTheScreen();
+  expect(screen.getByTestId('child-chd_102')).not.toBeExpanded();
 });
