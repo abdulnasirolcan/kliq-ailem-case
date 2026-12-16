@@ -157,6 +157,39 @@ appId: host.exp.Exponent
 - takeScreenshot: 08c-filtered
 - tapOn:
     id: clear-dates
+- tapOn:
+    id: search-transactions
+- inputText: harclik
+- assertNotVisible:
+    id: transaction-trx_9001
+- waitForAnimationToEnd
+- takeScreenshot: 08d-search
+- tapOn:
+    id: transaction-trx_9003
+- waitForAnimationToEnd
+- takeScreenshot: 09b-completed-detail
+- tapOn:
+    id: view-receipt
+- extendedWaitUntil:
+    visible:
+      id: share-receipt
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: 09c-receipt
+- tapOn:
+    id: back
+- tapOn:
+    id: repeat
+- waitForAnimationToEnd
+- assertVisible:
+    id: allowance-amount
+    text: '2.000'
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+- tapOn:
+    id: clear-search
 - scrollUntilVisible:
     element:
       id: transaction-trx_9001
