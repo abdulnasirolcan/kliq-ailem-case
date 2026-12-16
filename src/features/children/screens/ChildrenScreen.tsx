@@ -64,8 +64,8 @@ export function ChildrenScreen({
   );
 
   const cancelCard = useCallback(
-    ({ id, fullName }: RegisteredChild) =>
-      navigation.navigate('CancelCard', { childId: id, childName: fullName }),
+    ({ id, fullName }: RegisteredChild, kind: 'PHYSICAL' | 'VIRTUAL') =>
+      navigation.navigate('CancelCard', { childId: id, childName: fullName, kind }),
     [navigation],
   );
 

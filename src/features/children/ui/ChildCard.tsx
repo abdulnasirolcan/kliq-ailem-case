@@ -20,7 +20,7 @@ interface ChildCardProps {
   onOpenTransactions: (child: RegisteredChild) => void;
   onEditPermissions: (child: RegisteredChild) => void;
   onSendAllowance: (child: RegisteredChild) => void;
-  onCancelCard: (child: RegisteredChild) => void;
+  onCancelCard: (child: RegisteredChild, kind: 'PHYSICAL' | 'VIRTUAL') => void;
   onRemove: (childId: string) => void;
 }
 
@@ -97,8 +97,13 @@ export const ChildCard = memo(function ChildCard({
               <>
                 <DetailLink
                   testID={`cancel-card-${child.id}`}
-                  title="Kart Kayıp / Çalıntı / İptal"
-                  onPress={() => onCancelCard(child)}
+                  title="Fiziki Kart Kayıp / Çalıntı / İptal"
+                  onPress={() => onCancelCard(child, 'PHYSICAL')}
+                />
+                <DetailLink
+                  testID={`cancel-virtual-card-${child.id}`}
+                  title="Sanal Kart İptal"
+                  onPress={() => onCancelCard(child, 'VIRTUAL')}
                 />
                 <DetailLink
                   testID={`allowance-${child.id}`}

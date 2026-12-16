@@ -13,6 +13,6 @@ export type RootStackParamList = {
   TransactionDetail: ChildParams & { transactionId: string };
   Receipt: ChildParams & { transactionId: string };
   Permissions: ChildParams;
-  CancelCard: ChildParams;
+  CancelCard: ChildParams & { kind: 'PHYSICAL' | 'VIRTUAL' };
   SendAllowance: { childId: string; amount?: number } | undefined;
 };
