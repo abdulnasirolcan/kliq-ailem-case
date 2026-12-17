@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
+import { apiClient, queryKeys, useExclusiveMutation, withIdempotencyKey } from '@/shared/api';
 
 import type {
   ChildInvitation,
@@ -28,8 +28,9 @@ export function useAddChild() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['add-child'],
-    mutationFn: async (invitation: ChildInvitation) =>
-      (await apiClient.post<ResultModalContent>('/children', invitation)).data,
+    mutationFn: async (invitation: ChildInvitation, key: string) =>
+      (await apiClient.post<ResultModalContent>('/children', invitation, withIdempotencyKey(key)))
+        .data,
     onSuccess: ({ type }) => {
       if (type === 'SUCCESS') void queryClient.invalidateQueries({ queryKey: queryKeys.children });
     },
@@ -39,8 +40,8 @@ export function useAddChild() {
 export const useRemindChild = () =>
   useExclusiveMutation({
     mutationKey: ['remind-child'],
-    mutationFn: async (childId: string) => {
-      await apiClient.post(`/children/${childId}/reminders`);
+    mutationFn: async (childId: string, key: string) => {
+      await apiClient.post(`/children/${childId}/reminders`, undefined, withIdempotencyKey(key));
     },
   });
 
@@ -48,8 +49,8 @@ export function useRemoveChild() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['remove-child'],
-    mutationFn: async (childId: string) => {
-      await apiClient.delete(`/children/${childId}`);
+    mutationFn: async (childId: string, key: string) => {
+      await apiClient.delete(`/children/${childId}`, withIdempotencyKey(key));
     },
     onSuccess: (_, childId) => {
       queryClient.removeQueries({ queryKey: queryKeys.transactions(childId) });

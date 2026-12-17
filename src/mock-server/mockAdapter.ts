@@ -1,6 +1,15 @@
-import { AxiosError, CanceledError, type AxiosAdapter, type AxiosResponse } from 'axios';
+import {
+  AxiosError,
+  AxiosHeaders,
+  CanceledError,
+  type AxiosAdapter,
+  type AxiosResponse,
+} from 'axios';
+
+import { IDEMPOTENCY_HEADER } from '@/shared/api';
 
 import { HttpError } from './HttpError';
+import { idempotencyStore } from './idempotency';
 import { handleRequest } from './router';
 
 const MIN_DELAY_MS = 400;
@@ -26,8 +35,25 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   });
 
   try {
-    const body: unknown = typeof config.data === 'string' ? JSON.parse(config.data) : undefined;
-    const data = handleRequest(config.method ?? 'get', config.url ?? '', body);
+    const method = config.method ?? 'get';
+    const rawBody = typeof config.data === 'string' ? config.data : '';
+    const key = AxiosHeaders.from(config.headers).get(IDEMPOTENCY_HEADER);
+    const idempotencyKey = method !== 'get' && typeof key === 'string' ? key : null;
+    const fingerprint = `${method} ${config.url ?? ''} ${rawBody}`;
+
+    const saved = idempotencyKey ? idempotencyStore.get(idempotencyKey) : undefined;
+    if (saved && saved.fingerprint !== fingerprint) {
+      throw new HttpError(
+        422,
+        'IDEMPOTENCY_KEY_REUSED',
+        'Bu işlem anahtarı farklı bir istek için kullanılmış.',
+      );
+    }
+    if (saved) return respond(200, clone(saved.data));
+
+    const body: unknown = rawBody ? JSON.parse(rawBody) : undefined;
+    const data = handleRequest(method, config.url ?? '', body);
+    if (idempotencyKey) idempotencyStore.set(idempotencyKey, { fingerprint, data: clone(data) });
     return respond(200, clone(data));
   } catch (error) {
     if (!(error instanceof HttpError)) throw error;

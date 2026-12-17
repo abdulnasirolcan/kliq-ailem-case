@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
+import { apiClient, queryKeys, useExclusiveMutation, withIdempotencyKey } from '@/shared/api';
 
 import type {
   Bill,
@@ -27,8 +27,14 @@ export function useSendAllowance() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['send-allowance'],
-    mutationFn: async ({ childId, amount }: Allowance) =>
-      (await apiClient.post<Wallet>(`/children/${childId}/allowances`, { amount })).data,
+    mutationFn: async ({ childId, amount }: Allowance, key: string) =>
+      (
+        await apiClient.post<Wallet>(
+          `/children/${childId}/allowances`,
+          { amount },
+          withIdempotencyKey(key),
+        )
+      ).data,
     onSuccess: (wallet, { childId }) => {
       queryClient.setQueryData(queryKeys.wallet, wallet);
       void queryClient.invalidateQueries({ queryKey: queryKeys.children });
@@ -48,8 +54,8 @@ export function useTopUp() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['top-up'],
-    mutationFn: async (topUp: TopUp) =>
-      (await apiClient.post<Wallet>('/wallet/top-ups', topUp)).data,
+    mutationFn: async (topUp: TopUp, key: string) =>
+      (await apiClient.post<Wallet>('/wallet/top-ups', topUp, withIdempotencyKey(key))).data,
     onSuccess: (wallet) => {
       queryClient.setQueryData(queryKeys.wallet, wallet);
     },
@@ -67,8 +73,14 @@ export function useCreateMoneyRequest() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['create-money-request'],
-    mutationFn: async (request: NewMoneyRequest) =>
-      (await apiClient.post<MoneyRequests>('/wallet/money-requests', request)).data,
+    mutationFn: async (request: NewMoneyRequest, key: string) =>
+      (
+        await apiClient.post<MoneyRequests>(
+          '/wallet/money-requests',
+          request,
+          withIdempotencyKey(key),
+        )
+      ).data,
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.moneyRequests, updated);
     },
@@ -79,8 +91,13 @@ export function useCancelMoneyRequest() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['cancel-money-request'],
-    mutationFn: async (requestId: string) =>
-      (await apiClient.delete<MoneyRequests>(`/wallet/money-requests/${requestId}`)).data,
+    mutationFn: async (requestId: string, key: string) =>
+      (
+        await apiClient.delete<MoneyRequests>(
+          `/wallet/money-requests/${requestId}`,
+          withIdempotencyKey(key),
+        )
+      ).data,
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.moneyRequests, updated);
     },
@@ -97,8 +114,14 @@ export function usePayBill() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['pay-bill'],
-    mutationFn: async (billId: string) =>
-      (await apiClient.post<Wallet>(`/wallet/bills/${billId}/payment`)).data,
+    mutationFn: async (billId: string, key: string) =>
+      (
+        await apiClient.post<Wallet>(
+          `/wallet/bills/${billId}/payment`,
+          undefined,
+          withIdempotencyKey(key),
+        )
+      ).data,
     onSuccess: (wallet, billId) => {
       queryClient.setQueryData(queryKeys.wallet, wallet);
       queryClient.setQueryData<Bill[]>(queryKeys.bills, (bills) =>
@@ -123,8 +146,14 @@ export function useFreezeCard() {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['freeze-card'],
-    mutationFn: async ({ id, isFrozen }: Pick<WalletCard, 'id' | 'isFrozen'>) =>
-      (await apiClient.put<WalletCard[]>(`/wallet/cards/${id}`, { isFrozen })).data,
+    mutationFn: async ({ id, isFrozen }: Pick<WalletCard, 'id' | 'isFrozen'>, key: string) =>
+      (
+        await apiClient.put<WalletCard[]>(
+          `/wallet/cards/${id}`,
+          { isFrozen },
+          withIdempotencyKey(key),
+        )
+      ).data,
     onSuccess: (cards) => {
       queryClient.setQueryData(queryKeys.walletCards, cards);
     },

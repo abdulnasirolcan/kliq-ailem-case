@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiClient, queryKeys, useExclusiveMutation } from '@/shared/api';
+import { apiClient, queryKeys, useExclusiveMutation, withIdempotencyKey } from '@/shared/api';
 
 import type { ApprovalDecision, ChildTransactions, Receipt } from '../model/types';
 
@@ -42,11 +42,12 @@ export function useDecideTransactions(childId: string) {
   const queryClient = useQueryClient();
   return useExclusiveMutation({
     mutationKey: ['decide-transactions', childId],
-    mutationFn: async (request: DecisionRequest) =>
+    mutationFn: async (request: DecisionRequest, key: string) =>
       (
         await apiClient.post<ChildTransactions>(
           `/children/${childId}/transactions/decisions`,
           request,
+          withIdempotencyKey(key),
         )
       ).data,
     onSuccess: (updated) => {

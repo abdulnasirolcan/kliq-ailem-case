@@ -79,11 +79,13 @@ it.each([
 it('tekrar denemede bağlantı koparsa pencereyi kapatıp hatayı gösterir', async () => {
   await addChild('chd_104');
   await findText('Çocuk Ekleme İşlemi Başarısız');
-  jest.spyOn(apiClient, 'post').mockRejectedValueOnce(new Error('network'));
+  const post = jest.spyOn(apiClient, 'post').mockRejectedValue(new Error('network'));
   await fireEvent.press(screen.getByText('Tekrar Dene'));
 
   expect(await findText('Çocuk eklenemedi')).toBeOnTheScreen();
   expect(screen.queryByText('Çocuk Ekleme İşlemi Başarısız')).toBeNull();
+  expect(post).toHaveBeenCalledTimes(3);
+  post.mockRestore();
 });
 
 it('sözleşme okunup dönülünce formdaki bilgiler korunur', async () => {

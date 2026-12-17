@@ -17,6 +17,7 @@ import permissionsJson from '../../mock-data/permissions.json';
 import transactionsJson from '../../mock-data/transactions.json';
 import walletJson from './data/wallet.json';
 import walletServicesJson from './data/wallet-services.json';
+import { idempotencyStore } from './idempotency';
 
 interface WalletServices {
   maxTopUpAmount: number;
@@ -57,4 +58,5 @@ export let db = createDb();
 
 export const resetDb = () => {
   db = createDb();
+  idempotencyStore.clear();
 };

@@ -1,5 +1,5 @@
 import type { ChildPermissions } from '@/features/permissions';
-import { apiClient } from '@/shared/api';
+import { apiClient, withIdempotencyKey } from '@/shared/api';
 
 import { db } from '../db';
 
@@ -84,4 +84,26 @@ it('kart limiti kaydedilince çocuğun günlük kart limiti de değişir', async
   await expect(
     apiClient.put('/children/chd_101/permissions', { ...update, limits: { limit_card: 20001 } }),
   ).rejects.toMatchObject({ code: 'INVALID_LIMIT' });
+});
+
+it('aynı işlem anahtarıyla gelen ödemeyi ikinci kez yapmaz, ilk sonucu döner', async () => {
+  const config = withIdempotencyKey('anahtar-1');
+  const first = await apiClient.post<{ balance: number }>(
+    '/children/chd_101/allowances',
+    { amount: 100 },
+    config,
+  );
+  const repeated = await apiClient.post<{ balance: number }>(
+    '/children/chd_101/allowances',
+    { amount: 100 },
+    config,
+  );
+  const wallet = await apiClient.get<{ balance: number }>('/wallet');
+
+  expect(repeated.data.balance).toBe(first.data.balance);
+  expect(wallet.data.balance).toBe(first.data.balance);
+
+  await expect(
+    apiClient.post('/children/chd_101/allowances', { amount: 200 }, config),
+  ).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED', status: 422 });
 });

@@ -19,6 +19,10 @@ jest.mock('react-native-ssl-public-key-pinning', () => ({
   initializeSslPinning: jest.fn(() => Promise.resolve()),
 }));
 
+jest.mock('expo-crypto', () => ({
+  randomUUID: () => jest.requireActual<{ randomUUID: () => string }>('crypto').randomUUID(),
+}));
+
 jest.mock('expo-device', () => ({ isDevice: true }));
 
 jest.mock('expo-local-authentication', () => ({
