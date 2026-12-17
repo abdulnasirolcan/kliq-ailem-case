@@ -3,7 +3,7 @@
 Velinin çocuk hesabı eklediği, hesap hareketlerini onayladığı ve izinleri yönettiği React Native uygulaması.
 
 <p align="center">
-  <img src="docs/demo.gif" width="280" alt="Çocuk ekleme, arama, dekont, işlem onayı, izin düzenleme, fatura ödeme ve kart dondurma akışı" />
+  <img src="docs/demo.gif" width="280" alt="Banner slaytları, çocuk ekleme, arama, dekont, işlem onayı, izin düzenleme, fatura ödeme ve kart dondurma akışı" />
 </p>
 
 ## 1. Kurulum ve çalıştırma
