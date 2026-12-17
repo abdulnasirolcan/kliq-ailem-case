@@ -34,3 +34,23 @@ it('üyeliği başlamamış çocuğun detayını açmaz, bilgi verir', async () 
   await fireEvent.press(screen.getByText('Hatırlatma Gönder'));
   expect(await screen.findByText('Hatırlatma gönderildi')).toBeOnTheScreen();
 });
+
+it('hiç çocuk yokken tanıtım kartını gösterir, sekmeyle içerik değişir', async () => {
+  db.children.registeredChildren = [];
+  await renderWithNavigation([{ name: 'Home' }, { name: 'Children' }]);
+
+  expect(await screen.findByText('Henüz Aile Üyesi Eklemedin')).toBeOnTheScreen();
+  expect(screen.getByText('Çocuğunun Kliq Yolculuğu Başlasın')).toBeOnTheScreen();
+  expect(screen.getByTestId('motivation-tab-journey')).toBeSelected();
+
+  await fireEvent.press(screen.getByTestId('motivation-tab-control'));
+  expect(screen.getByText('Kontrol Sende, Deneyim Çocuğunda')).toBeOnTheScreen();
+  expect(screen.getByTestId('motivation-tab-control')).toBeSelected();
+});
+
+it('çocuk varken tanıtım kartını göstermez', async () => {
+  await renderWithNavigation([{ name: 'Home' }, { name: 'Children' }]);
+
+  expect(await screen.findByTestId('child-chd_101')).toBeOnTheScreen();
+  expect(screen.queryByTestId('family-motivation')).toBeNull();
+});

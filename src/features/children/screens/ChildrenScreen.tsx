@@ -23,6 +23,7 @@ import { useChildren, useRemindChild, useRemoveChild } from '../api/childrenApi'
 import { getAddRestriction } from '../model/getAddRestriction';
 import type { RegisteredChild } from '../model/types';
 import { ChildCard } from '../ui/ChildCard';
+import { FamilyMotivationCard } from '../ui/FamilyMotivationCard';
 
 const getRemovalMessage = ({ fullName, account }: RegisteredChild) => {
   const balanceNote =
@@ -103,6 +104,7 @@ export function ChildrenScreen({
   return (
     <Screen
       title="Kliq Ailem"
+      contentTop={children?.length === 0 ? 17 : undefined}
       footer={
         <View style={styles.footer}>
           {restriction && (
@@ -119,6 +121,11 @@ export function ChildrenScreen({
         </View>
       }
     >
+      {children?.length === 0 && (
+        <View style={styles.motivation}>
+          <FamilyMotivationCard />
+        </View>
+      )}
       <View style={styles.list}>
         <View style={styles.listHeader}>
           <AppText variant="bodySBold">Kliq Ailem</AppText>
@@ -188,6 +195,7 @@ export function ChildrenScreen({
 }
 
 const styles = StyleSheet.create({
+  motivation: { marginBottom: 17 },
   list: { gap: spacing.l },
   listHeader: { flexDirection: 'row', justifyContent: 'space-between' },
   footer: { gap: spacing.s },
