@@ -178,7 +178,7 @@ export function PermissionsForm({
         footer={
           <Button
             testID="save-permissions"
-            title="Değişiklikleri Kaydet"
+            title="Kart Ayarlarını Güncelle"
             disabled={!canSave}
             onPress={confirmSave}
           />
