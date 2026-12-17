@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useRef } from 'react';
 import { Image, StyleSheet } from 'react-native';
@@ -16,6 +17,7 @@ import { AppText } from '@/shared/ui';
 import splashLogo from '../../assets/splash-icon.png';
 
 const LOGO_SIZE = 160;
+const HANDOFF_MS = 200;
 const INTRO_MS = 450;
 const HOLD_MS = 350;
 const OUTRO_MS = 300;
@@ -29,11 +31,17 @@ export function LaunchScreen({ onFinish }: { onFinish: () => void }) {
   const start = useCallback(() => {
     if (hasStarted.current) return;
     hasStarted.current = true;
+    if (!isRunningInExpoGo()) SplashScreen.setOptions({ fade: false, duration: 0 });
     void SplashScreen.hideAsync();
-    intro.set(withTiming(1, { duration: INTRO_MS, easing: Easing.out(Easing.cubic) }));
+    intro.set(
+      withDelay(
+        HANDOFF_MS,
+        withTiming(1, { duration: INTRO_MS, easing: Easing.out(Easing.cubic) }),
+      ),
+    );
     outro.set(
       withDelay(
-        INTRO_MS + HOLD_MS,
+        HANDOFF_MS + INTRO_MS + HOLD_MS,
         withTiming(1, { duration: OUTRO_MS, easing: Easing.in(Easing.quad) }, (finished) => {
           if (finished) scheduleOnRN(onFinish);
         }),

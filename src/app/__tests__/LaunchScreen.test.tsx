@@ -12,7 +12,7 @@ test('logo yüklenince animasyonu başlatır ve bitince katmanı kapatır', asyn
   await render(<LaunchScreen onFinish={onFinish} />);
 
   await fireEvent(logo(), 'loadEnd');
-  await act(() => jest.advanceTimersByTime(1000));
+  await act(() => jest.advanceTimersByTime(1200));
   expect(onFinish).not.toHaveBeenCalled();
   await act(() => jest.advanceTimersByTime(200));
   expect(onFinish).toHaveBeenCalledTimes(1);
@@ -22,7 +22,7 @@ test('logo yüklenmese de açılış takılı kalmaz', async () => {
   const onFinish = jest.fn();
   await render(<LaunchScreen onFinish={onFinish} />);
 
-  await act(() => jest.advanceTimersByTime(1700));
+  await act(() => jest.advanceTimersByTime(1900));
   expect(onFinish).toHaveBeenCalledTimes(1);
 });
 
