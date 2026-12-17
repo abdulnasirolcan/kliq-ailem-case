@@ -34,6 +34,17 @@ cd android && ./gradlew assembleRelease
 
 JDK 17 ve Android SDK gerekir. Çıktı `android/app/build/outputs/apk/release/app-release.apk` dosyasıdır; bilgisayara bağlı olmadan çalışır. Deneme anahtarıyla imzalanır, mağaza için kendi imza anahtarınız gerekir.
 
+### iOS simülatör derlemesi
+
+```bash
+npx expo prebuild --platform ios
+xcodebuild -workspace ios/KliqAilem.xcworkspace -scheme KliqAilem -configuration Release \
+  -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+xcrun simctl install booted build/Build/Products/Release-iphonesimulator/KliqAilem.app
+```
+
+Uygulama simülatöre kendi ikonu ve "Kliq Ailem" adıyla kurulur, Expo Go gerekmez. Expo SDK 58 iOS modülleri Xcode 27 (Swift 6.3) bekler; Xcode 26 ile `expo-modules-jsi` derlenmez. Gerçek iPhone'a kurmak için Xcode'da bir Apple hesabıyla imzalamak gerekir.
+
 ### Veriler
 
 Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'daki ilk hâline döner.
@@ -126,7 +137,7 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 
 ### Testler
 
-Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe, Android'de ayrıca derlenmiş APK ile çalıştırıldı. Çok uzun isim ve milyarlık tutarlarla ekranlar iPhone SE ve iPhone 16 Pro Max'te ayrıca kontrol edildi.
+Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe, Android'de derlenmiş APK, iOS'ta derlenmiş simülatör uygulamasıyla da çalıştırıldı. Çok uzun isim ve milyarlık tutarlarla ekranlar iPhone SE ve iPhone 16 Pro Max'te ayrıca kontrol edildi.
 
 ## 3. İnisiyatifler ve varsayımlar
 
