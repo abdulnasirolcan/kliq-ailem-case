@@ -257,9 +257,9 @@ Arka uç ya da ürün kararı gerektirdiği için eklenmedi; gerçek ürüne ge�
 | ---------------------------------- | ----------------------------------- | ------------------------------------------ | ------------------------------------- |
 | ![](docs/screenshots/22-cards.png) | ![](docs/screenshots/23-top-up.png) | ![](docs/screenshots/24-request-money.png) | ![](docs/screenshots/25-pay-bill.png) |
 
-| Sözleşme                               | Velinin işlem detayı                       |
-| -------------------------------------- | ------------------------------------------ |
-| ![](docs/screenshots/04c-contract.png) | ![](docs/screenshots/26-wallet-detail.png) |
+| Sözleşme                               | Velinin işlem detayı                       | Hiç çocuk yokken                          | Hiç çocuk yokken, ikinci sekme                    |
+| -------------------------------------- | ------------------------------------------ | ----------------------------------------- | ------------------------------------------------- |
+| ![](docs/screenshots/04c-contract.png) | ![](docs/screenshots/26-wallet-detail.png) | ![](docs/screenshots/07c-no-children.png) | ![](docs/screenshots/07d-no-children-control.png) |
 
 | Onay isteyen izin                           | Değişiklik özeti                            | Kaydedildi                         |
 | ------------------------------------------- | ------------------------------------------- | ---------------------------------- |
