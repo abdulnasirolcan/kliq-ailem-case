@@ -18,6 +18,7 @@ import {
   showToast,
   Skeleton,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useChildren, useRemindChild, useRemoveChild } from '../api/childrenApi';
 import { getAddRestriction } from '../model/getAddRestriction';
@@ -186,7 +187,13 @@ export function ChildrenScreen({
           title="Çocuğu Kaldır"
           message={getRemovalMessage(removingChild)}
           loading={removeChild.isPending}
-          primary={{ label: 'Evet, Kaldır', onPress: () => confirmRemoval(removingChild) }}
+          primary={{
+            label: 'Evet, Kaldır',
+            onPress: () =>
+              void runWithIdentity('Çocuğu kaldırmak için kimliğinizi doğrulayın', () =>
+                confirmRemoval(removingChild),
+              ),
+          }}
           secondary={{ label: 'Vazgeç', onPress: () => setRemovingId(null) }}
         />
       )}

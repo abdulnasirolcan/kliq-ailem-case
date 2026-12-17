@@ -19,6 +19,7 @@ import {
   showToast,
   Skeleton,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useSendAllowance, useWallet } from '../api/walletApi';
 import { validateAllowance } from '../model/validateAllowance';
@@ -150,7 +151,11 @@ export function SendAllowanceScreen({
           title="Harçlığı onaylıyor musunuz?"
           message={`${formatCurrency(amount)}, ${recipient.fullName} hesabına hemen aktarılacak.`}
           loading={sendAllowance.isPending}
-          primary={{ label: 'Gönder', onPress: send }}
+          primary={{
+            label: 'Gönder',
+            onPress: () =>
+              void runWithIdentity('Harçlık göndermek için kimliğinizi doğrulayın', send),
+          }}
           secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
         />
       )}

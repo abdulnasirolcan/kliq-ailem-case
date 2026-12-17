@@ -16,6 +16,7 @@ import {
   SegmentedTabs,
   showToast,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useSavePermissions } from '../api/permissionsApi';
 import {
@@ -143,7 +144,14 @@ export function PermissionsForm({
               amounts={open.amounts}
             />
           ),
-          primary: { label: saveConfirmationModal.confirmButtonText, onPress: save },
+          primary: {
+            label: saveConfirmationModal.confirmButtonText,
+            onPress: () =>
+              void runWithIdentity(
+                'İzin değişikliklerini kaydetmek için kimliğinizi doğrulayın',
+                save,
+              ),
+          },
           secondary: { label: saveConfirmationModal.cancelButtonText, onPress: closeDialog },
         };
       case 'discard':

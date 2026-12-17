@@ -17,6 +17,7 @@ import {
   showToast,
   Skeleton,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useBills, usePayBill, useWallet } from '../api/walletApi';
 
@@ -114,7 +115,10 @@ export function PayBillScreen() {
           title="Ödemeyi onaylıyor musunuz?"
           message={`${bill.provider} ${bill.category.toLocaleLowerCase('tr-TR')} için ${formatCurrency(bill.amount)} bakiyenizden düşecek.`}
           loading={payBill.isPending}
-          primary={{ label: 'Öde', onPress: pay }}
+          primary={{
+            label: 'Öde',
+            onPress: () => void runWithIdentity('Faturayı ödemek için kimliğinizi doğrulayın', pay),
+          }}
           secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
         />
       )}

@@ -137,6 +137,21 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 - **Klavye:** Expo Go ve bağımsız APK klavyeyi farklı bildirir; alt boşluk sabit tutulup klavye tek yerden yönetilir. Odaklanan alan klavyenin ve alt butonun üstünde kalacak kadar kaydırılır; buton klavyeyle birlikte yükselir.
 - **Erişilebilirlik:** Switch, sekme, akordeon ve dialog'lar rol ve durum bilgisi taşır.
 
+### Güvenlik
+
+Ödeme uygulamalarındaki alışılmış önlemler [src/shared/security](src/shared/security) altında toplandı:
+
+| Önlem            | Nasıl çalışır                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root / jailbreak | Açılışta `jail-monkey` ile root, jailbreak ve hook (Frida, Xposed vb.) izleri aranır. İz varsa ya da kontrol çalışamazsa uygulama açılmaz, yalnızca "Cihazınız Güvenli Değil" ekranı görünür. Kurulumu engellemek işletim sisteminin elindedir; gerçek bir bankada buna sunucu tarafında Play Integrity / App Attest doğrulaması eklenir. |
+| Biyometrik onay  | İşlem onayı ve reddi, toplu onay, izin kaydetme, harçlık gönderme, fatura ödeme, kart iptali, çocuk ekleme ve kaldırma Face ID / parmak izi (yoksa cihaz şifresi) ister. Cihazda hiç kilit yoksa işlem doğrulama istenmeden yapılır. Geliştirme modunda simülatör ve emülatörde atlanır, gerçek telefonda Expo Go'da da istenir.          |
+| Ekran gizliliği  | Release derlemede ekran görüntüsü ve ekran kaydı engellenir; Android'de görev listesinde içerik görünmez (FLAG_SECURE). iOS'ta uygulama arka plana alınınca görev listesinde bulanıklaşır. Geliştirme modunda kapalıdır.                                                                                                                  |
+| Pano             | Kopyalanan IBAN 60 sn sonra panodan silinir.                                                                                                                                                                                                                                                                                              |
+| Güvenli saklama  | Erişim anahtarı `expo-secure-store` ile Keychain / Keystore'da, yalnızca bu cihazda ve kilit açıkken okunabilir biçimde tutulur; Axios her isteğe ekler. Android yedeklemesi kapalıdır. Sahte sunucuda oturum olmadığı için şu an saklanan bir anahtar yoktur; telefonda yalnızca "tanıtım görüldü" bilgisi durur.                        |
+| SSL pinning      | `react-native-ssl-public-key-pinning` hazırdır ama istekler sahte sunucuda kaldığı için kapalıdır. Gerçek API'ye geçerken `EXPO_PUBLIC_API_HOST` ve en az iki SPKI özeti (`EXPO_PUBLIC_API_PUBLIC_KEYS`, virgülle; biri yedek anahtar) verilince açılır.                                                                                  |
+
+Root kontrolü, ekran koruması ve pinning native modül ister; Expo Go'da atlanır, APK'da ve geliştirme derlemesinde çalışır. Emülatörde uçtan uca test için `EXPO_PUBLIC_RELAX_DEVICE_SECURITY=1` ile ayrı bir test derlemesi alınır; dağıtılan APK bu ayar olmadan derlenir.
+
 ### Testler
 
 Testler iş kurallarına, sahte sunucuya ve ekran akışlarına odaklanır. Ekran testleri gerçek navigasyon yığını ve sahte API ile çalışır. Maestro akışı üç modülü baştan sona gezer; iPhone 11 Pro ve iPhone SE (iOS 18.1) simülatörleri ile Pixel (Android 16) emülatöründe, Android'de derlenmiş APK, iOS'ta derlenmiş simülatör uygulamasıyla da çalıştırıldı. Çok uzun isim ve milyarlık tutarlarla ekranlar iPhone SE ve iPhone 16 Pro Max'te ayrıca kontrol edildi.

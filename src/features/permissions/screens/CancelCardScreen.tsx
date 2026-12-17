@@ -19,6 +19,7 @@ import {
   showToast,
   Skeleton,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useCancelCard, usePermissions } from '../api/permissionsApi';
 import { type CardCancelReason, VIRTUAL_CARD_TAB_ID } from '../model/types';
@@ -175,7 +176,11 @@ export function CancelCardScreen({
           title="Kart kalıcı olarak iptal edilecek"
           message={`${card.cardName} (${card.maskedNumber}) bir daha kullanılamaz. Bu işlem geri alınamaz.`}
           loading={cancelCard.isPending}
-          primary={{ label: 'İptal Et', onPress: submit }}
+          primary={{
+            label: 'İptal Et',
+            onPress: () =>
+              void runWithIdentity('Kartı iptal etmek için kimliğinizi doğrulayın', submit),
+          }}
           secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
         />
       )}

@@ -6,6 +6,7 @@ import NotFound from '@/shared/assets/illustrations/not-found.svg';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { spacing } from '@/shared/theme';
 import { AppText, Button, EmptyState, ErrorState, Screen, showToast, Skeleton } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
 import { isRepeatable } from '../model/filterTransactions';
@@ -27,6 +28,11 @@ export function TransactionDetailScreen({
   const { data, error, isFetching, refetch } = useTransactions(childId);
   const decide = useDecideTransactions(childId);
   const transaction = data?.items.find(({ id }) => id === transactionId);
+
+  const confirmAndSubmit = (decision: ApprovalDecision) =>
+    void runWithIdentity('İşlemi sonuçlandırmak için kimliğinizi doğrulayın', () =>
+      submit(decision),
+    );
 
   const submit = (decision: ApprovalDecision) =>
     decide.mutate(
@@ -58,7 +64,7 @@ export function TransactionDetailScreen({
               title="Onayla"
               loading={pendingDecision === 'APPROVE'}
               disabled={pendingDecision === 'REJECT'}
-              onPress={() => submit('APPROVE')}
+              onPress={() => confirmAndSubmit('APPROVE')}
             />
             <Button
               testID="reject"
@@ -66,7 +72,7 @@ export function TransactionDetailScreen({
               variant="outline"
               loading={pendingDecision === 'REJECT'}
               disabled={pendingDecision === 'APPROVE'}
-              onPress={() => submit('REJECT')}
+              onPress={() => confirmAndSubmit('REJECT')}
             />
           </View>
         ) : (

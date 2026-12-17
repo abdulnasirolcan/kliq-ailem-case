@@ -21,6 +21,7 @@ import {
   TextField,
   Toggle,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useAddChild, useChildren } from '../api/childrenApi';
 import type { AvailableChild, ResultModalContent } from '../model/types';
@@ -64,6 +65,9 @@ export function InviteChildScreen({
       },
     );
   };
+
+  const confirmAndSubmit = (childId: string) =>
+    void runWithIdentity('Çocuğu eklemek için kimliğinizi doğrulayın', () => submit(childId));
 
   const finish = (openPermissionsOf?: AvailableChild) =>
     navigation.reset({
@@ -111,7 +115,7 @@ export function InviteChildScreen({
         loading={addChild.isPending}
         primary={{
           label: primaryButtonText,
-          onPress: secondaryButtonText ? () => submit(invited.id) : close,
+          onPress: secondaryButtonText ? () => confirmAndSubmit(invited.id) : close,
         }}
         secondary={secondaryButtonText ? { label: secondaryButtonText, onPress: close } : undefined}
       />
@@ -129,7 +133,7 @@ export function InviteChildScreen({
           disabled={!child || !isPhoneValid || !hasAcceptedContract}
           loading={addChild.isPending && result === null}
           onPress={() => {
-            if (child) submit(child.id);
+            if (child) confirmAndSubmit(child.id);
           }}
         />
       }

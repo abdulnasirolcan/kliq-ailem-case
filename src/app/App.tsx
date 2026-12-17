@@ -12,8 +12,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { mockAdapter } from '@/mock-server';
 import { apiClient, createQueryClient } from '@/shared/api';
+import { checkDeviceIntegrity, enableScreenProtection, enableSslPinning } from '@/shared/security';
 import { ToastHost } from '@/shared/ui';
 
+import { CompromisedDeviceScreen } from './CompromisedDeviceScreen';
 import { ErrorBoundary } from './ErrorBoundary';
 import { LaunchScreen } from './LaunchScreen';
 import { RootNavigator } from './navigation/RootNavigator';
@@ -23,6 +25,10 @@ import { useRefetchOnForeground } from './useRefetchOnForeground';
 apiClient.defaults.adapter = mockAdapter;
 
 void SplashScreen.preventAutoHideAsync();
+
+const isDeviceCompromised = checkDeviceIntegrity() === 'COMPROMISED';
+void enableScreenProtection();
+void enableSslPinning();
 
 const queryClient = createQueryClient();
 
@@ -40,10 +46,19 @@ export function App() {
   const finishLaunch = useCallback(() => setIsLaunchDone(true), []);
 
   useEffect(() => {
-    if (isReady && reduceMotion) void SplashScreen.hideAsync();
+    if (isReady && (reduceMotion || isDeviceCompromised)) void SplashScreen.hideAsync();
   }, [isReady, reduceMotion]);
 
   if (!isReady) return null;
+
+  if (isDeviceCompromised) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <CompromisedDeviceScreen />
+      </SafeAreaProvider>
+    );
+  }
 
   return (
     <SafeAreaProvider>

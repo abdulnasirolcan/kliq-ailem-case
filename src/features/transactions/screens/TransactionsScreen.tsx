@@ -19,6 +19,7 @@ import {
   Skeleton,
   useKeyboardVisible,
 } from '@/shared/ui';
+import { runWithIdentity } from '@/shared/security';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
 import { ALL_DATES, filterTransactions, getPendingIds } from '../model/filterTransactions';
@@ -157,7 +158,14 @@ export function TransactionsScreen({
           title="İşlemleri onaylıyor musunuz?"
           message={`Toplam ${formatCurrency(summary.pendingApprovalTotal)} tutarındaki ${summary.pendingApprovalCount} işlem onaylanacak.`}
           loading={decide.isPending}
-          primary={{ label: 'Onayla', onPress: approveAll }}
+          primary={{
+            label: 'Onayla',
+            onPress: () =>
+              void runWithIdentity(
+                'Bekleyen işlemleri onaylamak için kimliğinizi doğrulayın',
+                approveAll,
+              ),
+          }}
           secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
         />
       )}

@@ -1,4 +1,3 @@
-import { setStringAsync } from 'expo-clipboard';
 import Bell from 'lucide-react-native/icons/bell';
 import Copy from 'lucide-react-native/icons/copy';
 import ArrowDown from 'lucide-react-native/icons/arrow-down';
@@ -16,6 +15,7 @@ import ArrowLongRight from '@/shared/assets/icons/arrow-long-right.svg';
 import { formatIban, getInitials } from '@/shared/lib';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
+import { copySensitiveText } from '@/shared/security';
 
 import { HomeBanner } from './HomeBanner';
 import type { HomeAction } from './homeActions';
@@ -176,7 +176,7 @@ interface CopyRowProps {
 
 function CopyRow({ label, text, value, isSmall = false }: CopyRowProps) {
   const copy = async () => {
-    const isCopied = await setStringAsync(value).catch(() => false);
+    const isCopied = await copySensitiveText(value);
     showToast(
       isCopied
         ? { type: 'SUCCESS', title: `${label} kopyalandı` }
