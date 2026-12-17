@@ -14,7 +14,7 @@ import { DetailRows } from '../ui/DetailRows';
 import { HomeButton } from '../ui/HomeButton';
 
 export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Receipt'>) {
-  const { childId, childName, transactionId } = route.params;
+  const { childId, transactionId } = route.params;
   const { data: receipt, error, isFetching, refetch } = useReceipt(transactionId, childId);
   const [isSharing, setIsSharing] = useState(false);
 
@@ -36,7 +36,6 @@ export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamLi
   return (
     <Screen
       title="Dekont"
-      subtitle={childName}
       headerAction={<HomeButton />}
       footer={
         receipt && (

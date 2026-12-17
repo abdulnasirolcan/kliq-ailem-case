@@ -163,7 +163,6 @@ export function PermissionsForm({
     <>
       <Screen
         title="Limit ve Yetki İşlemleri"
-        subtitle={childName}
         stickyHeader={
           <SegmentedTabs
             tabs={tabs.map(({ tabId, tabTitle }) => ({ key: tabId, label: tabTitle }))}

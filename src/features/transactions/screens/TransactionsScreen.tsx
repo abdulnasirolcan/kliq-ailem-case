@@ -54,7 +54,7 @@ export function TransactionsScreen({
 
   if (!data) {
     return (
-      <Screen title="Hesap Hareketleri" subtitle={childName} scrollable={false}>
+      <Screen title="Hesap Hareketleri" scrollable={false}>
         {error ? (
           <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
         ) : (
@@ -90,7 +90,6 @@ export function TransactionsScreen({
   return (
     <Screen
       title="Hesap Hareketleri"
-      subtitle={childName}
       scrollable={false}
       stickyHeader={<SegmentedTabs tabs={filterTabs} selected={filter} onSelect={setFilter} />}
     >

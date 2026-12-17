@@ -1,8 +1,8 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import CalendarIcon from 'lucide-react-native/icons/calendar';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
 import { formatDay, parseDay, toDayKey } from '@/shared/lib';
 import { colors, radius, spacing } from '@/shared/theme';
 
@@ -71,7 +71,7 @@ export function DateField({
         >
           {value ? formatDay(value) : label}
         </AppText>
-        <CalendarIcon size={18} strokeWidth={1.5} color={colors.textMuted} />
+        <ChevronRight width={20} height={20} style={styles.chevron} />
       </Pressable>
       {draft && (
         <Modal transparent animationType="slide" onRequestClose={close}>
@@ -105,6 +105,7 @@ export function DateField({
 }
 
 const styles = StyleSheet.create({
+  chevron: { transform: [{ rotate: '90deg' }] },
   box: {
     flex: 1,
     height: 52,

@@ -48,7 +48,6 @@ export function TransactionDetailScreen({
   return (
     <Screen
       title="İşlem Detayı"
-      subtitle={childName}
       headerAction={<HomeButton />}
       footer={
         transaction?.requiresParentAction ? (

@@ -30,7 +30,7 @@ export function PermissionsScreen({
   }
 
   return (
-    <Screen title="Limit ve Yetki İşlemleri" subtitle={childName}>
+    <Screen title="Limit ve Yetki İşlemleri">
       {error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
       ) : (

@@ -74,7 +74,7 @@ const reasonsByKind: Record<CardKind, CancelReason[]> = {
 export function CancelCardScreen({
   route,
 }: NativeStackScreenProps<RootStackParamList, 'CancelCard'>) {
-  const { childId, childName, kind } = route.params;
+  const { childId, kind } = route.params;
   const { data, error, isFetching, refetch } = usePermissions(childId);
   const cancelCard = useCancelCard(childId);
   const [reason, setReason] = useState<CardCancelReason | null>(null);
@@ -111,7 +111,6 @@ export function CancelCardScreen({
   return (
     <Screen
       title={titles[kind]}
-      subtitle={childName}
       footer={
         (!data || (card && !card.isCancelled)) && (
           <Button
