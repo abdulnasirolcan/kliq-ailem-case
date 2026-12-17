@@ -10,6 +10,7 @@ export const colors = {
   border: '#BDBFC7',
   disabled: '#D8D8D8',
   info: '#6949FF',
+  virtualCard: '#6BA0D9',
   error: '#F75555',
   warning: '#FACC15',
   success: '#1BAC4B',

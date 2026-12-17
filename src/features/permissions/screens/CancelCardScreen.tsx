@@ -21,7 +21,7 @@ import {
 } from '@/shared/ui';
 
 import { useCancelCard, usePermissions } from '../api/permissionsApi';
-import type { CardCancelReason } from '../model/types';
+import { type CardCancelReason, VIRTUAL_CARD_TAB_ID } from '../model/types';
 import { CardSummary } from '../ui/CardSummary';
 
 type CardKind = RootStackParamList['CancelCard']['kind'];
@@ -31,8 +31,6 @@ interface CancelReason {
   title: string;
   description: string;
 }
-
-const VIRTUAL_TAB_ID = 'VIRTUAL_CARD_PERMISSIONS';
 
 const titles: Record<CardKind, string> = {
   PHYSICAL: 'Kart Kayıp / Çalıntı / İptal',
@@ -82,7 +80,8 @@ export function CancelCardScreen({
   const leave = useLeaveWhenDone(cancelCard.isPending);
 
   const tab = data?.tabs.find(
-    ({ tabId, cardSummary }) => cardSummary && (tabId === VIRTUAL_TAB_ID) === (kind === 'VIRTUAL'),
+    ({ tabId, cardSummary }) =>
+      cardSummary && (tabId === VIRTUAL_CARD_TAB_ID) === (kind === 'VIRTUAL'),
   );
   const card = tab?.cardSummary;
 
@@ -131,7 +130,11 @@ export function CancelCardScreen({
           />
         ) : (
           <View style={styles.content}>
-            <CardSummary card={card} isActive={tab.masterToggle.isEnabled} />
+            <CardSummary
+              card={card}
+              isActive={tab.masterToggle.isEnabled}
+              isVirtual={tab.tabId === VIRTUAL_CARD_TAB_ID}
+            />
             {card.isCancelled ? (
               <AppText variant="bodySRegular" color="textMuted">
                 Bu kart daha önce iptal edildi.

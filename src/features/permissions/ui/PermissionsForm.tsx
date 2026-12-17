@@ -27,7 +27,12 @@ import {
 } from '../model/permissionDraftStore';
 import { collectLimits } from '../model/limitRules';
 import { describeChanges, type PermissionChange } from '../model/permissionRules';
-import type { ChildPermissions, LimitAmounts, Permission } from '../model/types';
+import {
+  type ChildPermissions,
+  type LimitAmounts,
+  type Permission,
+  VIRTUAL_CARD_TAB_ID,
+} from '../model/types';
 import { CardSummary } from './CardSummary';
 import { ChangeSummary } from './ChangeSummary';
 import { LimitField } from './LimitField';
@@ -182,7 +187,11 @@ export function PermissionsForm({
         {tab && (
           <View style={styles.content}>
             {tab.cardSummary && (
-              <CardSummary card={tab.cardSummary} isActive={tab.masterToggle.isEnabled} />
+              <CardSummary
+                card={tab.cardSummary}
+                isActive={tab.masterToggle.isEnabled}
+                isVirtual={tab.tabId === VIRTUAL_CARD_TAB_ID}
+              />
             )}
             {tab.tabId !== ACCOUNT_TAB_ID && !tab.cardSummary && (
               <AppText variant="bodySRegular" color="textMuted">

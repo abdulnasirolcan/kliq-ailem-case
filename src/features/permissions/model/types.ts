@@ -1,3 +1,5 @@
+export const VIRTUAL_CARD_TAB_ID = 'VIRTUAL_CARD_PERMISSIONS';
+
 export interface PermissionToggle {
   id: string;
   title: string;

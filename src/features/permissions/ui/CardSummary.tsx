@@ -9,6 +9,7 @@ import type { PermissionCardSummary } from '../model/types';
 interface CardSummaryProps {
   card: PermissionCardSummary;
   isActive: boolean;
+  isVirtual?: boolean;
 }
 
 const getStatus = (isCancelled: boolean, isActive: boolean) => {
@@ -18,13 +19,13 @@ const getStatus = (isCancelled: boolean, isActive: boolean) => {
     : ({ label: 'Pasif', color: 'textMuted' } as const);
 };
 
-export function CardSummary({ card, isActive }: CardSummaryProps) {
+export function CardSummary({ card, isActive, isVirtual = false }: CardSummaryProps) {
   const isCancelled = card.isCancelled === true;
   const { label, color } = getStatus(isCancelled, isActive);
 
   return (
     <Card style={styles.card}>
-      <View style={styles.plastic}>
+      <View style={[styles.plastic, isVirtual && styles.virtualPlastic]}>
         <View style={styles.chip} />
         <Image source={mastercard} style={styles.logo} />
       </View>
@@ -64,6 +65,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: '#FFE7AB',
   },
+  virtualPlastic: { backgroundColor: colors.virtualCard },
   logo: { position: 'absolute', left: 2, bottom: 4, width: 14, height: 8 },
   texts: { flex: 1, alignSelf: 'flex-start', gap: spacing.s },
   badge: {
