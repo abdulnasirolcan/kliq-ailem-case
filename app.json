@@ -51,6 +51,15 @@
         {
           "faceIDPermission": "Para gönderme, işlem onayı ve izin değişikliklerinde kimliğinizi doğrulamak için Face ID kullanılır."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
       ]
     ],
     "platforms": ["ios", "android"]
