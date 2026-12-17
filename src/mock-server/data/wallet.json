@@ -23,7 +23,7 @@
       "id": "wlt_2",
       "title": "Garanti BBVA",
       "category": "Bankadan para yükleme",
-      "categoryIcon": "arrow-down-left",
+      "categoryIcon": "garanti-bbva",
       "type": "INCOME",
       "status": "COMPLETED",
       "amount": 2400,

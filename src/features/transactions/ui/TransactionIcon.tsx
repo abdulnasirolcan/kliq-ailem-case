@@ -7,6 +7,7 @@ import Utensils from 'lucide-react-native/icons/utensils';
 import { StyleSheet, View } from 'react-native';
 
 import CardIcon from '@/shared/assets/icons/card.svg';
+import GarantiBbva from '@/shared/assets/icons/garanti-bbva.svg';
 import Inbound from '@/shared/assets/icons/inbound.svg';
 import Outbound from '@/shared/assets/icons/outbound.svg';
 import { colors } from '@/shared/theme';
@@ -21,6 +22,7 @@ const icons = {
 };
 
 function renderIcon(name: string) {
+  if (name === 'garanti-bbva') return <GarantiBbva width={48} height={48} />;
   if (name === 'arrow-down-left') return <Inbound />;
   if (name === 'arrow-up-right') return <Outbound />;
   if (!(name in icons)) return <CardIcon />;

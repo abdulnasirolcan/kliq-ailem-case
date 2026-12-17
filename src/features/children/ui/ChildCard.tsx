@@ -55,7 +55,12 @@ export const ChildCard = memo(function ChildCard({
         onPress={() => onPress(child)}
         style={styles.header}
       >
-        <ChildAvatar fullName={child.fullName} avatarUrl={child.avatarUrl} showBadge />
+        <ChildAvatar
+          fullName={child.fullName}
+          avatarUrl={child.avatarUrl}
+          showBadge={!isMembershipPending}
+          isPending={isMembershipPending}
+        />
         <View style={styles.info}>
           <AppText variant="bodyMBold" numberOfLines={1}>
             {child.fullName}

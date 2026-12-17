@@ -19,6 +19,8 @@ const ALLOWANCE: TransferDetails = {
   channel: 'INTERNAL_TRANSFER',
 };
 
+const bankIcons: Record<string, string> = { 'Garanti BBVA': 'garanti-bbva' };
+
 const createTransfer = (
   title: string,
   type: TransactionType,
@@ -30,7 +32,7 @@ const createTransfer = (
   return {
     id: `trx_${now.getTime()}`,
     title,
-    categoryIcon: isIncome ? 'arrow-down-left' : 'arrow-up-right',
+    categoryIcon: bankIcons[title] ?? (isIncome ? 'arrow-down-left' : 'arrow-up-right'),
     type,
     status: 'COMPLETED',
     amount: isIncome ? amount : -amount,
