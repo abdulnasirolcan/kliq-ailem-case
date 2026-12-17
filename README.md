@@ -51,28 +51,30 @@ Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'dak
 
 ### Senaryoları deneme
 
-| Senaryo                  | Nasıl görülür                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------ |
-| Başarılı ekleme          | Kliq Ailem → Kliq Aileme Ekle → Kerem Yılmaz → telefon ((5XX) XXX XX XX) ve sözleşme onayı |
-| Muvafakatname hatası     | Aynı ekranda Elif Su Yılmaz                                                                |
-| Yaş sınırı hatası        | Aynı ekranda Mert Efe Yılmaz                                                               |
-| Onay bekleyen işlemler   | Can Yılmaz → Hesap Hareketleri                                                             |
-| Tarih filtresi           | Can Yılmaz → Hesap Hareketleri → Başlangıç / Bitiş Tarihi                                  |
-| İşlem arama              | Can Yılmaz → Hesap Hareketleri → "harclik" ya da "125,50" yazın                            |
-| Dekont ve PDF            | Can Yılmaz → Hesap Hareketleri → Haftalık Harçlık → Dekont Görüntüle                       |
-| İşlemi tekrarlama        | Aynı işlemde Tekrarla                                                                      |
-| Harçlık gönderme         | Ana sayfa → Gönder ya da çocuk kartı → Harçlık Gönder                                      |
-| Limit değiştirme         | Can Yılmaz → İzinleri Düzenle → açık bir iznin altındaki limit                             |
-| Kart iptali              | Can Yılmaz → Fiziki Kart Kayıp / Çalıntı / İptal ya da Sanal Kart İptal                    |
-| Para yükleme, isteme     | Ana sayfa → Yükle veya İste                                                                |
-| Fatura ödeme             | Ana sayfa → Öde; ödenen fatura listeden kalkar                                             |
-| Kart dondurma            | Alt menü → Kartlarım                                                                       |
-| Boş işlem listesi        | Zeynep Nazlıcan İdil Yılmaz → Hesap Hareketleri                                            |
-| Bağımlı izinler          | Can Yılmaz → İzinleri Düzenle → Kart Yetkileri → kartı dondur                              |
-| Onay isteyen izin        | Can Yılmaz → İzinleri Düzenle → Para Transferi                                             |
-| Kaydedilmemiş değişiklik | Bir izni değiştirip geri dön                                                               |
-| Üyelik onayı bekleyen    | `mock-data/children.json` içinde kayıtlı bir çocuğun `status` değerini `PENDING` yapın     |
-| Çocuk sınırı             | `mock-data/children.json` içinde `maxAllowedChildren` değerini 2 yapın                     |
+| Senaryo                  | Nasıl görülür                                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Başarılı ekleme          | Kliq Ailem → Kliq Aileme Ekle → Kerem Yılmaz → telefon ((5XX) XXX XX XX) ve sözleşme onayı                                                            |
+| Muvafakatname hatası     | Aynı ekranda Elif Su Yılmaz                                                                                                                           |
+| Yaş sınırı hatası        | Aynı ekranda Mert Efe Yılmaz                                                                                                                          |
+| Onay bekleyen işlemler   | Can Yılmaz → Hesap Hareketleri                                                                                                                        |
+| Tarih filtresi           | Can Yılmaz → Hesap Hareketleri → Başlangıç / Bitiş Tarihi                                                                                             |
+| İşlem arama              | Can Yılmaz → Hesap Hareketleri → "harclik" ya da "125,50" yazın                                                                                       |
+| Dekont ve PDF            | Can Yılmaz → Hesap Hareketleri → Haftalık Harçlık → Dekont Görüntüle                                                                                  |
+| İşlemi tekrarlama        | Aynı işlemde Tekrarla                                                                                                                                 |
+| Harçlık gönderme         | Ana sayfa → Gönder ya da çocuk kartı → Harçlık Gönder                                                                                                 |
+| Limit değiştirme         | Can Yılmaz → İzinleri Düzenle → açık bir iznin altındaki limit                                                                                        |
+| Kart iptali              | Can Yılmaz → Fiziki Kart Kayıp / Çalıntı / İptal ya da Sanal Kart İptal                                                                               |
+| Para yükleme, isteme     | Ana sayfa → Yükle veya İste                                                                                                                           |
+| Fatura ödeme             | Ana sayfa → Öde; ödenen fatura listeden kalkar                                                                                                        |
+| Kart dondurma            | Alt menü → Kartlarım                                                                                                                                  |
+| Boş işlem listesi        | Zeynep Nazlıcan İdil Yılmaz → Hesap Hareketleri                                                                                                       |
+| Bağımlı izinler          | Can Yılmaz → İzinleri Düzenle → Kart Yetkileri → kartı dondur                                                                                         |
+| Onay isteyen izin        | Can Yılmaz → İzinleri Düzenle → Para Transferi                                                                                                        |
+| Kaydedilmemiş değişiklik | Bir izni değiştirip geri dön                                                                                                                          |
+| Üyelik onayı bekleyen    | `mock-data/children.json` içinde kayıtlı bir çocuğun `status` değerini `PENDING` yapın                                                                |
+| Fotoğrafsız çocuk        | `mock-data/children.json` içinde bir çocuğun `avatarUrl` değerini boş bırakın; ad soyadın baş harfleri görünür (fotoğraf yüklenemezse de aynısı olur) |
+| Hiç çocuk yokken         | Kliq Ailem → iki çocuğu da Çocuğu Kaldır ile çıkarın; Figma'daki tanıtım kartı ve boş liste görünür                                                   |
+| Çocuk sınırı             | `mock-data/children.json` içinde `maxAllowedChildren` değerini 2 yapın                                                                                |
 
 ## 2. Mimari kararlar
 
