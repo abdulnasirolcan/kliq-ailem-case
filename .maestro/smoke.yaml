@@ -349,6 +349,11 @@ appId: host.exp.Exponent
 - takeScreenshot: 22b-card-frozen
 - tapOn:
     id: home-tab-wallet
+- scrollUntilVisible:
+    element:
+      id: transaction-wlt_1
+    visibilityPercentage: 100
+    centerElement: true
 - tapOn:
     id: transaction-wlt_1
 - waitForAnimationToEnd
@@ -361,6 +366,11 @@ appId: host.exp.Exponent
     timeout: 5000
 - tapOn:
     id: go-home
+- scrollUntilVisible:
+    element:
+      id: action-Yükle
+    direction: UP
+    visibilityPercentage: 100
 - tapOn:
     id: action-Yükle
 - tapOn:
