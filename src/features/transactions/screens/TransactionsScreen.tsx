@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FlashList } from '@shopify/flash-list';
 import { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Keyboard, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
 import NotFound from '@/shared/assets/illustrations/not-found.svg';
@@ -17,6 +17,7 @@ import {
   SegmentedTabs,
   showToast,
   Skeleton,
+  useKeyboardVisible,
 } from '@/shared/ui';
 
 import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
@@ -43,10 +44,13 @@ export function TransactionsScreen({
     [data, filter, range, search],
   );
   const openDetail = useCallback(
-    (transactionId: string) =>
-      navigation.navigate('TransactionDetail', { childId, childName, transactionId }),
+    (transactionId: string) => {
+      Keyboard.dismiss();
+      navigation.navigate('TransactionDetail', { childId, childName, transactionId });
+    },
     [childId, childName, navigation],
   );
+  const isKeyboardVisible = useKeyboardVisible();
 
   if (!data) {
     return (
@@ -146,7 +150,7 @@ export function TransactionsScreen({
           )
         }
       />
-      {hasTransactions && search === '' && (
+      {hasTransactions && search === '' && !isKeyboardVisible && (
         <SummaryBar summary={summary} onApproveAll={() => setIsConfirmOpen(true)} />
       )}
       {isConfirmOpen && (

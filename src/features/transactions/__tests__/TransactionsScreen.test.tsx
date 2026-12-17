@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { DeviceEventEmitter } from 'react-native';
 
 import { renderWithNavigation } from '@/test/renderWithNavigation';
 
@@ -68,4 +69,22 @@ it('kayıtlı olmayan işlemde yükleniyor durumunda takılmaz', async () => {
     },
   ]);
   expect(await screen.findByText('İşlem Bulunamadı')).toBeOnTheScreen();
+});
+
+const keyboardEvent = {
+  duration: 250,
+  easing: 'keyboard',
+  startCoordinates: { screenX: 0, screenY: 812, width: 375, height: 0 },
+  endCoordinates: { screenX: 0, screenY: 476, width: 375, height: 336 },
+};
+
+it('klavye açıkken toplu onay çubuğunu gizler', async () => {
+  await setup('chd_101');
+  expect(screen.getByTestId('approve-all')).toBeOnTheScreen();
+
+  await act(() => DeviceEventEmitter.emit('keyboardDidShow', keyboardEvent));
+  expect(screen.queryByTestId('approve-all')).toBeNull();
+
+  await act(() => DeviceEventEmitter.emit('keyboardDidHide', keyboardEvent));
+  expect(screen.getByTestId('approve-all')).toBeOnTheScreen();
 });
