@@ -21,9 +21,15 @@ const icons: Record<string, LucideIcon> = {
   sliders: Sliders,
 };
 
-export function SlideIllustration({ name }: { name: string }) {
+interface SlideIllustrationProps {
+  name: string;
+  width?: number;
+  height?: number;
+}
+
+export function SlideIllustration({ name, ...size }: SlideIllustrationProps) {
   const Illustration = illustrations[name] ?? Info;
-  return <Illustration />;
+  return <Illustration {...size} />;
 }
 
 interface SlideIconProps {

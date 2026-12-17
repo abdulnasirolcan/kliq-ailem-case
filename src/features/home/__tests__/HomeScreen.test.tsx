@@ -27,3 +27,12 @@ it('alt menüden işlemler listesine geçer', async () => {
   await fireEvent.press(screen.getByTestId('home-tab-operations'));
   expect(screen.getByTestId('menu-family')).toBeOnTheScreen();
 });
+
+it('kampanya alanında tanıtım içeriğinden gelen slaytları gösterir', async () => {
+  const { navigation } = await renderWithNavigation([{ name: 'Home' }]);
+  expect(await screen.findByText('Hesap Hareketlerini Anlık Takip Edin')).toBeOnTheScreen();
+  expect(screen.getByText('Yetki ve Limitler')).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByTestId('home-banner-slide_3'));
+  expect(navigation.getCurrentRoute()?.name).toBe('Onboarding');
+});

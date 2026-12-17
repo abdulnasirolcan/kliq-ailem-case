@@ -7,3 +7,4 @@ export * from './day';
 export * from './normalizeText';
 export * from './phone';
 export * from './formatIban';
+export * from './toTitleCase';

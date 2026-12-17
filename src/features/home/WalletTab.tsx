@@ -1,34 +1,23 @@
 import { setStringAsync } from 'expo-clipboard';
-import { LinearGradient } from 'expo-linear-gradient';
 import Bell from 'lucide-react-native/icons/bell';
 import Copy from 'lucide-react-native/icons/copy';
 import ArrowDown from 'lucide-react-native/icons/arrow-down';
-import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  Image,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TransactionCard } from '@/features/transactions';
 import { useWallet } from '@/features/wallet';
 import ArrowLongRight from '@/shared/assets/icons/arrow-long-right.svg';
-import financeIcon from '@/shared/assets/icons/finance.png';
-import familyBanner from '@/shared/assets/illustrations/family-banner.png';
 import { formatIban, getInitials } from '@/shared/lib';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 
+import { HomeBanner } from './HomeBanner';
 import type { HomeAction } from './homeActions';
 
 const VISIBLE_TRANSACTIONS = 4;
@@ -47,12 +36,6 @@ interface WalletTabProps {
 
 export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
   const { top } = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const bannerWidth = width - spacing.xl * 2;
-  const gradientEnd = {
-    x: (bannerWidth + BANNER_HEIGHT) / (2 * bannerWidth),
-    y: (bannerWidth + BANNER_HEIGHT) / (2 * BANNER_HEIGHT),
-  };
   const { data: wallet, error, isFetching, isRefetching, refetch } = useWallet();
   const [isShowingAll, setIsShowingAll] = useState(false);
 
@@ -139,61 +122,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             </Pressable>
           ))}
         </View>
-        <Pressable
-          testID="family-banner"
-          accessibilityRole="button"
-          accessibilityLabel="Kliq Ailem, çocuğunun Kliq yolculuğu başlasın"
-          onPress={() => onOpenAction({ key: 'family', title: 'Kliq Ailem' })}
-          style={styles.banner}
-        >
-          <LinearGradient
-            colors={['#19C1FA', '#8C7BFF', '#FF648C', '#FF6064']}
-            locations={[0, 0.39, 0.725, 1]}
-            start={{ x: 0, y: 0 }}
-            end={gradientEnd}
-            style={styles.gradient}
-          >
-            <Image source={familyBanner} style={styles.bannerImage} />
-            <View style={styles.bannerTexts}>
-              <View style={styles.bannerTop}>
-                <View style={styles.bannerEyebrow}>
-                  <Image source={financeIcon} style={styles.bannerIcon} />
-                  <AppText variant="bodyXSRegular" color="surface">
-                    Finans İşlemleri
-                  </AppText>
-                </View>
-                <View style={styles.bannerArrow}>
-                  <ArrowRight size={20} strokeWidth={2.5} color={colors.text} />
-                </View>
-              </View>
-              <AppText
-                variant="bodyMBold"
-                color="surface"
-                numberOfLines={2}
-                style={styles.bannerTitle}
-              >
-                Çocuğunun Kliq Yolculuğu Başlasın!
-              </AppText>
-              <AppText
-                variant="bodyXSRegular"
-                color="surface"
-                numberOfLines={3}
-                style={styles.bannerDescription}
-              >
-                Harçlığını yönetmeyi ve sorumlu harcama yapmayı güvenli şekilde öğrenebilsin.
-              </AppText>
-            </View>
-          </LinearGradient>
-        </Pressable>
-        <View
-          style={styles.dots}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <View style={[styles.dot, styles.dotActive]} />
-          <View style={styles.dot} />
-          <View style={styles.dot} />
-        </View>
+        <HomeBanner onOpen={() => onOpenAction({ key: 'family', title: 'Kliq Ailem' })} />
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <AppText variant="bodyXLBold" accessibilityRole="header">
@@ -277,7 +206,6 @@ function CopyRow({ label, text, value, isSmall = false }: CopyRowProps) {
 }
 
 const ACTION_OVERLAP = 36;
-const BANNER_HEIGHT = 114;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -323,31 +251,6 @@ const styles = StyleSheet.create({
   },
   actionLabel: { marginTop: 5 },
   pressed: { opacity: 0.8 },
-  banner: { marginTop: spacing.xl, marginHorizontal: spacing.xl },
-  gradient: { minHeight: BANNER_HEIGHT, borderRadius: radius.m, overflow: 'hidden' },
-  bannerImage: { position: 'absolute', left: 0, top: 0, width: 368 / 3, height: BANNER_HEIGHT },
-  bannerTexts: {
-    marginLeft: 380 / 3,
-    paddingTop: spacing.m,
-    paddingRight: spacing.m,
-    paddingBottom: 10,
-  },
-  bannerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  bannerEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 7 / 3, marginLeft: -4 / 3 },
-  bannerIcon: { width: 18, height: 15 },
-  bannerTitle: { marginTop: 7 },
-  bannerDescription: { marginTop: spacing.xs, lineHeight: 38 / 3 },
-  bannerArrow: {
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: colors.primaryGlow,
-  },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.s, marginTop: spacing.s },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.disabled },
-  dotActive: { backgroundColor: colors.primary },
   section: { gap: spacing.l, marginTop: spacing.xl, paddingHorizontal: spacing.l },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   all: { flexDirection: 'row', alignItems: 'center', gap: 7, marginRight: 2 },
