@@ -11,6 +11,7 @@ interface TextFieldProps extends TextInputProps {
   error?: string | null;
   prefix?: string;
   suffix?: string;
+  hideLabel?: boolean;
 }
 
 export function TextField({
@@ -18,6 +19,7 @@ export function TextField({
   error,
   prefix,
   suffix,
+  hideLabel = false,
   editable = true,
   onFocus,
   onBlur,
@@ -30,12 +32,13 @@ export function TextField({
       <View
         style={[
           styles.box,
+          Boolean(props.value) && styles.filled,
           isFocused && styles.focused,
           !editable && styles.readOnly,
           Boolean(error) && styles.invalid,
         ]}
       >
-        <FieldLabel>{label}</FieldLabel>
+        {!hideLabel && <FieldLabel>{label}</FieldLabel>}
         {prefix && <AppText variant="bodyMMedium">{prefix}</AppText>}
         <TextInput
           accessibilityLabel={label}
@@ -79,6 +82,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.m,
     backgroundColor: colors.surface,
   },
+  filled: { borderColor: colors.text },
   focused: { borderColor: colors.primary },
   readOnly: { borderColor: colors.disabled },
   invalid: { borderColor: colors.error },

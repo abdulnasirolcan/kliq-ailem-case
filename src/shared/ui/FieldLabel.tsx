@@ -7,7 +7,7 @@ import { AppText } from './AppText';
 export function FieldLabel({ children }: { children: string }) {
   return (
     <View pointerEvents="none" style={styles.label}>
-      <AppText variant="bodyXSMedium" color="textDisabled" numberOfLines={1}>
+      <AppText variant="bodyXSMedium" color="text" numberOfLines={1}>
         {children}
       </AppText>
     </View>

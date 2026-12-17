@@ -54,11 +54,11 @@ const styles = StyleSheet.create({
     gap: spacing.s,
     paddingHorizontal: 20,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.textDisabled,
     borderRadius: radius.m,
     backgroundColor: colors.surface,
   },
-  filled: { borderColor: colors.textMuted },
+  filled: { borderColor: colors.text },
   input: {
     flex: 1,
     height: '100%',

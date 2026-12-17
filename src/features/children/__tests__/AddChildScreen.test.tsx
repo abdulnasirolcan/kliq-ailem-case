@@ -96,5 +96,5 @@ it('sözleşme okunup dönülünce formdaki bilgiler korunur', async () => {
   expect(await screen.findByText('2. Velinin yetkileri')).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByTestId('back'));
-  expect(await screen.findByTestId('phone')).toHaveDisplayValue('532 123 45 67');
+  expect(await screen.findByTestId('phone')).toHaveDisplayValue('(532) 123 45 67');
 });

@@ -114,11 +114,11 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: 15,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.textDisabled,
     borderRadius: radius.m,
     backgroundColor: colors.surface,
   },
-  filled: { borderColor: colors.textMuted },
+  filled: { borderColor: colors.text },
   value: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: colors.backdrop },
   sheet: {

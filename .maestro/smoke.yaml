@@ -48,16 +48,18 @@ appId: host.exp.Exponent
 - takeScreenshot: 04-add-child
 - tapOn:
     id: continue-child
+- waitForAnimationToEnd
+- takeScreenshot: 04a-invite-empty
 - retry:
     maxRetries: 3
     commands:
       - tapOn:
           id: phone
-      - eraseText: 14
+      - eraseText: 16
       - inputText: '5321234567'
       - assertVisible:
           id: phone
-          text: '532 123 45 67'
+          text: '\(532\) 123 45 67'
 - tapOn:
     id: open-contract
 - extendedWaitUntil:
@@ -70,7 +72,7 @@ appId: host.exp.Exponent
     id: back
 - assertVisible:
     id: phone
-    text: '532 123 45 67'
+    text: '\(532\) 123 45 67'
 - tapOn:
     id: contract
 - waitForAnimationToEnd
@@ -95,11 +97,11 @@ appId: host.exp.Exponent
     commands:
       - tapOn:
           id: phone
-      - eraseText: 14
+      - eraseText: 16
       - inputText: '5321234567'
       - assertVisible:
           id: phone
-          text: '532 123 45 67'
+          text: '\(532\) 123 45 67'
 - tapOn:
     id: contract
 - tapOn:

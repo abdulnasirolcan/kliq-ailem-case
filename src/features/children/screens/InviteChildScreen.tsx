@@ -6,7 +6,7 @@ import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { ApiError } from '@/shared/api';
 import Success from '@/shared/assets/illustrations/success.svg';
 import Warning from '@/shared/assets/illustrations/warning.svg';
-import { formatPhone, isValidPhone, parsePhoneInput } from '@/shared/lib';
+import { applyPhoneEdit, formatPhone, isValidPhone } from '@/shared/lib';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { spacing } from '@/shared/theme';
 import {
@@ -24,6 +24,7 @@ import {
 
 import { useAddChild, useChildren } from '../api/childrenApi';
 import type { AvailableChild, ResultModalContent } from '../model/types';
+import { CountryCodeBox } from '../ui/CountryCodeBox';
 
 const CONTRACT_LABEL = 'Kliq Aile Sözleşmesi’ni okudum, onaylıyorum.';
 
@@ -120,7 +121,7 @@ export function InviteChildScreen({
   return (
     <Screen
       title="Aile Üyesi Ekle"
-      subtitle={child?.fullName}
+      contentTop={spacing.l}
       footer={
         <Button
           testID="submit-child"
@@ -135,23 +136,28 @@ export function InviteChildScreen({
     >
       {child ? (
         <View style={styles.form}>
-          <TextField
-            testID="phone"
-            label="GSM No"
-            prefix="+90"
-            placeholder="5XX XXX XX XX"
-            keyboardType="phone-pad"
-            textContentType="telephoneNumber"
-            value={formatPhone(phone)}
-            editable={!addChild.isPending}
-            error={
-              isPhoneTouched && !isPhoneValid
-                ? '5 ile başlayan 10 haneli cep telefonu numarası girin.'
-                : null
-            }
-            onBlur={() => setIsPhoneTouched(true)}
-            onChangeText={(text) => setPhone(parsePhoneInput(text))}
-          />
+          <View style={styles.phoneRow}>
+            <CountryCodeBox label="GSM No" isFilled={phone !== ''} />
+            <View style={styles.phoneField}>
+              <TextField
+                testID="phone"
+                label="GSM No"
+                hideLabel
+                placeholder="(___) ___ __ __"
+                keyboardType="phone-pad"
+                textContentType="telephoneNumber"
+                value={formatPhone(phone)}
+                editable={!addChild.isPending}
+                error={
+                  isPhoneTouched && !isPhoneValid
+                    ? '5 ile başlayan 10 haneli cep telefonu numarası girin.'
+                    : null
+                }
+                onBlur={() => setIsPhoneTouched(true)}
+                onChangeText={(text) => setPhone((current) => applyPhoneEdit(current, text))}
+              />
+            </View>
+          </View>
           <TextField label="TCKN" value={child.maskedIdentityNumber} editable={false} />
           <AppText variant="bodyXSRegular" color="textMuted">
             Davet bağlantısı çocuğunuzun telefonuna SMS ile gönderilir. Kimlik bilgisi banka
@@ -198,6 +204,8 @@ export function InviteChildScreen({
 
 const styles = StyleSheet.create({
   form: { gap: spacing.xl },
+  phoneRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.s },
+  phoneField: { flex: 1 },
   contract: {
     flexDirection: 'row',
     alignItems: 'center',

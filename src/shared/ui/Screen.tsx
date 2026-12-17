@@ -16,6 +16,7 @@ interface ScreenProps {
   footer?: ReactNode;
   stickyHeader?: ReactNode;
   scrollable?: boolean;
+  contentTop?: number;
 }
 
 const FOOTER_FADE = 42;
@@ -34,6 +35,7 @@ export function Screen({
   footer,
   stickyHeader,
   scrollable = true,
+  contentTop = spacing.xl,
 }: ScreenProps) {
   const { top } = useSafeAreaInsets();
   const bottom = useBottomInset();
@@ -51,7 +53,10 @@ export function Screen({
           <ScrollView
             contentContainerStyle={[
               styles.content,
-              { paddingBottom: footer ? footerHeight : bottom + spacing.xl },
+              {
+                paddingTop: contentTop,
+                paddingBottom: footer ? footerHeight : bottom + spacing.xl,
+              },
             ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -82,7 +87,7 @@ export function Screen({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
+  content: { flexGrow: 1, paddingHorizontal: spacing.xl },
   stickyHeader: { paddingTop: spacing.l },
   footer: {
     position: 'absolute',

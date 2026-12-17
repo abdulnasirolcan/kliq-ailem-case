@@ -1,6 +1,7 @@
 import {
   formatAmountInput,
   formatPeriod,
+  applyPhoneEdit,
   formatPhone,
   isValidPhone,
   parseAmountInput,
@@ -18,7 +19,7 @@ it('tutarı binlik ayraçla gösterir ve geri okur', () => {
 it.each(['5321234567', '0532 123 45 67', '+90 532 123 45 67'])('%s numarasını tanır', (text) => {
   const digits = parsePhoneInput(text);
   expect(isValidPhone(digits)).toBe(true);
-  expect(formatPhone(digits)).toBe('532 123 45 67');
+  expect(formatPhone(digits)).toBe('(532) 123 45 67');
 });
 
 it('sabit hat numarasını kabul etmez', () => {
@@ -33,4 +34,13 @@ it('dönemi ilk ve son işlemin aylarından üretir', () => {
   expect(formatPeriod(['2026-10-23T13:45:00Z', '2026-10-05'])).toBe('Ekim 2026');
   expect(formatPeriod(['2026-12-16', '2026-10-05'])).toBe('Ekim – Aralık 2026');
   expect(formatPeriod(['2027-01-02', '2026-12-16'])).toBe('Aralık 2026 – Ocak 2027');
+});
+
+it('telefonu yazarken Figma biçiminde gösterir, ayraç silinince son rakamı siler', () => {
+  expect(formatPhone('53')).toBe('(53');
+  expect(formatPhone('532')).toBe('(532');
+  expect(formatPhone('5321')).toBe('(532) 1');
+  expect(applyPhoneEdit('5321', '(532) ')).toBe('532');
+  expect(applyPhoneEdit('532', '(53')).toBe('53');
+  expect(applyPhoneEdit('53', '(534')).toBe('534');
 });
