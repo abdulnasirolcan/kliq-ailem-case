@@ -110,6 +110,7 @@ Sahte veri ekranlara ya da hook'lara değil, **Axios'un ağ katmanına** bağlan
 | React Navigation (native) | Platformun kendi geçişleri ve geri hareketi. `usePreventRemove` ile çıkış engellenebilir.                                                                                                                    |
 | StyleSheet + tema dosyası | Figma'daki renk, boşluk ve yazı stilleri `shared/theme` içinde tipli sabitlerdir. Tek tema ve sabit bir tasarım olduğu için ek stil kütüphanesinin getireceği bağımlılık ve derleme adımına gerek görülmedi. |
 | Reanimated                | Akordeon, switch ve toast animasyonları UI thread'de çalışır.                                                                                                                                                |
+| FlashList                 | İşlem listesi kaydırılırken satırları yeniden kullanır. Liste uzadıkça bellek ve çizim maliyeti sabit kalır.                                                                                                 |
 
 Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması böylece önlenir. Tek istisna izin taslağıdır: kullanıcı kaydedene kadar yerelde durur ve ekran kapanınca silinir.
 
@@ -118,7 +119,7 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 - **Bağımlı izinler:** `dependsOn` zinciri (temassız → yurt içi POS → kart) saf fonksiyonlarla çözülür. Üst izin kapanınca alt izinler kapanır ve kilitlenir. Kaydetmeden geri açılırsa önceki seçimler korunur. Bir izni açıp kapatmak "değişiklik" sayılmaz.
 - **Geri dönüş:** Başarılı eklemeden sonra navigasyon yığını sıfırlanır. Android geri tuşu ve iOS kaydırması seçim ekranına dönemez.
 - **Çift gönderim:** İstek sürerken butonlar kilitlenir. Buton henüz yeniden çizilmeden gelen ikinci dokunuşu da `useExclusiveMutation` durdurur. Ekleme sürerken ekrandan çıkılamaz.
-- **Performans:** Liste elemanları `memo`'lu ve geri çağrımları sabit, işlemler `FlatList` ile çizilir. Bir izin değişince yalnızca ilgili satırın yeniden çizildiği testle doğrulanır. İkonlar ve fontlar tek tek içe aktarılır.
+- **Performans:** Liste elemanları `memo`'lu ve geri çağrımları sabit, işlem listesi `@shopify/flash-list` ile çizilir: kaydırırken satır bileşenleri yeniden kullanılır, böylece işlem sayısı arttıkça bellek ve kare düşüşü büyümez. Onboarding'deki üç sayfalık yatay kaydırma `FlatList` olarak kaldı, çünkü orada sanallaştırmanın bir faydası yok. Bir izin değişince yalnızca ilgili satırın yeniden çizildiği testle doğrulanır. İkonlar ve fontlar tek tek içe aktarılır.
 - **Klavye:** Expo Go ve bağımsız APK klavyeyi farklı bildirir; alt boşluk sabit tutulup klavye tek yerden yönetilir. Odaklanan alan klavyenin ve alt butonun üstünde kalacak kadar kaydırılır; buton klavyeyle birlikte yükselir.
 - **Erişilebilirlik:** Switch, sekme, akordeon ve dialog'lar rol ve durum bilgisi taşır.
 
