@@ -23,7 +23,7 @@ it('iptal edilen kartın izinleri kapanır ve yeniden açılamaz', async () => {
   await press('permissions-chd_101');
   await press('tab-CARD_PERMISSIONS');
 
-  expect(screen.getByText('İPTAL')).toBeOnTheScreen();
+  expect(screen.getByText('İptal')).toBeOnTheScreen();
   expect(screen.queryByTestId('perm_card_active')).toBeNull();
 });
 

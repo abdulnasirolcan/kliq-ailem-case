@@ -12,10 +12,10 @@ interface CardSummaryProps {
 }
 
 const getStatus = (isCancelled: boolean, isActive: boolean) => {
-  if (isCancelled) return { label: 'İPTAL', color: 'error' } as const;
+  if (isCancelled) return { label: 'İptal', color: 'error' } as const;
   return isActive
-    ? ({ label: 'AKTİF', color: 'surface' } as const)
-    : ({ label: 'PASİF', color: 'textMuted' } as const);
+    ? ({ label: 'Aktif', color: 'surface' } as const)
+    : ({ label: 'Pasif', color: 'textMuted' } as const);
 };
 
 export function CardSummary({ card, isActive }: CardSummaryProps) {
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFE7AB',
   },
   logo: { position: 'absolute', left: 2, bottom: 4, width: 14, height: 8 },
-  texts: { flex: 1, gap: spacing.s },
+  texts: { flex: 1, alignSelf: 'flex-start', gap: spacing.s },
   badge: {
     paddingHorizontal: spacing.l,
     paddingVertical: 6,

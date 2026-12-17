@@ -11,6 +11,7 @@ import { useDecideTransactions, useTransactions } from '../api/transactionsApi';
 import { isRepeatable } from '../model/filterTransactions';
 import type { ApprovalDecision } from '../model/types';
 import { HomeButton } from '../ui/HomeButton';
+import { TransactionFooterLogos } from '../ui/TransactionFooterLogos';
 import { TransactionSummaryCard } from '../ui/TransactionSummaryCard';
 
 const successTitles: Record<ApprovalDecision, string> = {
@@ -70,24 +71,27 @@ export function TransactionDetailScreen({
           </View>
         ) : (
           transaction?.status === 'COMPLETED' && (
-            <View style={styles.actions}>
-              <Button
-                testID="view-receipt"
-                title="Dekont Görüntüle"
-                onPress={() =>
-                  navigation.navigate('Receipt', { childId, childName, transactionId })
-                }
-              />
-              {isRepeatable(transaction) && (
+            <View>
+              <View style={styles.actions}>
                 <Button
-                  testID="repeat"
-                  title="Tekrarla"
-                  variant="outline"
+                  testID="view-receipt"
+                  title="Dekont Görüntüle"
                   onPress={() =>
-                    navigation.navigate('SendAllowance', { childId, amount: transaction.amount })
+                    navigation.navigate('Receipt', { childId, childName, transactionId })
                   }
                 />
-              )}
+                {isRepeatable(transaction) && (
+                  <Button
+                    testID="repeat"
+                    title="Tekrarla"
+                    variant="outline"
+                    onPress={() =>
+                      navigation.navigate('SendAllowance', { childId, amount: transaction.amount })
+                    }
+                  />
+                )}
+              </View>
+              <TransactionFooterLogos channel={transaction.channel} />
             </View>
           )
         )
