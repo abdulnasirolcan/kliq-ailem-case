@@ -6,7 +6,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { mockAdapter } from '@/mock-server';
@@ -14,6 +15,7 @@ import { apiClient, createQueryClient } from '@/shared/api';
 import { ToastHost } from '@/shared/ui';
 
 import { ErrorBoundary } from './ErrorBoundary';
+import { LaunchScreen } from './LaunchScreen';
 import { RootNavigator } from './navigation/RootNavigator';
 import { OfflineNotice } from './OfflineNotice';
 import { useRefetchOnForeground } from './useRefetchOnForeground';
@@ -33,10 +35,13 @@ export function App() {
     Urbanist_700Bold,
   });
   const isReady = fontsLoaded || fontError !== null;
+  const reduceMotion = useReducedMotion();
+  const [isLaunchDone, setIsLaunchDone] = useState(false);
+  const finishLaunch = useCallback(() => setIsLaunchDone(true), []);
 
   useEffect(() => {
-    if (isReady) void SplashScreen.hideAsync();
-  }, [isReady]);
+    if (isReady && reduceMotion) void SplashScreen.hideAsync();
+  }, [isReady, reduceMotion]);
 
   if (!isReady) return null;
 
@@ -49,6 +54,7 @@ export function App() {
         </ErrorBoundary>
         <OfflineNotice />
         <ToastHost />
+        {!reduceMotion && !isLaunchDone && <LaunchScreen onFinish={finishLaunch} />}
       </QueryClientProvider>
     </SafeAreaProvider>
   );
