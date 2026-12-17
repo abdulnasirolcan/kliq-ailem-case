@@ -149,7 +149,8 @@ appId: host.exp.Exponent
       id: summary-bar
     timeout: 5000
 - waitForAnimationToEnd
-- assertVisible: Can Yılmaz
+- assertVisible:
+    id: transaction-trx_9001
 - takeScreenshot: 08-transactions
 - tapOn:
     id: date-from
@@ -203,10 +204,12 @@ appId: host.exp.Exponent
     id: back
 - tapOn:
     id: clear-search
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       id: transaction-trx_9001
     visibilityPercentage: 100
+    centerElement: true
 - tapOn:
     id: transaction-trx_9001
 - waitForAnimationToEnd
@@ -248,7 +251,7 @@ appId: host.exp.Exponent
       id: perm_money_transfer
     timeout: 5000
 - waitForAnimationToEnd
-- assertVisible: Can Yılmaz
+- assertVisible: Limit ve Yetki İşlemleri
 - takeScreenshot: 13-account-permissions
 - tapOn:
     id: perm_money_transfer
