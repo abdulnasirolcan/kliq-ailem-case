@@ -1,6 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { FlashList } from '@shopify/flash-list';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
 import NotFound from '@/shared/assets/illustrations/not-found.svg';
@@ -89,11 +90,12 @@ export function TransactionsScreen({
       scrollable={false}
       stickyHeader={<SegmentedTabs tabs={filterTabs} selected={filter} onSelect={setFilter} />}
     >
-      <FlatList
+      <FlashList
         data={visibleItems}
         keyExtractor={({ id }) => id}
         renderItem={({ item }) => <TransactionCard transaction={item} onPress={openDetail} />}
-        contentContainerStyle={styles.list}
+        ItemSeparatorComponent={ItemSeparator}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -106,13 +108,15 @@ export function TransactionsScreen({
         }
         ListHeaderComponent={
           hasTransactions ? (
-            <TransactionFilters
-              search={search}
-              onSearch={setSearch}
-              range={range}
-              latestDay={items[0]?.date.slice(0, 10)}
-              onChangeRange={setRange}
-            />
+            <View style={styles.header}>
+              <TransactionFilters
+                search={search}
+                onSearch={setSearch}
+                range={range}
+                latestDay={items[0]?.date.slice(0, 10)}
+                onChangeRange={setRange}
+              />
+            </View>
           ) : undefined
         }
         ListEmptyComponent={
@@ -158,6 +162,13 @@ export function TransactionsScreen({
   );
 }
 
+function ItemSeparator() {
+  return <View style={styles.separator} />;
+}
+
 const styles = StyleSheet.create({
   list: { gap: spacing.m, paddingHorizontal: spacing.xl, paddingVertical: spacing.l },
+  content: { paddingHorizontal: spacing.xl, paddingVertical: spacing.l },
+  header: { marginBottom: spacing.m },
+  separator: { height: spacing.m },
 });
