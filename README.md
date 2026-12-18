@@ -80,6 +80,11 @@ Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'dak
 | Bakiye gizleme           | Ana sayfa → Toplam Bakiye yanındaki göz; tercih saklanır                                                                                              |
 | İnternet yokken          | Telefonun (simülatörde Mac'in) internetini kapatın; üstte uyarı çıkar, para işlemleri gönderilmez, bağlantı gelince veriler kendiliğinden yenilenir   |
 | Yavaş / kesintili ağ     | `EXPO_PUBLIC_MOCK_NETWORK=slow npx expo start` (2,5–12 sn gecikme, zaman aşımı) ya da `=flaky` (isteklerin ve yanıtların bir kısmı kaybolur)          |
+| QR ile IBAN              | FAST ekranı → QR kod okut. Kamerayla okutun ya da Galeriden Seç ile IBAN içeren QR görseli seçin; IBAN ve (varsa) ad forma dolar                      |
+| Onay hatırlatması        | Ana sayfa → zil. İlk seferde bildirim izni sorulur; onay bekleyen işlemler yerel bildirimle gelir, bildirime dokununca çocuğun hareketleri açılır     |
+| Karanlık mod             | Telefonu karanlık moda alın; uygulama sistem temasını izler                                                                                           |
+| İngilizce                | Telefonun dilini İngilizce yapın; arayüz İngilizce açılır (sunucu içeriği Türkçe kalır)                                                               |
+| Büyük yazı               | Ayarlar → Erişilebilirlik → Daha Büyük Metin; yazılar 1,3 kata kadar büyür, kartlar ve banner içerikle uzar                                           |
 
 ## 2. Mimari kararlar
 
@@ -118,18 +123,21 @@ Sahte veri ekranlara ya da hook'lara değil, **Axios'un ağ katmanına** bağlan
 
 ### Teknoloji seçimleri
 
-| Teknoloji                 | Neden                                                                                                                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Expo SDK 58               | Native proje dosyası taşımadan kurulum ve sürüm yükseltme. Gerekirse `expo prebuild` ile native projeye çıkılır.                                                                                             |
-| TypeScript (strict)       | `any` lint ile yasak, `noUncheckedIndexedAccess` açık.                                                                                                                                                       |
-| TanStack Query            | Sunucu verisi: önbellek, yükleniyor/hata durumları, işlem sonrası güncelleme.                                                                                                                                |
-| Zustand                   | İstemci durumu: izin taslağı, toast, tanıtımın görülmesi. Seçicilerle yalnızca değişen satır yeniden çizilir.                                                                                                |
-| Axios                     | Adapter ve interceptor desteği. Sahte sunucu ve tek hata tipi bunlara dayanır.                                                                                                                               |
-| React Navigation (native) | Platformun kendi geçişleri ve geri hareketi. `usePreventRemove` ile çıkış engellenebilir.                                                                                                                    |
-| StyleSheet + tema dosyası | Figma'daki renk, boşluk ve yazı stilleri `shared/theme` içinde tipli sabitlerdir. Tek tema ve sabit bir tasarım olduğu için ek stil kütüphanesinin getireceği bağımlılık ve derleme adımına gerek görülmedi. |
-| Reanimated                | Akordeon, switch ve toast animasyonları UI thread'de çalışır.                                                                                                                                                |
-| expo-image                | Görseller bellek ve disk önbelleğiyle çizilir; çocuk avatarları bir kez indirildikten sonra çevrimdışıyken de görünür.                                                                                       |
-| FlashList                 | İşlem listesi kaydırılırken satırları yeniden kullanır. Liste uzadıkça bellek ve çizim maliyeti sabit kalır.                                                                                                 |
+| Teknoloji                                         | Neden                                                                                                                                                                                                                             |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expo SDK 58                                       | Native proje dosyası taşımadan kurulum ve sürüm yükseltme. Gerekirse `expo prebuild` ile native projeye çıkılır.                                                                                                                  |
+| TypeScript (strict)                               | `any` lint ile yasak, `noUncheckedIndexedAccess` açık.                                                                                                                                                                            |
+| TanStack Query                                    | Sunucu verisi: önbellek, yükleniyor/hata durumları, işlem sonrası güncelleme.                                                                                                                                                     |
+| Zustand                                           | İstemci durumu: izin taslağı, toast, tanıtımın görülmesi. Seçicilerle yalnızca değişen satır yeniden çizilir.                                                                                                                     |
+| Axios                                             | Adapter ve interceptor desteği. Sahte sunucu ve tek hata tipi bunlara dayanır.                                                                                                                                                    |
+| React Navigation (native)                         | Platformun kendi geçişleri ve geri hareketi. `usePreventRemove` ile çıkış engellenebilir.                                                                                                                                         |
+| StyleSheet + tema hook'u                          | Figma'daki renk, boşluk ve yazı stilleri `shared/theme` içinde tipli sabitlerdir. Açık ve koyu palet `createStyles` / `useColors` ile seçilir; her palet için stiller bir kez oluşturulur. Ek stil kütüphanesine gerek görülmedi. |
+| Reanimated                                        | Akordeon, switch ve toast animasyonları UI thread'de çalışır.                                                                                                                                                                     |
+| expo-image                                        | Görseller bellek ve disk önbelleğiyle çizilir; çocuk avatarları bir kez indirildikten sonra çevrimdışıyken de görünür.                                                                                                            |
+| React Hook Form + Zod                             | FAST, davet, para yükleme ve para isteme formları. Şema hem formda hem sahte sunucuda kullanılır; alanlar birbirini durdurmadan aynı anda doğrulanır, limitler sunucudan gelen değere göre kurulur.                               |
+| i18next + expo-localization                       | Türkçe ve İngilizce arayüz. Türkçe kaynak metin anahtardır, `en.json` çeviridir; eksik çeviri Türkçeye düşer ve test bunu yakalar.                                                                                                |
+| expo-camera, image-picker, notifications, haptics | QR'dan IBAN okuma, galeriden QR seçme, onay hatırlatma bildirimi ve dokunsal geri bildirim.                                                                                                                                       |
+| FlashList                                         | İşlem listesi kaydırılırken satırları yeniden kullanır. Liste uzadıkça bellek ve çizim maliyeti sabit kalır.                                                                                                                      |
 
 Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması böylece önlenir. Tek istisna izin taslağıdır: kullanıcı kaydedene kadar yerelde durur ve ekran kapanınca silinir.
 
@@ -145,7 +153,12 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 - **Performans:** Liste elemanları `memo`'lu ve geri çağrımları sabit, işlem listesi `@shopify/flash-list` ile çizilir: kaydırırken satır bileşenleri yeniden kullanılır, böylece işlem sayısı arttıkça bellek ve kare düşüşü büyümez. Onboarding'deki üç sayfalık yatay kaydırma `FlatList` olarak kaldı, çünkü orada sanallaştırmanın bir faydası yok. Bir izin değişince yalnızca ilgili satırın yeniden çizildiği testle doğrulanır. İkonlar ve fontlar tek tek içe aktarılır.
 - **Açılış:** Sistem açılış ekranı ile uygulama içindeki geçiş aynı zemin ve logoyu kullanır, aradaki değişim görünmez. Logo yüklenince sistem ekranı kapanır, logo yukarı kayar, "Kliq Ailem" belirir ve katman ana sayfaya açılır (yaklaşık 1 sn). Yapay bekleme yoktur: uygulama alttan hazırlanır, katman dokunuşları engellemez. Telefonda hareketi azalt açıksa animasyon hiç çalışmaz. Expo Go özel açılış ekranını göstermediği için bu geçiş orada da markayı görünür kılar.
 - **Klavye:** Expo Go ve bağımsız APK klavyeyi farklı bildirir; alt boşluk sabit tutulup klavye tek yerden yönetilir. Odaklanan alan klavyenin ve alt butonun üstünde kalacak kadar kaydırılır; buton klavyeyle birlikte yükselir.
-- **Erişilebilirlik:** Switch, sekme, akordeon ve dialog'lar rol ve durum bilgisi taşır.
+- **Erişilebilirlik:** Switch, sekme, akordeon ve dialog'lar rol ve durum bilgisi taşır; iskelet ekran okuyucudan gizlenir. Yazılar sistem boyutuyla 1,3 kata kadar büyür; en büyük boyutta tüm akış uçtan uca test edildi, taşan banner ve pano önerisi içerikle büyüyecek şekilde düzeltildi. Uygulama dikey ekrana kilitlidir.
+- **Klavye ve otomatik doldurma:** Alanlar türüne göre klavye açar (telefon, rakam, ondalık, e-posta). Telefon alanı sistemin önerisini kullanır; IBAN, TCKN ve tutar alanlarında otomatik doldurma kapalıdır, alıcı adında kullanıcının kendi adı önerilmez. Uygulamada e-posta alanı yok, `kind="email"` hazırdır.
+- **Dokunsal geri bildirim:** Seçim değişince hafif titreşim, başarı ve hata toast'larında bildirim titreşimi.
+- **İzinler:** Her izin ihtiyaç anında ve gerekçesiyle istenir; kalıcı olarak reddedilmişse Ayarlar'a yönlendirilir. Kamera FAST'te QR'dan IBAN okumak için, bildirim onay bekleyen işlemleri hatırlatmak için kullanılır. Galeriden seçim sistem seçicisiyle yapılır, fotoğraf izni istenmez. Mikrofon, depolama ve konum izinleri Android derlemesinden çıkarıldı.
+- **Karanlık mod:** Uygulama sistem temasını izler. Lacivert marka alanları ve yeşil butonlar iki temada da aynı kalır; yüzey, yazı ve çizgi renkleri koyu palete geçer. Durum çubuğu, tarih seçici ve navigasyon teması da temaya uyar.
+- **Çoklu dil:** Dil açılışta cihazdan seçilir: cihaz İngilizceyse arayüz İngilizce, diğer dillerde Türkçe açılır. Tarih biçimleri dile uyar; TL tutarları ve sunucudan gelen içerik (işlem adları, sözleşme, hazır tarih metinleri) Türkçe kalır.
 
 ### Güvenlik
 
@@ -257,7 +270,7 @@ Verilen dört dosya değiştirilmedi. Tasarımın gerektirdiği ek veriler `src/
 
 ### Bilinçli olarak yapılmayanlar
 
-Arka uç ya da ürün kararı gerektirdiği için eklenmedi; gerçek ürüne geçerken ilk sıradadır: kimlik doğrulama ve token yenileme, anlık bildirim, hata izleme servisi, çoklu dil. Sorgu önbelleği diske yazılmaz: bakiye ve IBAN şifresiz depoda durmasın diye çevrimdışı görünüm bellekteki veriyle sınırlıdır. Çevrimdışıyken para işlemi sıraya alınmaz.
+Arka uç ya da ürün kararı gerektirdiği için eklenmedi; gerçek ürüne geçerken ilk sıradadır: kimlik doğrulama ve token yenileme, sunucudan anlık bildirim (bildirimler şimdilik yerel), hata izleme servisi. Konum izni eklenmedi: uygulamada konuma dayanan bir özellik yok, gerekçesi olmayan izin hem kullanıcı güvenini hem mağaza incelemesini zorlar. Sorgu önbelleği diske yazılmaz: bakiye ve IBAN şifresiz depoda durmasın diye çevrimdışı görünüm bellekteki veriyle sınırlıdır. Çevrimdışıyken para işlemi sıraya alınmaz.
 
 ## 4. Ekran görüntüleri
 
