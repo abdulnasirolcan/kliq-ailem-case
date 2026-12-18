@@ -110,7 +110,9 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
               <Settings size={22} strokeWidth={1.5} color={colors.onBrand} />
             </Pressable>
             <View style={styles.avatar}>
-              <AppText variant="bodySBold">{wallet ? getInitials(wallet.fullName) : ''}</AppText>
+              <AppText variant="bodySBold" color="onPrimary">
+                {wallet ? getInitials(wallet.fullName) : ''}
+              </AppText>
             </View>
           </View>
           <View style={styles.balanceLabel}>
