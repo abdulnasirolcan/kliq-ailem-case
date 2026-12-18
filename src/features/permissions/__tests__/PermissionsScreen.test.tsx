@@ -63,6 +63,7 @@ it('kaydederken tam ekran yükleme gösterir ve ekrandan çıkmayı engeller', a
   await press('dialog-primary');
 
   expect(screen.getByTestId('loading-overlay')).toBeOnTheScreen();
+  expect(screen.getByTestId('loading-animation')).toBeOnTheScreen();
   await act(async () => navigation.goBack());
   expect(routeNames()).toEqual(['Home', 'Children', 'Permissions']);
   expect(screen.queryByText('Kaydedilmemiş değişiklikler var')).toBeNull();

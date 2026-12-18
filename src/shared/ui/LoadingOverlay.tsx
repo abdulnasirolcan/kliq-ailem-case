@@ -1,10 +1,11 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import LottieView from 'lottie-react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { createStyles, useColors } from '@/shared/theme';
+import loadingAnimation from '@/shared/assets/animations/loading.json';
+import { createStyles } from '@/shared/theme';
 
 export function LoadingOverlay({ label }: { label: string }) {
   const styles = useStyles();
-  const colors = useColors();
   return (
     <View
       testID="loading-overlay"
@@ -15,7 +16,14 @@ export function LoadingOverlay({ label }: { label: string }) {
       accessibilityLiveRegion="assertive"
       style={styles.overlay}
     >
-      <ActivityIndicator size="large" color={colors.primaryGlow} style={styles.spinner} />
+      <LottieView
+        testID="loading-animation"
+        source={loadingAnimation}
+        autoPlay
+        loop
+        resizeMode="contain"
+        style={styles.animation}
+      />
     </View>
   );
 }
@@ -27,5 +35,5 @@ const useStyles = createStyles((colors) => ({
     justifyContent: 'center',
     backgroundColor: colors.backdrop,
   },
-  spinner: { transform: [{ scale: 2 }] },
+  animation: { width: 120, height: 120 },
 }));

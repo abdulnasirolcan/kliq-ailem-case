@@ -38,6 +38,7 @@
     "expo-system-ui": "~58.0.7",
     "i18next": "^27.2.14",
     "jail-monkey": "3.0.0",
+    "lottie-react-native": "~7.5.0",
     "lucide-react-native": "^1.92.0",
     "react": "19.3.0",
     "react-hook-form": "^7.93.0",
