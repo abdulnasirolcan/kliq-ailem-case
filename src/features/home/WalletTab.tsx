@@ -2,6 +2,8 @@ import Bell from 'lucide-react-native/icons/bell';
 import Copy from 'lucide-react-native/icons/copy';
 import ArrowDown from 'lucide-react-native/icons/arrow-down';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
 import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import type { LucideIcon } from 'lucide-react-native';
@@ -17,10 +19,12 @@ import { colors, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 import { copySensitiveText } from '@/shared/security';
 
+import { useBalanceVisibility } from './balanceVisibilityStore';
 import { HomeBanner } from './HomeBanner';
 import type { HomeAction } from './homeActions';
 
 const VISIBLE_TRANSACTIONS = 4;
+const HIDDEN_BALANCE = '•••••• TL';
 
 const actions: { label: string; icon: LucideIcon; action: HomeAction }[] = [
   { label: 'Yükle', icon: Plus, action: { key: 'top-up', title: 'Para Yükle' } },
@@ -38,6 +42,8 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
   const { top } = useSafeAreaInsets();
   const { data: wallet, error, isFetching, isRefetching, refetch } = useWallet();
   const [isShowingAll, setIsShowingAll] = useState(false);
+  const isBalanceHidden = useBalanceVisibility((state) => state.isHidden);
+  const toggleBalance = useBalanceVisibility((state) => state.toggle);
 
   const transactions = isShowingAll
     ? wallet?.transactions
@@ -92,17 +98,33 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
               <AppText variant="bodySBold">{wallet ? getInitials(wallet.fullName) : ''}</AppText>
             </View>
           </View>
-          <AppText variant="bodyLBold" color="surface" style={styles.balanceLabel}>
-            Toplam Bakiye
-          </AppText>
+          <View style={styles.balanceLabel}>
+            <AppText variant="bodyLBold" color="surface">
+              Toplam Bakiye
+            </AppText>
+            <Pressable
+              testID="toggle-balance"
+              accessibilityRole="button"
+              accessibilityLabel={isBalanceHidden ? 'Bakiyeyi göster' : 'Bakiyeyi gizle'}
+              hitSlop={12}
+              onPress={toggleBalance}
+            >
+              {isBalanceHidden ? (
+                <EyeOff size={20} strokeWidth={1.5} color={colors.surface} />
+              ) : (
+                <Eye size={20} strokeWidth={1.5} color={colors.surface} />
+              )}
+            </Pressable>
+          </View>
           <AppText
             testID="wallet-balance"
             variant="heading2"
             color="primaryGlow"
             numberOfLines={1}
             adjustsFontSizeToFit
+            accessibilityLabel={isBalanceHidden ? 'Bakiye gizli' : undefined}
           >
-            {wallet?.formattedBalance ?? '—'}
+            {isBalanceHidden ? HIDDEN_BALANCE : (wallet?.formattedBalance ?? '—')}
           </AppText>
         </View>
         <View style={styles.actions}>
@@ -233,7 +255,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.primaryGlow,
   },
-  balanceLabel: { marginTop: 35, marginBottom: spacing.m },
+  balanceLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
+    marginTop: 35,
+    marginBottom: spacing.m,
+  },
   actions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
