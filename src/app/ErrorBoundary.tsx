@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, spacing } from '@/shared/theme';
+import { createStyles, spacing } from '@/shared/theme';
 import { AppText, Button } from '@/shared/ui';
 
 interface ErrorBoundaryProps {
@@ -24,21 +24,26 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { hasError: boo
   render() {
     if (!this.state.hasError) return this.props.children;
 
-    return (
-      <View style={styles.container}>
-        <AppText variant="bodyXLBold" accessibilityRole="header" style={styles.text}>
-          Beklenmeyen bir sorun oluştu
-        </AppText>
-        <AppText variant="bodyMMedium" style={styles.text}>
-          Tamamlanan işlemleriniz güvende. Ana ekrandan devam edebilirsiniz.
-        </AppText>
-        <Button testID="restart" title="Ana Ekrana Dön" onPress={this.restart} />
-      </View>
-    );
+    return <ErrorFallback onRestart={this.restart} />;
   }
 }
 
-const styles = StyleSheet.create({
+function ErrorFallback({ onRestart }: { onRestart: () => void }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.container}>
+      <AppText variant="bodyXLBold" accessibilityRole="header" style={styles.text}>
+        Beklenmeyen bir sorun oluştu
+      </AppText>
+      <AppText variant="bodyMMedium" style={styles.text}>
+        Tamamlanan işlemleriniz güvende. Ana ekrandan devam edebilirsiniz.
+      </AppText>
+      <Button testID="restart" title="Ana Ekrana Dön" onPress={onRestart} />
+    </View>
+  );
+}
+
+const useStyles = createStyles((colors) => ({
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -47,4 +52,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   text: { textAlign: 'center' },
-});
+}));

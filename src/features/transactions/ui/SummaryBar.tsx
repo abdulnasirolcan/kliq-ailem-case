@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatCurrency } from '@/shared/lib';
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, Button, useBottomInset } from '@/shared/ui';
 
 import type { TransactionSummary } from '../model/types';
@@ -12,6 +12,7 @@ interface SummaryBarProps {
 }
 
 export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
+  const styles = useStyles();
   const paddingBottom = useBottomInset();
   const { periodLabel, totalIncome, totalExpense, pendingApprovalCount, pendingApprovalTotal } =
     summary;
@@ -47,7 +48,7 @@ export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   bar: {
     gap: spacing.m,
     paddingTop: spacing.l,
@@ -65,4 +66,4 @@ const styles = StyleSheet.create({
   },
   totals: { flex: 1, textAlign: 'right' },
   pending: { flex: 1, gap: spacing.xs },
-});
+}));

@@ -8,14 +8,14 @@ import Minus from 'lucide-react-native/icons/minus';
 import Plus from 'lucide-react-native/icons/plus';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TransactionCard } from '@/features/transactions';
 import { useWallet } from '@/features/wallet';
 import ArrowLongRight from '@/shared/assets/icons/arrow-long-right.svg';
 import { formatIban, getInitials } from '@/shared/lib';
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 import { copySensitiveText } from '@/shared/security';
 
@@ -39,6 +39,8 @@ interface WalletTabProps {
 }
 
 export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const { top } = useSafeAreaInsets();
   const { data: wallet, error, isFetching, isRefetching, refetch } = useWallet();
   const [isShowingAll, setIsShowingAll] = useState(false);
@@ -92,14 +94,14 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
               onPress={() => onOpenAction({ key: 'notifications', title: 'Bildirimler' })}
               style={styles.bell}
             >
-              <Bell size={22} strokeWidth={1.5} color={colors.surface} />
+              <Bell size={22} strokeWidth={1.5} color={colors.onBrand} />
             </Pressable>
             <View style={styles.avatar}>
               <AppText variant="bodySBold">{wallet ? getInitials(wallet.fullName) : ''}</AppText>
             </View>
           </View>
           <View style={styles.balanceLabel}>
-            <AppText variant="bodyLBold" color="surface">
+            <AppText variant="bodyLBold" color="onBrand">
               Toplam Bakiye
             </AppText>
             <Pressable
@@ -110,9 +112,9 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
               onPress={toggleBalance}
             >
               {isBalanceHidden ? (
-                <EyeOff size={20} strokeWidth={1.5} color={colors.surface} />
+                <EyeOff size={20} strokeWidth={1.5} color={colors.onBrand} />
               ) : (
-                <Eye size={20} strokeWidth={1.5} color={colors.surface} />
+                <Eye size={20} strokeWidth={1.5} color={colors.onBrand} />
               )}
             </Pressable>
           </View>
@@ -137,8 +139,13 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
               onPress={() => onOpenAction(action)}
               style={({ pressed }) => [styles.action, pressed && styles.pressed]}
             >
-              <Icon size={24} strokeWidth={1.75} color={colors.text} />
-              <AppText variant="bodySBold" numberOfLines={1} style={styles.actionLabel}>
+              <Icon size={24} strokeWidth={1.75} color={colors.onPrimary} />
+              <AppText
+                variant="bodySBold"
+                color="onPrimary"
+                numberOfLines={1}
+                style={styles.actionLabel}
+              >
                 {label}
               </AppText>
             </Pressable>
@@ -197,6 +204,8 @@ interface CopyRowProps {
 }
 
 function CopyRow({ label, text, value, isSmall = false }: CopyRowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const copy = async () => {
     const isCopied = await copySensitiveText(value);
     showToast(
@@ -216,28 +225,28 @@ function CopyRow({ label, text, value, isSmall = false }: CopyRowProps) {
     >
       <AppText
         variant={isSmall ? 'bodySSemiBold' : 'bodyMSemiBold'}
-        color="surface"
+        color="onBrand"
         numberOfLines={1}
         style={styles.copyText}
       >
         {text}
       </AppText>
-      <Copy size={14} strokeWidth={1.5} color={colors.surface} />
+      <Copy size={14} strokeWidth={1.5} color={colors.onBrand} />
     </Pressable>
   );
 }
 
 const ACTION_OVERLAP = 36;
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { flex: 1 },
-  statusBar: { backgroundColor: colors.text },
+  statusBar: { backgroundColor: colors.brand },
   content: { paddingBottom: spacing.xl },
   hero: {
     paddingTop: 15,
     paddingHorizontal: spacing.l,
     paddingBottom: ACTION_OVERLAP + spacing.xl,
-    backgroundColor: colors.text,
+    backgroundColor: colors.brand,
   },
   identity: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.l },
   numbers: { flex: 1, gap: 10 },
@@ -251,7 +260,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: colors.surface,
+    borderColor: colors.onBrand,
     borderRadius: 16,
     backgroundColor: colors.primaryGlow,
   },
@@ -283,4 +292,4 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   all: { flexDirection: 'row', alignItems: 'center', gap: 7, marginRight: 2 },
   list: { gap: spacing.m, paddingHorizontal: spacing.s },
-});
+}));

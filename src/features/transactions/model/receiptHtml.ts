@@ -1,4 +1,4 @@
-import { colors } from '@/shared/theme';
+import { lightColors as colors } from '@/shared/theme';
 
 import { getReceiptRows } from './receiptRows';
 import type { Receipt } from './types';

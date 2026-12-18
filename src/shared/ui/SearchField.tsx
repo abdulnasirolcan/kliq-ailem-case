@@ -1,8 +1,8 @@
 import CloseCircle from 'lucide-react-native/icons/circle-x';
 import Search from 'lucide-react-native/icons/search';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { createStyles, radius, spacing, typography, useColors } from '@/shared/theme';
 
 interface SearchFieldProps {
   value: string;
@@ -12,6 +12,8 @@ interface SearchFieldProps {
 }
 
 export function SearchField({ value, placeholder, onChange, testID }: SearchFieldProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={[styles.box, value !== '' && styles.filled]}>
       <Search size={20} strokeWidth={1.5} color={colors.text} />
@@ -45,7 +47,7 @@ export function SearchField({ value, placeholder, onChange, testID }: SearchFiel
 
 const { fontFamily, fontSize, letterSpacing } = typography.bodyMMedium;
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   box: {
     flex: 1,
     height: 46,
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
     fontSize,
     letterSpacing,
   },
-});
+}));

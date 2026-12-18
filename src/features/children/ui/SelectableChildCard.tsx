@@ -1,8 +1,8 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { getAge } from '@/shared/lib';
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import type { AvailableChild } from '../model/types';
@@ -21,6 +21,7 @@ export const SelectableChildCard = memo(function SelectableChildCard({
   disabled,
   onSelect,
 }: SelectableChildCardProps) {
+  const styles = useStyles();
   return (
     <Pressable
       testID={`select-${child.id}`}
@@ -47,7 +48,7 @@ export const SelectableChildCard = memo(function SelectableChildCard({
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -74,4 +75,4 @@ const styles = StyleSheet.create({
   },
   selectedRadio: { borderColor: colors.primary },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-});
+}));

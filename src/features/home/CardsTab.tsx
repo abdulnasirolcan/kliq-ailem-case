@@ -1,10 +1,10 @@
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { type CardStatus, type RegisteredChild, useChildren } from '@/features/children';
 import { useWalletCards, WalletCardView } from '@/features/wallet';
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
 import { formatCurrency } from '@/shared/lib';
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, Badge, ErrorState, Skeleton } from '@/shared/ui';
 
 import { TabHeader } from './TabHeader';
@@ -20,6 +20,8 @@ interface CardsTabProps {
 }
 
 export function CardsTab({ onOpenChildCard }: CardsTabProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const cards = useWalletCards();
   const children = useChildren();
   const childrenWithCard = children.data?.registeredChildren.filter(
@@ -67,6 +69,8 @@ export function CardsTab({ onOpenChildCard }: CardsTabProps) {
 }
 
 function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const card = child.account?.card;
   if (!card) return null;
   const status = cardStatusLabels[card.cardStatus];
@@ -91,12 +95,12 @@ function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () 
       {status && (
         <Badge label={status} tone={card.cardStatus === 'CANCELLED' ? 'error' : 'neutral'} />
       )}
-      <ChevronRight />
+      <ChevronRight color={colors.text} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { flex: 1 },
   content: { gap: spacing.xl, padding: spacing.xl },
   section: { gap: spacing.m },
@@ -112,4 +116,4 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   texts: { flex: 1, gap: spacing.xs },
-});
+}));

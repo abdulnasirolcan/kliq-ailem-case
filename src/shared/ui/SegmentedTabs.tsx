@@ -4,11 +4,10 @@ import {
   Pressable,
   ScrollView,
   type ScrollViewInstance,
-  StyleSheet,
   View,
 } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { haptics } from './haptics';
@@ -24,6 +23,7 @@ export function SegmentedTabs<Key extends string>({
   selected,
   onSelect,
 }: SegmentedTabsProps<Key>) {
+  const styles = useStyles();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const viewportWidth = useRef(0);
   const contentWidth = useRef(0);
@@ -66,7 +66,11 @@ export function SegmentedTabs<Key extends string>({
               onPress={() => handleSelect(key)}
               style={[styles.tab, isSelected && styles.selected]}
             >
-              <AppText variant="bodySMedium" numberOfLines={1}>
+              <AppText
+                variant="bodySMedium"
+                color={isSelected ? 'text' : 'onPrimary'}
+                numberOfLines={1}
+              >
                 {label}
               </AppText>
             </Pressable>
@@ -77,7 +81,7 @@ export function SegmentedTabs<Key extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: {
     height: 44,
     padding: spacing.xs,
@@ -95,4 +99,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.m,
   },
   selected: { backgroundColor: colors.surface },
-});
+}));

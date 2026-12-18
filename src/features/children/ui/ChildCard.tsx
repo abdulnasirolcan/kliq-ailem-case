@@ -1,11 +1,11 @@
 import LinkChevron from 'lucide-react-native/icons/chevron-right';
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { usePendingApprovalCount } from '@/features/transactions';
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, Badge, Button } from '@/shared/ui';
 
 import type { RegisteredChild } from '../model/types';
@@ -39,6 +39,8 @@ export const ChildCard = memo(function ChildCard({
   onCancelCard,
   onRemove,
 }: ChildCardProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const isMembershipPending = child.status === 'PENDING';
   const pendingCount = usePendingApprovalCount(child.id);
   const chevronStyle = useAnimatedStyle(() => ({
@@ -75,7 +77,7 @@ export const ChildCard = memo(function ChildCard({
           pendingCount > 0 && <Badge label={`${pendingCount} onay`} tone="new" />
         )}
         <Animated.View style={chevronStyle}>
-          <ChevronRight />
+          <ChevronRight color={colors.text} />
         </Animated.View>
       </Pressable>
       <Collapsible expanded={expanded}>
@@ -138,6 +140,8 @@ interface DetailLinkProps {
 }
 
 function DetailLink({ title, onPress, testID }: DetailLinkProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={styles.link}>
       <AppText variant="bodyMSemiBold">{title}</AppText>
@@ -146,7 +150,7 @@ function DetailLink({ title, onPress, testID }: DetailLinkProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: { borderRadius: radius.m, backgroundColor: colors.surface, ...shadows.card },
   header: {
     flexDirection: 'row',
@@ -166,4 +170,4 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   linkIcon: { marginRight: -spacing.s },
-});
+}));

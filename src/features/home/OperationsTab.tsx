@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, Badge } from '@/shared/ui';
 
 import type { HomeAction } from './homeActions';
@@ -9,6 +9,8 @@ import { menuItems } from './menuItems';
 import { TabHeader } from './TabHeader';
 
 export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAction) => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <TabHeader title="İşlemler" />
@@ -29,7 +31,7 @@ export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAct
               {title}
             </AppText>
             {isNew && <Badge label="Yeni" tone="new" />}
-            <ChevronRight style={styles.chevron} />
+            <ChevronRight color={colors.text} style={styles.chevron} />
           </Pressable>
         ))}
       </ScrollView>
@@ -37,7 +39,7 @@ export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAct
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { flex: 1 },
   list: { gap: spacing.m, padding: spacing.xl },
   item: {
@@ -59,4 +61,4 @@ const styles = StyleSheet.create({
   },
   title: { flex: 1 },
   chevron: { marginLeft: spacing.xs },
-});
+}));

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { formatCurrency } from '@/shared/lib';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 import { AmountField, AppText, Card, haptics } from '@/shared/ui';
 
 interface AmountCardProps {
@@ -26,6 +26,7 @@ export function AmountCard({
   hint,
   children,
 }: AmountCardProps) {
+  const styles = useStyles();
   return (
     <Card style={styles.card}>
       <AmountField
@@ -62,7 +63,7 @@ export function AmountCard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: { gap: spacing.l, paddingTop: spacing.xl },
   quickAmounts: { flexDirection: 'row', gap: spacing.s },
   quickAmount: {
@@ -76,4 +77,4 @@ const styles = StyleSheet.create({
   },
   quickAmountText: { alignSelf: 'stretch', textAlign: 'center' },
   selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-});
+}));

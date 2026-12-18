@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, Badge } from '@/shared/ui';
 
 import { statusLabels } from '../model/labels';
@@ -17,6 +17,7 @@ export const TransactionCard = memo(function TransactionCard({
   transaction,
   onPress,
 }: TransactionCardProps) {
+  const styles = useStyles();
   const { id, title, category, categoryIcon, type, status, formattedAmount, formattedDate } =
     transaction;
 
@@ -65,7 +66,7 @@ export const TransactionCard = memo(function TransactionCard({
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -86,4 +87,4 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   badge: { alignItems: 'flex-start' },
   rejected: { textDecorationLine: 'line-through' },
-});
+}));

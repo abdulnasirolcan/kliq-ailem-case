@@ -10,7 +10,7 @@ import CardIcon from '@/shared/assets/icons/card.svg';
 import GarantiBbva from '@/shared/assets/icons/garanti-bbva.svg';
 import Inbound from '@/shared/assets/icons/inbound.svg';
 import Outbound from '@/shared/assets/icons/outbound.svg';
-import { colors } from '@/shared/theme';
+import { type Palette, useColors } from '@/shared/theme';
 
 const icons = {
   banknote: Banknote,
@@ -21,11 +21,11 @@ const icons = {
   utensils: Utensils,
 };
 
-function renderIcon(name: string) {
+function renderIcon(name: string, colors: Palette) {
   if (name === 'garanti-bbva') return <GarantiBbva width={48} height={48} />;
-  if (name === 'arrow-down-left') return <Inbound />;
-  if (name === 'arrow-up-right') return <Outbound />;
-  if (!(name in icons)) return <CardIcon />;
+  if (name === 'arrow-down-left') return <Inbound color={colors.text} />;
+  if (name === 'arrow-up-right') return <Outbound color={colors.text} />;
+  if (!(name in icons)) return <CardIcon color={colors.text} />;
   const Icon = icons[name as keyof typeof icons];
   return <Icon size={24} strokeWidth={1.5} color={colors.text} />;
 }
@@ -36,8 +36,11 @@ interface TransactionIconProps {
 }
 
 export function TransactionIcon({ name, background = 'iconBackground' }: TransactionIconProps) {
+  const colors = useColors();
   return (
-    <View style={[styles.circle, { backgroundColor: colors[background] }]}>{renderIcon(name)}</View>
+    <View style={[styles.circle, { backgroundColor: colors[background] }]}>
+      {renderIcon(name, colors)}
+    </View>
   );
 }
 

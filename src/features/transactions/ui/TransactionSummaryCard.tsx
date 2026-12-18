@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { radius, spacing, useColors } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 import { getChannelLabel, getTypeLabel, statusLabels } from '../model/labels';
@@ -31,6 +31,7 @@ interface TransactionSummaryCardProps {
 }
 
 export function TransactionSummaryCard({ transaction, children }: TransactionSummaryCardProps) {
+  const colors = useColors();
   return (
     <Card style={styles.card}>
       <View

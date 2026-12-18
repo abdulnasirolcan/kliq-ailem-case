@@ -2,12 +2,12 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { RegisteredChild } from '@/features/children';
 import { useOnboardingStore } from '@/features/onboarding';
 import type { RootStackParamList } from '@/shared/navigation/types';
-import { colors } from '@/shared/theme';
+import { createStyles } from '@/shared/theme';
 import { showToast } from '@/shared/ui';
 
 import { BottomBar, type HomeTab } from './BottomBar';
@@ -18,6 +18,7 @@ import { useApprovalReminder } from './useApprovalReminder';
 import { WalletTab } from './WalletTab';
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  const styles = useStyles();
   const isFocused = useIsFocused();
   const hasSeenOnboarding = useOnboardingStore((state) => state.hasSeen);
   const [tab, setTab] = useState<HomeTab>('wallet');
@@ -75,6 +76,6 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParam
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
-});
+}));

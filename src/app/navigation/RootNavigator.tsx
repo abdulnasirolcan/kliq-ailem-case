@@ -1,5 +1,6 @@
 import {
   createNavigationContainerRef,
+  DarkTheme,
   DefaultTheme,
   NavigationContainer,
   type Theme,
@@ -32,13 +33,23 @@ import {
 } from '@/features/wallet';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { onNotificationOpened } from '@/shared/permissions';
-import { colors } from '@/shared/theme';
+import { darkColors, lightColors, useIsDarkMode } from '@/shared/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const theme: Theme = {
+const lightTheme: Theme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.background },
+  colors: { ...DefaultTheme.colors, background: lightColors.background },
+};
+
+const darkTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: darkColors.background,
+    card: darkColors.surface,
+    text: darkColors.text,
+  },
 };
 
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
@@ -60,10 +71,15 @@ const openFromNotification = ({ childId, childName }: Record<string, unknown>) =
 };
 
 export function RootNavigator() {
+  const isDarkMode = useIsDarkMode();
   useEffect(() => onNotificationOpened(openFromNotification), []);
 
   return (
-    <NavigationContainer ref={navigationRef} theme={theme} onReady={openPendingTarget}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={isDarkMode ? darkTheme : lightTheme}
+      onReady={openPendingTarget}
+    >
       <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />

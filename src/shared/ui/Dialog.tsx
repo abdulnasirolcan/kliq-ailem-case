@@ -1,8 +1,8 @@
 import type { FC, ReactNode } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -35,6 +35,7 @@ export function Dialog({
   loading = false,
   onDismiss = (secondary ?? primary).onPress,
 }: DialogProps) {
+  const styles = useStyles();
   return (
     <Modal
       transparent
@@ -92,7 +93,7 @@ export function Dialog({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   backdrop: {
     flex: 1,
     alignItems: 'center',
@@ -112,4 +113,4 @@ const styles = StyleSheet.create({
   texts: { alignSelf: 'stretch', gap: 20 },
   center: { textAlign: 'center' },
   actions: { width: '100%', maxWidth: 232, gap: spacing.xl },
-});
+}));

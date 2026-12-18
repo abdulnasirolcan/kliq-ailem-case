@@ -1,4 +1,4 @@
-export const colors = {
+export const lightColors = {
   background: '#F9F8FF',
   surface: '#FFFFFF',
   primary: '#05D989',
@@ -18,5 +18,41 @@ export const colors = {
   iconBackground: '#246BFD14',
   successSoft: '#1BAC4B14',
   errorSoft: '#FF5A5F14',
+  errorToast: '#FFC9CA',
+  warningSoft: '#FFE7AB',
   backdrop: '#222B45B3',
-} as const;
+  brand: '#222B45',
+  onBrand: '#FFFFFF',
+  onPrimary: '#222B45',
+};
+
+export type Palette = typeof lightColors;
+export type ColorName = keyof Palette;
+
+export const darkColors: Palette = {
+  background: '#10121A',
+  surface: '#1B1E2A',
+  primary: '#05D989',
+  primaryGlow: '#40FFB4',
+  primarySoft: '#11493A',
+  text: '#EEF0F6',
+  textMuted: '#A4A9B8',
+  textDisabled: '#6F7486',
+  border: '#3B4055',
+  disabled: '#343846',
+  info: '#8E78FF',
+  virtualCard: '#6BA0D9',
+  error: '#FF6B6B',
+  warning: '#FACC15',
+  success: '#3DD06C',
+  badge: '#FADE4B',
+  iconBackground: '#5B8CFF29',
+  successSoft: '#3DD06C24',
+  errorSoft: '#FF6B6B24',
+  errorToast: '#5A2A30',
+  warningSoft: '#4D3F17',
+  backdrop: '#000000B3',
+  brand: '#222B45',
+  onBrand: '#FFFFFF',
+  onPrimary: '#222B45',
+};

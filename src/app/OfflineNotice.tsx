@@ -1,9 +1,9 @@
 import { onlineManager } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 const RECONNECTED_VISIBLE_MS = 2_500;
@@ -11,6 +11,7 @@ const RECONNECTED_VISIBLE_MS = 2_500;
 type Notice = 'OFFLINE' | 'RECONNECTED' | null;
 
 export function OfflineNotice() {
+  const styles = useStyles();
   const { top } = useSafeAreaInsets();
   const [notice, setNotice] = useState<Notice>(() => (onlineManager.isOnline() ? null : 'OFFLINE'));
 
@@ -45,7 +46,7 @@ export function OfflineNotice() {
     >
       <AppText
         variant="bodyXSBold"
-        color="surface"
+        color="onBrand"
         style={[styles.label, isReconnected && styles.reconnected]}
       >
         {isReconnected ? 'Bağlantınız yeniden kuruldu' : 'İnternet bağlantınız yok'}
@@ -54,7 +55,7 @@ export function OfflineNotice() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { position: 'absolute', alignSelf: 'center' },
   label: {
     paddingHorizontal: spacing.m,
@@ -64,4 +65,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error,
   },
   reconnected: { backgroundColor: colors.success },
-});
+}));

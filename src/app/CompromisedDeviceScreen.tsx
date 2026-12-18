@@ -1,11 +1,12 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Warning from '@/shared/assets/illustrations/warning.svg';
-import { colors, spacing } from '@/shared/theme';
+import { createStyles, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 export function CompromisedDeviceScreen() {
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.container} testID="compromised-device">
       <View style={styles.content} accessibilityRole="alert">
@@ -25,7 +26,7 @@ export function CompromisedDeviceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: {
     flex: 1,
@@ -35,4 +36,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
   },
   center: { textAlign: 'center' },
-});
+}));

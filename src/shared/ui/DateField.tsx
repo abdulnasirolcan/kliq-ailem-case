@@ -1,10 +1,10 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, View } from 'react-native';
 
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
 import { formatDay, parseDay, toDayKey } from '@/shared/lib';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors, useIsDarkMode } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -32,6 +32,9 @@ export function DateField({
   maxDay,
   testID,
 }: DateFieldProps) {
+  const colors = useColors();
+  const styles = useStyles();
+  const isDarkMode = useIsDarkMode();
   const [draft, setDraft] = useState<Date | null>(null);
   const bottom = useBottomInset();
   const limits = { minimumDate: toDate(minDay), maximumDate: toDate(maxDay) };
@@ -71,7 +74,7 @@ export function DateField({
         >
           {value ? formatDay(value) : label}
         </AppText>
-        <ChevronRight width={20} height={20} style={styles.chevron} />
+        <ChevronRight width={20} height={20} color={colors.text} style={styles.chevron} />
       </Pressable>
       {draft && (
         <Modal transparent animationType="slide" onRequestClose={close}>
@@ -89,7 +92,7 @@ export function DateField({
               mode="date"
               display="spinner"
               locale="tr-TR"
-              themeVariant="light"
+              themeVariant={isDarkMode ? 'dark' : 'light'}
               value={draft}
               {...limits}
               onValueChange={(_, date) => setDraft(date)}
@@ -109,7 +112,7 @@ export function DateField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   chevron: { transform: [{ rotate: '90deg' }] },
   box: {
     flex: 1,
@@ -133,4 +136,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   title: { textAlign: 'center' },
-});
+}));

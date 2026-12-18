@@ -1,8 +1,10 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/shared/theme';
+import { createStyles, useColors } from '@/shared/theme';
 
 export function LoadingOverlay({ label }: { label: string }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View
       testID="loading-overlay"
@@ -18,7 +20,7 @@ export function LoadingOverlay({ label }: { label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   overlay: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
@@ -26,4 +28,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backdrop,
   },
   spinner: { transform: [{ scale: 2 }] },
-});
+}));

@@ -6,7 +6,7 @@ import { useRef } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import type { RootStackParamList } from '@/shared/navigation/types';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, Button, haptics, Screen, showToast } from '@/shared/ui';
 
 import { readTransferQr, type ScannedTransfer } from '../model/readTransferQr';
@@ -16,6 +16,8 @@ const RESCAN_DELAY_MS = 2_000;
 type Props = NativeStackScreenProps<RootStackParamList, 'ScanQr'>;
 
 export function ScanQrScreen({ navigation, route }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const [permission, requestPermission] = useCameraPermissions();
   const isHandling = useRef(false);
 
@@ -79,10 +81,10 @@ export function ScanQrScreen({ navigation, route }: Props) {
             />
           ) : (
             <View style={styles.permission}>
-              <AppText variant="bodyMBold" color="surface" style={styles.center}>
+              <AppText variant="bodyMBold" color="onBrand" style={styles.center}>
                 Kamera izni gerekli
               </AppText>
-              <AppText variant="bodySRegular" color="surface" style={styles.center}>
+              <AppText variant="bodySRegular" color="onBrand" style={styles.center}>
                 QR kodu okutmak için kameraya erişim izni verin. Kamera yalnızca bu ekranda açılır,
                 görüntü kaydedilmez.
               </AppText>
@@ -110,13 +112,13 @@ export function ScanQrScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   content: { gap: spacing.l },
   frame: {
     aspectRatio: 1,
     overflow: 'hidden',
     borderRadius: radius.m,
-    backgroundColor: colors.text,
+    backgroundColor: colors.brand,
   },
   permission: {
     flex: 1,
@@ -128,4 +130,4 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   hint: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
   hintText: { flex: 1 },
-});
+}));

@@ -1,11 +1,11 @@
 import { memo, useState } from 'react';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import KliqBadge from '@/shared/assets/icons/kliq-badge.svg';
 import personPlaceholder from '@/shared/assets/icons/person-placeholder.png';
 import { getInitials } from '@/shared/lib';
-import { colors } from '@/shared/theme';
+import { createStyles } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 interface ChildAvatarProps {
@@ -21,6 +21,7 @@ export const ChildAvatar = memo(function ChildAvatar({
   showBadge = false,
   isPending = false,
 }: ChildAvatarProps) {
+  const styles = useStyles();
   const [hasFailed, setHasFailed] = useState(false);
   const showImage = avatarUrl !== '' && !hasFailed;
 
@@ -55,7 +56,7 @@ export const ChildAvatar = memo(function ChildAvatar({
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   circle: {
     width: 40,
     height: 40,
@@ -72,4 +73,4 @@ const styles = StyleSheet.create({
   placeholder: { width: 16, height: 22 },
   photo: { width: '100%', height: '100%' },
   badge: { position: 'absolute', left: 24, top: 24 },
-});
+}));

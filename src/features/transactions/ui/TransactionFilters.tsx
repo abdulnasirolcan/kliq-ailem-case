@@ -1,8 +1,8 @@
 import Settings2 from 'lucide-react-native/icons/settings-2';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, DateField, SearchField } from '@/shared/ui';
 
 import { ALL_DATES, type DateRange } from '../model/filterTransactions';
@@ -22,6 +22,8 @@ export function TransactionFilters({
   onSearch,
   onChangeRange,
 }: TransactionFiltersProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const [isExpanded, setIsExpanded] = useState(true);
   const hasRange = range.from !== null || range.to !== null;
 
@@ -42,7 +44,7 @@ export function TransactionFilters({
           onPress={() => setIsExpanded((current) => !current)}
           style={[styles.toggle, hasRange && styles.activeToggle]}
         >
-          <Settings2 size={22} strokeWidth={1.5} color={hasRange ? colors.surface : colors.info} />
+          <Settings2 size={22} strokeWidth={1.5} color={hasRange ? colors.onBrand : colors.info} />
         </Pressable>
       </View>
       {isExpanded && (
@@ -82,7 +84,7 @@ export function TransactionFilters({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { gap: spacing.l },
   searchRow: { flexDirection: 'row', gap: spacing.s },
   toggle: {
@@ -98,4 +100,4 @@ const styles = StyleSheet.create({
   activeToggle: { backgroundColor: colors.info },
   fields: { flexDirection: 'row', gap: 13 },
   clear: { alignSelf: 'flex-end' },
-});
+}));

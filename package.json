@@ -35,6 +35,7 @@
     "expo-sharing": "~58.0.24",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
     "i18next": "^27.2.14",
     "jail-monkey": "3.0.0",
     "lucide-react-native": "^1.92.0",

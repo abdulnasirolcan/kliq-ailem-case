@@ -1,9 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/shared/theme';
+import { createStyles, spacing, useColors } from '@/shared/theme';
 
 import { ScreenHeader } from './ScreenHeader';
 import { useFocusedInputScroll } from './useFocusedInputScroll';
@@ -37,6 +37,8 @@ export function Screen({
   scrollable = true,
   contentTop = spacing.xl,
 }: ScreenProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const { top } = useSafeAreaInsets();
   const bottom = useBottomInset();
   const [footerHeight, setFooterHeight] = useState(0);
@@ -73,7 +75,7 @@ export function Screen({
           <LinearGradient
             pointerEvents="box-none"
             onLayout={({ nativeEvent }) => setFooterHeight(nativeEvent.layout.height)}
-            colors={['#F9F8FF00', '#F9F8FFA3', colors.background]}
+            colors={[`${colors.background}00`, `${colors.background}A3`, colors.background]}
             locations={[0.07, 0.27, 0.66]}
             style={[styles.footer, { paddingBottom: bottom }]}
           >
@@ -85,7 +87,7 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: spacing.xl },
   stickyHeader: { paddingTop: spacing.l },
@@ -97,4 +99,4 @@ const styles = StyleSheet.create({
     paddingTop: FOOTER_FADE,
     paddingHorizontal: spacing.xl,
   },
-});
+}));

@@ -1,12 +1,13 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatCurrency, formatIban } from '@/shared/lib';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import type { ChildAccount } from '../model/types';
 
 export function ChildAccountDetails({ account }: { account: ChildAccount }) {
+  const styles = useStyles();
   const rows = [
     ['Kullanılabilir Bakiye', formatCurrency(account.availableBalance)],
     ['Bloke Tutar', formatCurrency(account.blockedAmount)],
@@ -46,7 +47,7 @@ export function ChildAccountDetails({ account }: { account: ChildAccount }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { gap: spacing.m },
   ibanBox: {
     gap: spacing.xs,
@@ -56,4 +57,4 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.m },
   value: { flex: 1, textAlign: 'right' },
-});
+}));

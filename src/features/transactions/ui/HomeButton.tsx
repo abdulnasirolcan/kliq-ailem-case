@@ -4,9 +4,10 @@ import House from 'lucide-react-native/icons/house';
 import { Pressable } from 'react-native';
 
 import type { RootStackParamList } from '@/shared/navigation/types';
-import { colors } from '@/shared/theme';
+import { useColors } from '@/shared/theme';
 
 export function HomeButton() {
+  const colors = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (

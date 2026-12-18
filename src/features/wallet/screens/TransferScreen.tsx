@@ -10,7 +10,7 @@ import { ApiError, useIsOnline } from '@/shared/api';
 import { formatCurrency, formatIban, getBankName } from '@/shared/lib';
 import { useLeaveWhenDone } from '@/shared/navigation/useLeaveWhenDone';
 import type { RootStackParamList } from '@/shared/navigation/types';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useColors } from '@/shared/theme';
 import {
   AppText,
   Button,
@@ -108,6 +108,7 @@ export function TransferScreen() {
 }
 
 function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: number }) {
+  const colors = useColors();
   const sendTransfer = useSendTransfer();
   const isOnline = useIsOnline();
   const leave = useLeaveWhenDone(sendTransfer.isPending);

@@ -1,10 +1,10 @@
 import { Text, type TextProps } from 'react-native';
 
-import { colors, typography, type TypographyVariant } from '@/shared/theme';
+import { type ColorName, type TypographyVariant, typography, useColors } from '@/shared/theme';
 
 interface AppTextProps extends TextProps {
   variant?: TypographyVariant;
-  color?: keyof typeof colors;
+  color?: ColorName;
 }
 
 export function AppText({
@@ -13,6 +13,7 @@ export function AppText({
   style,
   ...props
 }: AppTextProps) {
+  const colors = useColors();
   return (
     <Text
       maxFontSizeMultiplier={1.3}

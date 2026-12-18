@@ -7,7 +7,7 @@ import { ApiError } from '@/shared/api';
 import NotFound from '@/shared/assets/illustrations/not-found.svg';
 import { formatCurrency } from '@/shared/lib';
 import type { RootStackParamList } from '@/shared/navigation/types';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useColors } from '@/shared/theme';
 import {
   Button,
   Dialog,
@@ -32,6 +32,7 @@ export function TransactionsScreen({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParamList, 'Transactions'>) {
+  const colors = useColors();
   const { childId, childName } = route.params;
   const { data, error, isFetching, isRefetching, refetch } = useTransactions(childId);
   const decide = useDecideTransactions(childId);

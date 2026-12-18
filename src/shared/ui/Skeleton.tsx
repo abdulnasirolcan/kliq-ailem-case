@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, type DimensionValue } from 'react-native';
+import { type DimensionValue } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -7,7 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, radius } from '@/shared/theme';
+import { createStyles, radius } from '@/shared/theme';
 
 interface SkeletonProps {
   height: number;
@@ -15,6 +15,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ height, width = '100%' }: SkeletonProps) {
+  const styles = useStyles();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -33,6 +34,6 @@ export function Skeleton({ height, width = '100%' }: SkeletonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   base: { backgroundColor: colors.disabled, borderRadius: radius.m },
-});
+}));

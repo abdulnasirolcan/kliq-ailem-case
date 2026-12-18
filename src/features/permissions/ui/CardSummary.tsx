@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import mastercard from '@/shared/assets/mastercard.png';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 import type { PermissionCardSummary } from '../model/types';
@@ -16,11 +16,12 @@ interface CardSummaryProps {
 const getStatus = (isCancelled: boolean, isActive: boolean) => {
   if (isCancelled) return { label: 'İptal', color: 'error' } as const;
   return isActive
-    ? ({ label: 'Aktif', color: 'surface' } as const)
+    ? ({ label: 'Aktif', color: 'onBrand' } as const)
     : ({ label: 'Pasif', color: 'textMuted' } as const);
 };
 
 export function CardSummary({ card, isActive, isVirtual = false }: CardSummaryProps) {
+  const styles = useStyles();
   const isCancelled = card.isCancelled === true;
   const { label, color } = getStatus(isCancelled, isActive);
 
@@ -49,7 +50,7 @@ export function CardSummary({ card, isActive, isVirtual = false }: CardSummaryPr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.s, borderRadius: radius.l },
   plastic: {
     width: 28,
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 7,
     borderRadius: 2,
-    backgroundColor: '#FFE7AB',
+    backgroundColor: colors.warningSoft,
   },
   virtualPlastic: { backgroundColor: colors.virtualCard },
   logo: { position: 'absolute', left: 2, bottom: 4, width: 14, height: 8 },
@@ -77,4 +78,4 @@ const styles = StyleSheet.create({
   },
   activeBadge: { backgroundColor: colors.info },
   cancelledBadge: { backgroundColor: colors.errorSoft },
-});
+}));

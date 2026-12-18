@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { TextInput, type TextInputProps, View } from 'react-native';
 
-import { colors, radius, typography } from '@/shared/theme';
+import { createStyles, radius, typography, useColors } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { FieldLabel } from './FieldLabel';
@@ -69,6 +69,8 @@ export function TextField({
   onBlur,
   ...props
 }: TextFieldProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -114,7 +116,7 @@ export function TextField({
 
 const { fontFamily, fontSize, letterSpacing } = typography.bodyMMedium;
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { gap: 6 },
   box: {
     height: 52,
@@ -141,4 +143,4 @@ const styles = StyleSheet.create({
     letterSpacing,
   },
   mutedText: { color: colors.textMuted },
-});
+}));

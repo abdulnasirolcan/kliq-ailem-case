@@ -1,6 +1,6 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 import type { OnboardingSlide } from '../model/types';
@@ -21,6 +21,8 @@ export function OnboardingSlideView({
   bottomSpace,
   onSelect,
 }: OnboardingSlideViewProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <ScrollView
       style={{ width }}
@@ -72,7 +74,7 @@ export function OnboardingSlideView({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   page: { gap: spacing.l, paddingHorizontal: spacing.xl, paddingTop: spacing.l },
   card: { gap: 32, paddingHorizontal: spacing.m, paddingVertical: spacing.xl, borderRadius: 16 },
   illustration: { height: 200, alignItems: 'center', justifyContent: 'center' },
@@ -97,4 +99,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.successSoft,
   },
   highlightText: { flex: 1 },
-});
+}));

@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { colors, spacing } from '@/shared/theme';
+import { createStyles, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import splashLogo from '../../assets/splash-icon.png';
@@ -25,6 +25,7 @@ const OUTRO_MS = 300;
 const IMAGE_WAIT_MS = 500;
 
 export function LaunchScreen({ onFinish }: { onFinish: () => void }) {
+  const styles = useStyles();
   const intro = useSharedValue(0);
   const outro = useSharedValue(0);
   const hasStarted = useRef(false);
@@ -76,13 +77,15 @@ export function LaunchScreen({ onFinish }: { onFinish: () => void }) {
         <Image testID="launch-logo" source={splashLogo} onLoadEnd={start} style={styles.logo} />
       </Animated.View>
       <Animated.View style={[styles.title, titleStyle]}>
-        <AppText variant="heading4">Kliq Ailem</AppText>
+        <AppText variant="heading4" color="onPrimary">
+          Kliq Ailem
+        </AppText>
       </Animated.View>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
@@ -91,4 +94,4 @@ const styles = StyleSheet.create({
   },
   logo: { width: LOGO_SIZE, height: LOGO_SIZE },
   title: { position: 'absolute', top: '50%', marginTop: LOGO_SIZE / 2 + spacing.m },
-});
+}));

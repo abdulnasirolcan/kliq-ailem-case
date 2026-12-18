@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
 export function FieldLabel({ children }: { children: string }) {
+  const styles = useStyles();
   return (
     <View pointerEvents="none" style={styles.label}>
       <AppText variant="bodyXSMedium" color="text" numberOfLines={1}>
@@ -14,7 +15,7 @@ export function FieldLabel({ children }: { children: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   label: {
     position: 'absolute',
     left: 11,
@@ -23,4 +24,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.s,
     backgroundColor: colors.surface,
   },
-});
+}));

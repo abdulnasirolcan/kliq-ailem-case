@@ -5,7 +5,6 @@ import { useState, type ReactNode } from 'react';
 import {
   FlatList,
   Pressable,
-  StyleSheet,
   useWindowDimensions,
   View,
   type NativeScrollEvent,
@@ -16,7 +15,7 @@ import { SlideIcon, SlideIllustration, useOnboardingSlides } from '@/features/on
 import financeIcon from '@/shared/assets/icons/finance.png';
 import familyBanner from '@/shared/assets/illustrations/family-banner.png';
 import { toTitleCase } from '@/shared/lib';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 const BANNER_HEIGHT = 114;
@@ -33,6 +32,8 @@ interface BannerSlide {
 }
 
 export function HomeBanner({ onOpen }: { onOpen: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { width, fontScale } = useWindowDimensions();
   const bannerHeight = Math.round(BANNER_HEIGHT * Math.min(Math.max(fontScale, 1), 1.3));
   const { data: onboardingSlides } = useOnboardingSlides();
@@ -61,7 +62,7 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
       eyebrow: toTitleCase(slide.badgeText),
       title: slide.title,
       description: slide.highlightBox.text,
-      icon: <SlideIcon name={slide.highlightBox.icon} size={15} color={colors.surface} />,
+      icon: <SlideIcon name={slide.highlightBox.icon} size={15} color={colors.onBrand} />,
       illustration: (
         <View style={styles.svgIllustration}>
           <SlideIllustration name={slide.illustrationKey} width={96} height={96} />
@@ -103,17 +104,17 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
                   <View style={styles.top}>
                     <View style={styles.eyebrow}>
                       {item.icon}
-                      <AppText variant="bodyXSRegular" color="surface">
+                      <AppText variant="bodyXSRegular" color="onBrand">
                         {item.eyebrow}
                       </AppText>
                     </View>
                     <View style={styles.arrow}>
-                      <ArrowRight size={20} strokeWidth={2.5} color={colors.text} />
+                      <ArrowRight size={20} strokeWidth={2.5} color={colors.onPrimary} />
                     </View>
                   </View>
                   <AppText
                     variant="bodyMBold"
-                    color="surface"
+                    color="onBrand"
                     numberOfLines={2}
                     style={styles.title}
                   >
@@ -121,7 +122,7 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
                   </AppText>
                   <AppText
                     variant="bodyXSRegular"
-                    color="surface"
+                    color="onBrand"
                     numberOfLines={2}
                     style={styles.description}
                   >
@@ -148,7 +149,7 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: { marginTop: spacing.xl },
   page: { paddingHorizontal: spacing.xl },
   gradient: { borderRadius: radius.m, overflow: 'hidden' },
@@ -184,4 +185,4 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.s, marginTop: spacing.s },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.disabled },
   dotActive: { backgroundColor: colors.primary },
-});
+}));

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import ArrowLeft from '@/shared/assets/icons/arrow-left.svg';
-import { spacing } from '@/shared/theme';
+import { spacing, useColors } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -16,6 +16,7 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
+  const colors = useColors();
   const navigation = useNavigation();
 
   return (
@@ -29,7 +30,7 @@ export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
             hitSlop={12}
             onPress={navigation.goBack}
           >
-            <ArrowLeft style={styles.arrow} />
+            <ArrowLeft color={colors.text} style={styles.arrow} />
           </Pressable>
         )}
       </View>

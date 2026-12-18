@@ -1,6 +1,6 @@
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText, haptics } from '@/shared/ui';
 
 interface ChipGroupProps {
@@ -10,6 +10,7 @@ interface ChipGroupProps {
 }
 
 export function ChipGroup({ options, selectedId, onSelect }: ChipGroupProps) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -41,7 +42,7 @@ export function ChipGroup({ options, selectedId, onSelect }: ChipGroupProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   options: { gap: spacing.s },
   chip: {
     maxWidth: 240,
@@ -54,4 +55,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-});
+}));

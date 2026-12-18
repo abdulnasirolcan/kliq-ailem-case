@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
 import CheckCircle from '@/shared/assets/icons/check-circle.svg';
 import CloseSquare from '@/shared/assets/icons/close-square.svg';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { haptics } from './haptics';
@@ -34,6 +34,8 @@ export const showToast = (content: ToastContent) => {
 export const hideToast = () => useToastStore.setState({ current: null });
 
 export function ToastHost() {
+  const styles = useStyles();
+  const colors = useColors();
   const toast = useToastStore((state) => state.current);
   const { top } = useSafeAreaInsets();
   const id = toast?.id;
@@ -46,6 +48,8 @@ export function ToastHost() {
 
   if (!toast) return null;
 
+  const tone = toast.type === 'ERROR' ? 'text' : 'onPrimary';
+
   return (
     <Animated.View
       key={toast.id}
@@ -56,10 +60,16 @@ export function ToastHost() {
       accessibilityLiveRegion="polite"
       style={[styles.toast, styles[toast.type], { top: top + spacing.l }]}
     >
-      {toast.type === 'SUCCESS' && <CheckCircle />}
+      {toast.type === 'SUCCESS' && <CheckCircle color={colors[tone]} />}
       <View style={styles.texts}>
-        <AppText variant="bodyMBold">{toast.title}</AppText>
-        {toast.message && <AppText variant="bodySRegular">{toast.message}</AppText>}
+        <AppText variant="bodyMBold" color={tone}>
+          {toast.title}
+        </AppText>
+        {toast.message && (
+          <AppText variant="bodySRegular" color={tone}>
+            {toast.message}
+          </AppText>
+        )}
       </View>
       <Pressable
         accessibilityRole="button"
@@ -67,13 +77,13 @@ export function ToastHost() {
         hitSlop={12}
         onPress={hideToast}
       >
-        <CloseSquare />
+        <CloseSquare color={colors[tone]} />
       </Pressable>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   toast: {
     position: 'absolute',
     left: spacing.l,
@@ -85,7 +95,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.s * 2,
   },
   SUCCESS: { backgroundColor: colors.primaryGlow },
-  ERROR: { backgroundColor: '#FFC9CA' },
+  ERROR: { backgroundColor: colors.errorToast },
   INFO: { backgroundColor: colors.badge },
   texts: { flex: 1 },
-});
+}));

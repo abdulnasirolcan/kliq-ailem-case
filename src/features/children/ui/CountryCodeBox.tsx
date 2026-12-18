@@ -1,12 +1,14 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import turkishFlag from '@/shared/assets/flags/tr.png';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, FieldLabel } from '@/shared/ui';
 
 export function CountryCodeBox({ label, isFilled }: { label: string; isFilled: boolean }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View
       accessible
@@ -27,7 +29,7 @@ export function CountryCodeBox({ label, isFilled }: { label: string; isFilled: b
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   box: {
     width: 120,
     height: 52,
@@ -44,4 +46,4 @@ const styles = StyleSheet.create({
   filled: { borderColor: colors.text },
   flag: { width: 21, height: 15 },
   code: { flex: 1 },
-});
+}));

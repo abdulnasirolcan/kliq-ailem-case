@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import controlImage from '@/shared/assets/illustrations/motivation-control.png';
 import journeyImage from '@/shared/assets/illustrations/motivation-journey.png';
-import { colors, radius } from '@/shared/theme';
+import { createStyles, radius, useColors } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 const ICON_PATHS = {
@@ -60,6 +60,8 @@ function TabIcon({ name, color }: { name: keyof typeof ICON_PATHS; color: string
 }
 
 export function FamilyMotivationCard() {
+  const styles = useStyles();
+  const colors = useColors();
   const [activeKey, setActiveKey] = useState<(typeof TABS)[number]['key']>('journey');
   const active = TABS.find(({ key }) => key === activeKey) ?? TABS[0];
 
@@ -94,7 +96,7 @@ export function FamilyMotivationCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   card: { paddingTop: 22, paddingBottom: 23, paddingHorizontal: 12 },
   image: { width: 201, height: 201, alignSelf: 'center' },
   tabs: { flexDirection: 'row', gap: 8, marginTop: 32 },
@@ -110,4 +112,4 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: colors.text },
   title: { marginTop: 32 },
   description: { marginTop: 11, paddingRight: 12 },
-});
+}));

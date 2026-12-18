@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { formatCurrency } from '@/shared/lib';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import type { PermissionChange } from '../model/permissionRules';
@@ -14,6 +14,7 @@ interface ChangeSummaryProps {
 }
 
 export function ChangeSummary({ changes, limits, amounts }: ChangeSummaryProps) {
+  const styles = useStyles();
   const toTitles = (enabled: boolean) =>
     changes
       .filter(({ isEnabled }) => isEnabled === enabled)
@@ -46,7 +47,7 @@ export function ChangeSummary({ changes, limits, amounts }: ChangeSummaryProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: {
     alignSelf: 'stretch',
     gap: spacing.m,
@@ -55,4 +56,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   group: { gap: spacing.xs },
-});
+}));

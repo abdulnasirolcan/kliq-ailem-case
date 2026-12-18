@@ -57,7 +57,7 @@ export function App() {
   if (isDeviceCompromised) {
     return (
       <SafeAreaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <CompromisedDeviceScreen />
       </SafeAreaProvider>
     );
@@ -66,7 +66,7 @@ export function App() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <ErrorBoundary onReset={() => queryClient.clear()}>
           <RootNavigator />
         </ErrorBoundary>

@@ -1,10 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
 import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AppState, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { findTurkishIban } from '@/shared/lib';
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, showToast } from '@/shared/ui';
 
 interface ClipboardIbanSuggestionProps {
@@ -13,6 +13,8 @@ interface ClipboardIbanSuggestionProps {
 }
 
 export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSuggestionProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const [hasText, setHasText] = useState(false);
   const isLargeText = useWindowDimensions().fontScale > 1.15;
 
@@ -78,8 +80,8 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
           acceptedContentTypes={['plain-text']}
           displayMode="labelOnly"
           cornerStyle="capsule"
-          backgroundColor={colors.text}
-          foregroundColor={colors.surface}
+          backgroundColor={colors.brand}
+          foregroundColor={colors.onBrand}
           style={styles.pasteButton}
           onPress={(data) => {
             if (data.type === 'text') applyText(data.text);
@@ -93,7 +95,7 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
           onPress={() => void pasteFromClipboard()}
           style={styles.fallbackButton}
         >
-          <AppText variant="bodySBold" color="surface">
+          <AppText variant="bodySBold" color="onBrand">
             Yapıştır
           </AppText>
         </Pressable>
@@ -102,7 +104,7 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -120,6 +122,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 17,
-    backgroundColor: colors.text,
+    backgroundColor: colors.brand,
   },
-});
+}));

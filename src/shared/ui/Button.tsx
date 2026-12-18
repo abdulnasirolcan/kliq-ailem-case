@@ -1,6 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme';
+import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -16,7 +16,7 @@ interface ButtonProps {
   testID?: string;
 }
 
-const labelColor = { primary: 'text', outline: 'text', danger: 'error' } as const;
+const labelColor = { primary: 'onPrimary', outline: 'text', danger: 'error' } as const;
 
 export function Button({
   title,
@@ -27,6 +27,8 @@ export function Button({
   loading = false,
   testID,
 }: ButtonProps) {
+  const styles = useStyles();
+  const colors = useColors();
   const color = disabled ? 'textDisabled' : labelColor[variant];
 
   return (
@@ -56,7 +58,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -70,4 +72,4 @@ const styles = StyleSheet.create({
   danger: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.error },
   disabled: { backgroundColor: colors.disabled, borderWidth: 0 },
   pressed: { opacity: 0.8 },
-});
+}));

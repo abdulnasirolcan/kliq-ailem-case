@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colors, radius, shadows, spacing } from '@/shared/theme';
+import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { haptics } from './haptics';
@@ -22,6 +22,7 @@ export function RadioRow({
   onPress,
   testID,
 }: RadioRowProps) {
+  const styles = useStyles();
   return (
     <Pressable
       testID={testID}
@@ -52,7 +53,7 @@ export function RadioRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -79,4 +80,4 @@ const styles = StyleSheet.create({
   },
   selectedRadio: { borderColor: colors.primary },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-});
+}));
