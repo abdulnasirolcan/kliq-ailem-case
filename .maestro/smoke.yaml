@@ -6,9 +6,24 @@ appId: host.exp.Exponent
     visible: 255.500,00 TL
     timeout: 60000
 - waitForAnimationToEnd
-- takeScreenshot: 00-home
 - tapOn:
-    id: home-tab-operations
+    id: open-settings
+- tapOn:
+    id: settings-language-tr
+- tapOn:
+    id: settings-close
+- extendedWaitUntil:
+    visible: Toplam Bakiye
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: 00-home
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: home-tab-operations
+      - assertVisible:
+          id: menu-family
 - tapOn:
     id: menu-family
 - extendedWaitUntil:
