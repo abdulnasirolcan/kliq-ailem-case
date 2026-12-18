@@ -4,8 +4,10 @@ import { getLanguage } from '@/shared/i18n';
 import { secureStorage } from '../security/secureStorage';
 import { ApiError } from './ApiError';
 
+export const DEFAULT_API_URL = 'https://api.kliq.invalid/v1';
+
 export const apiClient = create({
-  baseURL: 'https://api.kliq.invalid/v1',
+  baseURL: process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL,
   timeout: 10_000,
 });
 

@@ -127,7 +127,7 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 Ekran → React Query hook'u → Axios istemcisi → sahte sunucu adapter'ı → JSON
 ```
 
-Sahte veri ekranlara ya da hook'lara değil, **Axios'un ağ katmanına** bağlandı. Uygulama gerçek istek atıyormuş gibi çalışır: 400–800 ms gecikme, HTTP durum kodları ve hata gövdeleri vardır. Gerçek API'ye geçerken [App.tsx](src/app/App.tsx) içindeki adapter satırını silmek ve `baseURL`'i değiştirmek yeterlidir.
+Sahte veri ekranlara ya da hook'lara değil, **Axios'un ağ katmanına** bağlandı. Uygulama gerçek istek atıyormuş gibi çalışır: 400–800 ms gecikme, HTTP durum kodları ve hata gövdeleri vardır. Gerçek API'ye geçerken [App.tsx](src/app/App.tsx) içindeki adapter satırını silmek ve `EXPO_PUBLIC_API_URL` ortam değişkenini vermek yeterlidir. Değişken verilmezse adres `https://api.kliq.invalid/v1` olur: `.invalid` hiçbir zaman çözülmeyen, ayrılmış bir alan adıdır; istek yanlışlıkla ağa çıksa bile bir yere ulaşmaz. Kullanılan tüm değişkenler [.env.example](.env.example) dosyasında listelidir.
 
 İki tür olumsuz sonuç birbirinden ayrıldı:
 
