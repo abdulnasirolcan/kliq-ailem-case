@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TransactionCard } from '@/features/transactions';
 import { useWallet } from '@/features/wallet';
 import ArrowLongRight from '@/shared/assets/icons/arrow-long-right.svg';
-import { formatCurrency, formatIban, getInitials } from '@/shared/lib';
+import { formatCurrency, formatIban, getInitials, maskCurrency } from '@/shared/lib';
 import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 import { copySensitiveText } from '@/shared/security';
@@ -25,7 +25,6 @@ import type { HomeAction } from './homeActions';
 import { t } from '@/shared/i18n';
 
 const VISIBLE_TRANSACTIONS = 4;
-const HIDDEN_BALANCE = '•••••• TL';
 
 const actions: { label: string; icon: LucideIcon; action: HomeAction }[] = [
   { label: t('Yükle'), icon: Plus, action: { key: 'top-up', title: t('Para Yükle') } },
@@ -128,7 +127,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             accessibilityLabel={isBalanceHidden ? t('Bakiye gizli') : undefined}
           >
             {isBalanceHidden
-              ? HIDDEN_BALANCE
+              ? maskCurrency(wallet?.currency)
               : wallet
                 ? formatCurrency(wallet.balance, wallet.currency)
                 : '—'}

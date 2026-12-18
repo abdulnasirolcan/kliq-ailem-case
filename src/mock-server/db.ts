@@ -17,6 +17,7 @@ import permissionsJson from '../../mock-data/permissions.json';
 import transactionsJson from '../../mock-data/transactions.json';
 import walletJson from './data/wallet.json';
 import walletServicesJson from './data/wallet-services.json';
+import { markMockDataLoaded } from './dataReload';
 import { idempotencyStore } from './idempotency';
 
 interface WalletServices {
@@ -56,6 +57,8 @@ const createDb = (): MockDb =>
 export const seed = createDb();
 
 export let db = createDb();
+
+if (__DEV__) markMockDataLoaded();
 
 export const resetDb = () => {
   db = createDb();

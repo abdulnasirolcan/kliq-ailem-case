@@ -24,6 +24,9 @@ export const formatCurrency = (amount: number, currency: string = DEFAULT_CURREN
   return getCurrencyFormatter(code)?.format(amount) ?? `${decimalFormatter.format(amount)} ${code}`;
 };
 
+export const maskCurrency = (currency?: string): string =>
+  formatCurrency(0, currency).replace(/\d[\d.,]*/, '••••••');
+
 export const getCurrencySymbol = (currency: string = DEFAULT_CURRENCY): string => {
   const code = currency.toUpperCase();
   if (code === DEFAULT_CURRENCY) return 'TL';

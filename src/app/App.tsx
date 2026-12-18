@@ -11,7 +11,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { mockAdapter } from '@/mock-server';
-import { apiClient, createQueryClient, startNetworkSync } from '@/shared/api';
+import { apiClient, startNetworkSync } from '@/shared/api';
 import { configureNotifications } from '@/shared/permissions';
 import { checkDeviceIntegrity, enableScreenProtection, enableSslPinning } from '@/shared/security';
 import { ToastHost } from '@/shared/ui';
@@ -21,6 +21,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { LaunchScreen } from './LaunchScreen';
 import { RootNavigator } from './navigation/RootNavigator';
 import { OfflineNotice } from './OfflineNotice';
+import { queryClient } from './queryClient';
 import { useRefetchOnForeground } from './useRefetchOnForeground';
 
 apiClient.defaults.adapter = mockAdapter;
@@ -32,8 +33,6 @@ void SplashScreen.preventAutoHideAsync();
 const isDeviceCompromised = checkDeviceIntegrity() === 'COMPROMISED';
 void enableScreenProtection();
 void enableSslPinning();
-
-const queryClient = createQueryClient();
 
 export function App() {
   useRefetchOnForeground();

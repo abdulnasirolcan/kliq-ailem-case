@@ -49,6 +49,8 @@ Uygulama simülatöre kendi ikonu ve "Kliq Ailem" adıyla kurulur, Expo Go gerek
 
 Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'daki ilk hâline döner.
 
+Geliştirme sırasında `mock-data/` ya da `src/mock-server/data/` içindeki bir JSON kaydedilince sahte sunucu yeniden yüklenir ve açık ekranlar veriyi kendiliğinden yeniden ister; uygulamayı yeniden başlatmak gerekmez. Örneğin bir hesabın `currency` alanı `USD` yapılınca tutarlar hemen dolarla görünür.
+
 ### Senaryoları deneme
 
 | Senaryo                  | Nasıl görülür                                                                                                                                         |

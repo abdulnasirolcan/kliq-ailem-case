@@ -35,6 +35,8 @@ import type { RootStackParamList } from '@/shared/navigation/types';
 import { onNotificationOpened } from '@/shared/permissions';
 import { darkColors, lightColors, useIsDarkMode } from '@/shared/theme';
 
+import { useReloadOnMockDataChange } from '../useReloadOnMockDataChange';
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const lightTheme: Theme = {
@@ -73,6 +75,7 @@ const openFromNotification = ({ childId, childName }: Record<string, unknown>) =
 export function RootNavigator() {
   const isDarkMode = useIsDarkMode();
   useEffect(() => onNotificationOpened(openFromNotification), []);
+  useReloadOnMockDataChange();
 
   return (
     <NavigationContainer
