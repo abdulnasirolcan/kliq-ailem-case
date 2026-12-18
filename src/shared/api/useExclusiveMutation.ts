@@ -1,6 +1,7 @@
 import {
   type MutateOptions,
   type MutationKey,
+  onlineManager,
   useMutation,
   type UseMutationOptions,
   useQueryClient,
@@ -9,8 +10,17 @@ import { useRef } from 'react';
 
 import { ApiError } from './ApiError';
 import { createIdempotencyKey } from './idempotency';
+import { shouldRetry } from './queryClient';
 
-const MAX_RETRIES = 2;
+const UNCERTAIN_OUTCOME_MESSAGE =
+  'Bağlantı sorunu nedeniyle işlemin sonucu doğrulanamadı. Tekrar denerseniz işlem ikinci kez yapılmaz.';
+
+const toMutationError = (error: unknown): ApiError => {
+  const apiError = ApiError.from(error);
+  return apiError.isConnectionProblem
+    ? new ApiError(apiError.code, UNCERTAIN_OUTCOME_MESSAGE)
+    : apiError;
+};
 
 interface ExclusiveMutationOptions<TData, TVariables> extends Omit<
   UseMutationOptions<TData, Error, TVariables>,
@@ -28,19 +38,31 @@ interface Attempt {
 export function useExclusiveMutation<TData, TVariables>({
   mutationFn,
   onSuccess,
+  onError,
   ...options
 }: ExclusiveMutationOptions<TData, TVariables>) {
   const queryClient = useQueryClient();
   const attempt = useRef<Attempt | null>(null);
 
   const mutation = useMutation<TData, Error, TVariables>({
-    retry: (failureCount, error) => failureCount < MAX_RETRIES && ApiError.from(error).isRetryable,
+    networkMode: 'always',
+    retry: shouldRetry,
     ...options,
-    mutationFn: (variables) =>
-      mutationFn(variables, attempt.current?.key ?? createIdempotencyKey()),
+    mutationFn: async (variables) => {
+      if (!onlineManager.isOnline()) throw ApiError.offline();
+      try {
+        return await mutationFn(variables, attempt.current?.key ?? createIdempotencyKey());
+      } catch (error) {
+        throw toMutationError(error);
+      }
+    },
     onSuccess: (...args) => {
       attempt.current = null;
       return onSuccess?.(...args);
+    },
+    onError: (...args) => {
+      if (ApiError.from(args[0]).isConnectionProblem) void queryClient.invalidateQueries();
+      return onError?.(...args);
     },
   });
 

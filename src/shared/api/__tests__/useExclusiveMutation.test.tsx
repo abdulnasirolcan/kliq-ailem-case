@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { PropsWithChildren } from 'react';
 
@@ -82,4 +82,32 @@ it('başarısız işlem aynı içerikle tekrarlanınca anahtarı korur, başarı
   expect(retried).toBe(first);
   expect(afterSuccess).not.toBe(first);
   expect(other).not.toBe(afterSuccess);
+});
+
+it('çevrimdışıyken isteği göndermez, bağlantı koparsa sonucun belirsiz olduğunu söyler', async () => {
+  const send = jest
+    .fn<Promise<string>, [string, string]>()
+    .mockRejectedValue(new ApiError('ERR_NETWORK', 'Sunucuya ulaşılamadı.'));
+  const onError = jest.fn();
+  const { result, settled } = await renderMutation(send);
+
+  onlineManager.setOnline(false);
+  try {
+    await act(() => result.current.mutate('ödeme', { onError }));
+    await settled();
+  } finally {
+    onlineManager.setOnline(true);
+  }
+  expect(send).not.toHaveBeenCalled();
+  expect(onError.mock.calls[0]?.[0]).toMatchObject({ code: 'OFFLINE' });
+
+  await act(() => result.current.mutate('ödeme', { onError }));
+  await settled();
+  expect(send).toHaveBeenCalledTimes(3);
+  expect(new Set(send.mock.calls.map(([, key]) => key)).size).toBe(1);
+  expect(onError.mock.calls[1]?.[0]).toMatchObject({
+    code: 'ERR_NETWORK',
+    message:
+      'Bağlantı sorunu nedeniyle işlemin sonucu doğrulanamadı. Tekrar denerseniz işlem ikinci kez yapılmaz.',
+  });
 });

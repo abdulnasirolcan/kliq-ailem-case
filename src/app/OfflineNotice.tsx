@@ -1,26 +1,54 @@
-import { useNetworkState } from 'expo-network';
+import { onlineManager } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
-export function OfflineNotice() {
-  const { isConnected } = useNetworkState();
-  const { top } = useSafeAreaInsets();
+const RECONNECTED_VISIBLE_MS = 2_500;
 
-  if (isConnected !== false) return null;
+type Notice = 'OFFLINE' | 'RECONNECTED' | null;
+
+export function OfflineNotice() {
+  const { top } = useSafeAreaInsets();
+  const [notice, setNotice] = useState<Notice>(() => (onlineManager.isOnline() ? null : 'OFFLINE'));
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = onlineManager.subscribe((isOnline) => {
+      clearTimeout(timer);
+      if (!isOnline) {
+        setNotice('OFFLINE');
+        return;
+      }
+      setNotice((current) => (current === 'OFFLINE' ? 'RECONNECTED' : current));
+      timer = setTimeout(() => setNotice(null), RECONNECTED_VISIBLE_MS);
+    });
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  if (notice === null) return null;
+
+  const isReconnected = notice === 'RECONNECTED';
 
   return (
     <View
-      testID="offline-notice"
+      testID={isReconnected ? 'online-notice' : 'offline-notice'}
       pointerEvents="none"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={[styles.container, { top }]}
     >
-      <AppText variant="bodyXSBold" color="surface" style={styles.label}>
-        İnternet bağlantınız yok
+      <AppText
+        variant="bodyXSBold"
+        color="surface"
+        style={[styles.label, isReconnected && styles.reconnected]}
+      >
+        {isReconnected ? 'Bağlantınız yeniden kuruldu' : 'İnternet bağlantınız yok'}
       </AppText>
     </View>
   );
@@ -35,4 +63,5 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.error,
   },
+  reconnected: { backgroundColor: colors.success },
 });

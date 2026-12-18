@@ -11,7 +11,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { mockAdapter } from '@/mock-server';
-import { apiClient, createQueryClient } from '@/shared/api';
+import { apiClient, createQueryClient, startNetworkSync } from '@/shared/api';
 import { checkDeviceIntegrity, enableScreenProtection, enableSslPinning } from '@/shared/security';
 import { ToastHost } from '@/shared/ui';
 
@@ -23,6 +23,7 @@ import { OfflineNotice } from './OfflineNotice';
 import { useRefetchOnForeground } from './useRefetchOnForeground';
 
 apiClient.defaults.adapter = mockAdapter;
+startNetworkSync();
 
 void SplashScreen.preventAutoHideAsync();
 

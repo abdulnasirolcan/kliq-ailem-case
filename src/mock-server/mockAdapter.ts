@@ -4,27 +4,48 @@ import {
   CanceledError,
   type AxiosAdapter,
   type AxiosResponse,
+  type InternalAxiosRequestConfig,
 } from 'axios';
+import { onlineManager } from '@tanstack/react-query';
 
 import { IDEMPOTENCY_HEADER } from '@/shared/api';
 
 import { HttpError } from './HttpError';
 import { idempotencyStore } from './idempotency';
+import { getNetworkSettings } from './networkConditions';
 import { handleRequest } from './router';
 
-const MIN_DELAY_MS = 400;
-const MAX_DELAY_MS = 800;
+const OFFLINE_DELAY_MS = 300;
 
-const wait = () =>
-  new Promise<void>((resolve) =>
-    setTimeout(resolve, MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS)),
-  );
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const clone = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
 
+const networkError = (config: InternalAxiosRequestConfig) =>
+  new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
+
+const timeoutError = (config: InternalAxiosRequestConfig) =>
+  new AxiosError(`timeout of ${config.timeout}ms exceeded`, AxiosError.ECONNABORTED, config);
+
 export const mockAdapter: AxiosAdapter = async (config) => {
-  await wait();
+  if (!onlineManager.isOnline()) {
+    await sleep(OFFLINE_DELAY_MS);
+    throw networkError(config);
+  }
+
+  const settings = getNetworkSettings();
+  const timeout = config.timeout ? config.timeout : Number.POSITIVE_INFINITY;
+  const respondsAt =
+    settings.minDelayMs + Math.random() * (settings.maxDelayMs - settings.minDelayMs);
+  const arrivesAt = respondsAt / 2;
+
+  if (arrivesAt >= timeout) {
+    await sleep(timeout);
+    throw timeoutError(config);
+  }
+  await sleep(arrivesAt);
   if (config.signal?.aborted) throw new CanceledError();
+  if (Math.random() < settings.requestLossRate) throw networkError(config);
 
   const respond = (status: number, data: unknown): AxiosResponse => ({
     status,
@@ -34,7 +55,7 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     config,
   });
 
-  try {
+  const handle = (): AxiosResponse => {
     const method = config.method ?? 'get';
     const rawBody = typeof config.data === 'string' ? config.data : '';
     const key = AxiosHeaders.from(config.headers).get(IDEMPOTENCY_HEADER);
@@ -55,15 +76,25 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     const data = handleRequest(method, config.url ?? '', body);
     if (idempotencyKey) idempotencyStore.set(idempotencyKey, { fingerprint, data: clone(data) });
     return respond(200, clone(data));
+  };
+
+  let response: AxiosResponse;
+  let failure: AxiosError | null = null;
+  try {
+    response = handle();
   } catch (error) {
     if (!(error instanceof HttpError)) throw error;
     const { status, code, message } = error;
-    throw new AxiosError(
-      message,
-      AxiosError.ERR_BAD_REQUEST,
-      config,
-      null,
-      respond(status, { code, message }),
-    );
+    response = respond(status, { code, message });
+    failure = new AxiosError(message, AxiosError.ERR_BAD_REQUEST, config, null, response);
   }
+
+  if (respondsAt >= timeout) {
+    await sleep(timeout - arrivesAt);
+    throw timeoutError(config);
+  }
+  await sleep(respondsAt - arrivesAt);
+  if (Math.random() < settings.responseLossRate) throw networkError(config);
+  if (failure) throw failure;
+  return response;
 };
