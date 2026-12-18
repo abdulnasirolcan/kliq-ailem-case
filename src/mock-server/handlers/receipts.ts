@@ -60,6 +60,9 @@ export const getWalletReceipt = (transactionId: string): Receipt => {
 
   return createReceipt(transaction, getParent(), {
     name: transaction.title,
-    iban: findChild(transaction.recipientChildId)?.account?.iban ?? null,
+    iban:
+      transaction.counterpartyIban ??
+      findChild(transaction.recipientChildId)?.account?.iban ??
+      null,
   });
 };

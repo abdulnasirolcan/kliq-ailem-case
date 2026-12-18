@@ -1,6 +1,7 @@
 export const queryKeys = {
   wallet: ['wallet'] as const,
   topUpOptions: ['top-up-options'] as const,
+  transferOptions: ['transfer-options'] as const,
   moneyRequests: ['money-requests'] as const,
   bills: ['bills'] as const,
   walletCards: ['wallet-cards'] as const,

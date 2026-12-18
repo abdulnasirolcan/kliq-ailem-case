@@ -27,6 +27,7 @@ export const LimitField = memo(function LimitField({
       testID={id}
       label={label}
       value={amount}
+      decimals={0}
       editable={isEnabled}
       error={isEnabled ? validateLimit(limit, amount) : null}
       onChange={(nextAmount) => setAmount(id, nextAmount)}

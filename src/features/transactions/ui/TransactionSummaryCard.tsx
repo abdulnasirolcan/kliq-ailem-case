@@ -17,7 +17,12 @@ const getRows = (transaction: Transaction): DetailRow[] => [
   ['İşlem Tarihi', transaction.formattedDate],
   ['Kanal', getChannelLabel(transaction.channel)],
   ['Durum', statusLabels[transaction.status]],
-  ['Açıklama', (transaction.requiresParentAction && transaction.approvalNote) || '-'],
+  [
+    'Açıklama',
+    transaction.description ||
+      (transaction.requiresParentAction && transaction.approvalNote) ||
+      '-',
+  ],
 ];
 
 interface TransactionSummaryCardProps {

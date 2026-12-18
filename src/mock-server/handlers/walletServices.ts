@@ -1,18 +1,22 @@
 import type {
   MoneyRequests,
   NewMoneyRequest,
+  NewTransfer,
   TopUp,
   TopUpOptions,
+  TransferOptions,
   Wallet,
   WalletCard,
 } from '@/features/wallet';
+import { isValidIdentityNumber, isValidTurkishIban, toTitleCase } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
+import { isMoneyAmount } from '../roundToCents';
 import { getWallet, moveBalance } from './wallet';
 
 const assertAmount = (amount: number, maxAmount: number) => {
-  if (!Number.isFinite(amount) || amount <= 0 || amount > maxAmount) {
+  if (!isMoneyAmount(amount) || amount > maxAmount) {
     throw new HttpError(422, 'INVALID_AMOUNT', 'Tutar izin verilen aralıkta değil.');
   }
 };
@@ -31,6 +35,43 @@ export const topUp = ({ bankAccountId, amount }: TopUp): Wallet => {
   moveBalance(account.bankName, 'INCOME', amount, {
     category: 'Bankadan para yükleme',
     channel: 'FAST_TRANSFER',
+  });
+  return getWallet();
+};
+
+export const getTransferOptions = (): TransferOptions => ({
+  maxAmount: db.walletServices.maxTransferAmount,
+});
+
+const RECIPIENT_NAME = /^\S{2,}(?:\s+\S{2,})+$/;
+
+const MAX_DESCRIPTION_LENGTH = 50;
+
+export const sendTransfer = ({
+  recipient,
+  recipientName,
+  amount,
+  description,
+}: NewTransfer): Wallet => {
+  if (recipient.kind === 'IBAN' && recipient.iban === db.wallet.iban) {
+    throw new HttpError(422, 'SAME_ACCOUNT', 'Kendi hesabınıza FAST ile gönderim yapamazsınız.');
+  }
+  if (recipient.kind === 'IBAN' && !isValidTurkishIban(recipient.iban)) {
+    throw new HttpError(422, 'INVALID_IBAN', 'IBAN doğrulanamadı. Lütfen kontrol edin.');
+  }
+  if (recipient.kind === 'IDENTITY_NUMBER' && !isValidIdentityNumber(recipient.identityNumber)) {
+    throw new HttpError(422, 'INVALID_IDENTITY_NUMBER', 'TCKN doğrulanamadı.');
+  }
+  if (!RECIPIENT_NAME.test(recipientName.trim())) {
+    throw new HttpError(422, 'INVALID_RECIPIENT', 'Alıcının adını ve soyadını girin.');
+  }
+  assertAmount(amount, db.walletServices.maxTransferAmount);
+
+  moveBalance(toTitleCase(recipientName.trim()), 'EXPENSE', amount, {
+    category: 'Giden para',
+    channel: 'FAST_TRANSFER',
+    counterpartyIban: recipient.kind === 'IBAN' ? recipient.iban : undefined,
+    description: description.trim().slice(0, MAX_DESCRIPTION_LENGTH) || undefined,
   });
   return getWallet();
 };

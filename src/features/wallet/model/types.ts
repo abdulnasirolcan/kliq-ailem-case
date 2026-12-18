@@ -68,3 +68,17 @@ export interface WalletCard {
   dailyLimit: number;
   isFrozen: boolean;
 }
+
+export type TransferRecipient =
+  { kind: 'IBAN'; iban: string } | { kind: 'IDENTITY_NUMBER'; identityNumber: string };
+
+export interface NewTransfer {
+  recipient: TransferRecipient;
+  recipientName: string;
+  amount: number;
+  description: string;
+}
+
+export interface TransferOptions {
+  maxAmount: number;
+}

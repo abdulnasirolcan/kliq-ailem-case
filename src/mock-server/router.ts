@@ -1,7 +1,7 @@
 import type { ChildInvitation } from '@/features/children';
 import type { ApprovalDecision } from '@/features/transactions';
 import type { CardCancelReason, PermissionUpdate } from '@/features/permissions';
-import type { NewMoneyRequest, TopUp } from '@/features/wallet';
+import type { NewMoneyRequest, NewTransfer, TopUp } from '@/features/wallet';
 
 import contract from './data/contract.json';
 import { db } from './db';
@@ -15,7 +15,9 @@ import {
   createMoneyRequest,
   getMoneyRequests,
   getTopUpOptions,
+  getTransferOptions,
   payBill,
+  sendTransfer,
   setCardFrozen,
   topUp,
 } from './handlers/walletServices';
@@ -38,6 +40,12 @@ const routes: Route[] = [
   },
   { method: 'get', path: /^\/wallet\/top-up-options$/, handle: getTopUpOptions },
   { method: 'post', path: /^\/wallet\/top-ups$/, handle: (_, body) => topUp(body as TopUp) },
+  { method: 'get', path: /^\/wallet\/transfer-options$/, handle: getTransferOptions },
+  {
+    method: 'post',
+    path: /^\/wallet\/transfers$/,
+    handle: (_, body) => sendTransfer(body as NewTransfer),
+  },
   { method: 'get', path: /^\/wallet\/money-requests$/, handle: getMoneyRequests },
   {
     method: 'post',

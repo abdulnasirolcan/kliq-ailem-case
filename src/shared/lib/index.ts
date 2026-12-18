@@ -6,5 +6,6 @@ export * from './amountInput';
 export * from './day';
 export * from './normalizeText';
 export * from './phone';
-export * from './formatIban';
+export * from './iban';
+export * from './identityNumber';
 export * from './toTitleCase';

@@ -1,5 +1,6 @@
 {
   "maxTopUpAmount": 100000,
+  "maxTransferAmount": 50000,
   "maxRequestAmount": 20000,
   "bankAccounts": [
     { "id": "bnk_1", "bankName": "Garanti BBVA", "maskedIban": "TR62 **** 4471" },

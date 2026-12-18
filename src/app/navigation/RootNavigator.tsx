@@ -20,6 +20,7 @@ import {
   RequestMoneyScreen,
   SendAllowanceScreen,
   TopUpScreen,
+  TransferScreen,
   WalletTransactionScreen,
 } from '@/features/wallet';
 import type { RootStackParamList } from '@/shared/navigation/types';
@@ -49,6 +50,7 @@ export function RootNavigator() {
         <Stack.Screen name="CancelCard" component={CancelCardScreen} />
         <Stack.Screen name="SendAllowance" component={SendAllowanceScreen} />
         <Stack.Screen name="TopUp" component={TopUpScreen} />
+        <Stack.Screen name="Transfer" component={TransferScreen} />
         <Stack.Screen name="RequestMoney" component={RequestMoneyScreen} />
         <Stack.Screen name="PayBill" component={PayBillScreen} />
         <Stack.Screen name="WalletTransaction" component={WalletTransactionScreen} />

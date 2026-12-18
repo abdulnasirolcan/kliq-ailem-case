@@ -6,8 +6,10 @@ import type {
   Bill,
   MoneyRequests,
   NewMoneyRequest,
+  NewTransfer,
   TopUp,
   TopUpOptions,
+  TransferOptions,
   Wallet,
   WalletCard,
 } from '../model/types';
@@ -56,6 +58,25 @@ export function useTopUp() {
     mutationKey: ['top-up'],
     mutationFn: async (topUp: TopUp, key: string) =>
       (await apiClient.post<Wallet>('/wallet/top-ups', topUp, withIdempotencyKey(key))).data,
+    onSuccess: (wallet) => {
+      queryClient.setQueryData(queryKeys.wallet, wallet);
+    },
+  });
+}
+
+export const useTransferOptions = () =>
+  useQuery({
+    queryKey: queryKeys.transferOptions,
+    queryFn: async ({ signal }) =>
+      (await apiClient.get<TransferOptions>('/wallet/transfer-options', { signal })).data,
+  });
+
+export function useSendTransfer() {
+  const queryClient = useQueryClient();
+  return useExclusiveMutation({
+    mutationKey: ['send-transfer'],
+    mutationFn: async (transfer: NewTransfer, key: string) =>
+      (await apiClient.post<Wallet>('/wallet/transfers', transfer, withIdempotencyKey(key))).data,
     onSuccess: (wallet) => {
       queryClient.setQueryData(queryKeys.wallet, wallet);
     },

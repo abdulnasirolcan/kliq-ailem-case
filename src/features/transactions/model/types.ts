@@ -18,6 +18,8 @@ export interface Transaction {
   requiresParentAction: boolean;
   approvalNote?: string;
   recipientChildId?: string;
+  counterpartyIban?: string;
+  description?: string;
 }
 
 export interface TransactionSummary {

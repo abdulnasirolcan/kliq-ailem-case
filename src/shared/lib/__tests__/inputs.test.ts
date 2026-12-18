@@ -2,9 +2,9 @@ import {
   formatAmountInput,
   formatPeriod,
   applyPhoneEdit,
+  readAmountInput,
   formatPhone,
   isValidPhone,
-  parseAmountInput,
   parseDay,
   parsePhoneInput,
   toDayKey,
@@ -12,8 +12,26 @@ import {
 
 it('tutarı binlik ayraçla gösterir ve geri okur', () => {
   expect(formatAmountInput(1000000)).toBe('1.000.000');
-  expect(parseAmountInput('1.000.000')).toBe(1000000);
-  expect(formatAmountInput(parseAmountInput(''))).toBe('');
+  expect(formatAmountInput(1234.5)).toBe('1.234,5');
+  expect(readAmountInput('1.000.000')).toEqual({ text: '1.000.000', amount: 1000000 });
+  expect(readAmountInput('')).toEqual({ text: '', amount: 0 });
+});
+
+it('kuruşu virgülle alır, en fazla iki hane tutar', () => {
+  expect(readAmountInput('1234,')).toEqual({ text: '1.234,', amount: 1234 });
+  expect(readAmountInput('1.234,5')).toEqual({ text: '1.234,5', amount: 1234.5 });
+  expect(readAmountInput('1.234,567')).toEqual({ text: '1.234,56', amount: 1234.56 });
+  expect(readAmountInput(',5')).toEqual({ text: '0,5', amount: 0.5 });
+  expect(readAmountInput('007')).toEqual({ text: '7', amount: 7 });
+});
+
+it('noktalı klavyede yazılan ayracı kuruş ayracı sayar, binlik noktayı silmeyi bozmaz', () => {
+  expect(readAmountInput('12.')).toEqual({ text: '12,', amount: 12 });
+  expect(readAmountInput('1.23')).toEqual({ text: '123', amount: 123 });
+});
+
+it('kuruşsuz alanda virgülü yok sayar', () => {
+  expect(readAmountInput('1.500,75', 0)).toEqual({ text: '150.075', amount: 150075 });
 });
 
 it.each(['5321234567', '0532 123 45 67', '+90 532 123 45 67'])('%s numarasını tanır', (text) => {

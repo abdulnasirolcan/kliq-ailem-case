@@ -17,6 +17,7 @@ export type RootStackParamList = {
   Permissions: ChildParams & { tabId?: string };
   CancelCard: ChildParams & { kind: 'PHYSICAL' | 'VIRTUAL' };
   TopUp: undefined;
+  Transfer: undefined;
   RequestMoney: undefined;
   PayBill: undefined;
   SendAllowance: { childId: string; amount?: number } | undefined;

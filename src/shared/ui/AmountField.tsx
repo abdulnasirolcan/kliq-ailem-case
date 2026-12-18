@@ -1,4 +1,6 @@
-import { formatAmountInput, parseAmountInput } from '@/shared/lib';
+import { useState } from 'react';
+
+import { formatAmountInput, readAmountInput } from '@/shared/lib';
 
 import { TextField } from './TextField';
 
@@ -6,21 +8,30 @@ interface AmountFieldProps {
   label: string;
   value: number;
   onChange: (amount: number) => void;
+  decimals?: number;
   error?: string | null;
   editable?: boolean;
   testID?: string;
 }
 
-export function AmountField({ value, onChange, ...props }: AmountFieldProps) {
+export function AmountField({ value, onChange, decimals = 2, ...props }: AmountFieldProps) {
+  const [text, setText] = useState(() => formatAmountInput(value, decimals));
+  const shownText =
+    readAmountInput(text, decimals).amount === value ? text : formatAmountInput(value, decimals);
+
   return (
     <TextField
       {...props}
-      value={formatAmountInput(value)}
+      value={shownText}
       placeholder="0"
       suffix="TL"
-      keyboardType="number-pad"
-      maxLength={13}
-      onChangeText={(text) => onChange(parseAmountInput(text))}
+      keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
+      maxLength={15}
+      onChangeText={(raw) => {
+        const next = readAmountInput(raw, decimals);
+        setText(next.text);
+        onChange(next.amount);
+      }}
     />
   );
 }

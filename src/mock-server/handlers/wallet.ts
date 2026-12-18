@@ -4,7 +4,7 @@ import { formatCurrency, formatShortDateTime, toOffsetIso } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
-import { roundToCents } from '../roundToCents';
+import { isMoneyAmount, roundToCents } from '../roundToCents';
 import { addTransaction } from './transactions';
 
 export const getWallet = (): Wallet => ({
@@ -12,7 +12,10 @@ export const getWallet = (): Wallet => ({
   fullName: db.children.parentInfo.fullName,
 });
 
-type TransferDetails = Pick<Transaction, 'category' | 'channel' | 'recipientChildId'>;
+type TransferDetails = Pick<
+  Transaction,
+  'category' | 'channel' | 'recipientChildId' | 'counterpartyIban' | 'description'
+>;
 
 const ALLOWANCE: TransferDetails = {
   category: 'Harçlık / Para Transferi',
@@ -68,14 +71,14 @@ export const sendAllowance = (childId: string, amount: number): Wallet => {
   if (!child || !account || child.status !== 'ACTIVE') {
     throw new HttpError(409, 'ACCOUNT_NOT_READY', 'Çocuğun hesabı henüz kullanıma açık değil.');
   }
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!isMoneyAmount(amount)) {
     throw new HttpError(422, 'INVALID_AMOUNT', 'Geçerli bir tutar girin.');
   }
 
   moveBalance(child.fullName, 'EXPENSE', amount, { ...ALLOWANCE, recipientChildId: childId });
 
-  account.balance += amount;
-  account.availableBalance += amount;
+  account.balance = roundToCents(account.balance + amount);
+  account.availableBalance = roundToCents(account.availableBalance + amount);
   account.formattedBalance = formatCurrency(account.balance);
   addTransaction(
     childId,

@@ -21,6 +21,7 @@ import { idempotencyStore } from './idempotency';
 
 interface WalletServices {
   maxTopUpAmount: number;
+  maxTransferAmount: number;
   maxRequestAmount: number;
   bankAccounts: BankAccount[];
   contacts: Contact[];

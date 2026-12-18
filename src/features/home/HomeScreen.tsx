@@ -27,6 +27,8 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParam
         return navigation.navigate(hasSeenOnboarding ? 'Children' : 'Onboarding');
       case 'send':
         return navigation.navigate('SendAllowance');
+      case 'fast':
+        return navigation.navigate('Transfer');
       case 'top-up':
         return navigation.navigate('TopUp');
       case 'request':
