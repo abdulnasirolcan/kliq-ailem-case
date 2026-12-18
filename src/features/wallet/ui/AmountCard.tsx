@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatCurrency } from '@/shared/lib';
 import { colors, radius, spacing } from '@/shared/theme';
-import { AmountField, AppText, Card } from '@/shared/ui';
+import { AmountField, AppText, Card, haptics } from '@/shared/ui';
 
 interface AmountCardProps {
   testID: string;
@@ -42,7 +42,10 @@ export function AmountCard({
             testID={`amount-${quickAmount}`}
             accessibilityRole="button"
             accessibilityLabel={formatCurrency(quickAmount)}
-            onPress={() => onChange(quickAmount)}
+            onPress={() => {
+              haptics.selection();
+              onChange(quickAmount);
+            }}
             style={[styles.quickAmount, value === quickAmount && styles.selected]}
           >
             <AppText variant="bodySSemiBold" numberOfLines={1} style={styles.quickAmountText}>

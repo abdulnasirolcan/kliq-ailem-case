@@ -9,6 +9,7 @@ import CloseSquare from '@/shared/assets/icons/close-square.svg';
 import { colors, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
+import { haptics } from './haptics';
 
 interface ToastContent {
   type: 'SUCCESS' | 'ERROR' | 'INFO';
@@ -24,8 +25,11 @@ const useToastStore = create<{ current: (ToastContent & { id: number }) | null }
 
 let nextId = 0;
 
-export const showToast = (content: ToastContent) =>
+export const showToast = (content: ToastContent) => {
+  if (content.type === 'SUCCESS') haptics.success();
+  if (content.type === 'ERROR') haptics.error();
   useToastStore.setState({ current: { ...content, id: ++nextId } });
+};
 
 export const hideToast = () => useToastStore.setState({ current: null });
 

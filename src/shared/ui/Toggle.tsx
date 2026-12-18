@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { colors, radius } from '@/shared/theme';
+import { haptics } from './haptics';
 
 interface ToggleProps {
   value: boolean;
@@ -51,7 +52,10 @@ export function Toggle({
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       hitSlop={10}
-      onPress={onPress}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
       style={disabled && styles.disabled}
     >
       <Animated.View style={[styles.track, trackStyle]}>

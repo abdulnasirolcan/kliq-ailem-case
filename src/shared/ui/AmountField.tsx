@@ -25,7 +25,7 @@ export function AmountField({ value, onChange, decimals = 2, ...props }: AmountF
       value={shownText}
       placeholder="0"
       suffix="TL"
-      keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
+      kind={decimals > 0 ? 'decimal' : 'digits'}
       maxLength={15}
       onChangeText={(raw) => {
         const next = readAmountInput(raw, decimals);

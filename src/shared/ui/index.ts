@@ -18,3 +18,4 @@ export * from './toast';
 export * from './Toggle';
 export * from './useKeyboardVisible';
 export * from './FieldLabel';
+export * from './haptics';

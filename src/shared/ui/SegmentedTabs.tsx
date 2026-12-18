@@ -11,6 +11,7 @@ import {
 import { colors, radius, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
+import { haptics } from './haptics';
 
 interface SegmentedTabsProps<Key extends string> {
   tabs: readonly { key: Key; label: string }[];
@@ -29,6 +30,7 @@ export function SegmentedTabs<Key extends string>({
   const tabLayouts = useRef(new Map<Key, LayoutRectangle>());
 
   const handleSelect = (key: Key) => {
+    if (key !== selected) haptics.selection();
     onSelect(key);
     const layout = tabLayouts.current.get(key);
     if (!layout) return;
@@ -38,7 +40,7 @@ export function SegmentedTabs<Key extends string>({
   };
 
   return (
-    <View style={styles.container}>
+    <View accessibilityRole="tablist" style={styles.container}>
       <ScrollView
         ref={scrollRef}
         onLayout={({ nativeEvent }) => {

@@ -170,9 +170,7 @@ export function TransferScreen() {
                     onBlur={() => finish('iban')}
                     error={ibanError}
                     placeholder="00 0000 0000 0000 0000 0000 00"
-                    keyboardType="number-pad"
-                    autoCorrect={false}
-                    textContentType="none"
+                    kind="digits"
                   />
                   {bankName && (
                     <AppText testID="transfer-bank" variant="bodySMedium" color="textMuted">
@@ -191,7 +189,7 @@ export function TransferScreen() {
                     }
                     onBlur={() => finish('identity')}
                     error={identityError}
-                    keyboardType="number-pad"
+                    kind="digits"
                     maxLength={IDENTITY_DIGITS}
                   />
                   <AppText variant="bodySRegular" color="textMuted">
@@ -206,9 +204,7 @@ export function TransferScreen() {
                 onChangeText={setRecipientName}
                 onBlur={() => finish('name')}
                 error={nameError}
-                autoCapitalize="words"
-                autoCorrect={false}
-                textContentType="name"
+                kind="name"
                 maxLength={MAX_NAME_LENGTH}
               />
             </Card>

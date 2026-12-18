@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, shadows, spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
+import { haptics } from './haptics';
 
 interface RadioRowProps {
   title: string;
@@ -28,7 +29,10 @@ export function RadioRow({
       accessibilityLabel={description ? `${title}, ${description}` : title}
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
       style={[styles.row, selected && styles.selected]}
     >
       <View style={styles.texts}>

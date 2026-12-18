@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { colors, radius, spacing } from '@/shared/theme';
-import { AppText } from '@/shared/ui';
+import { AppText, haptics } from '@/shared/ui';
 
 interface ChipGroupProps {
   options: { id: string; fullName: string }[];
@@ -25,7 +25,10 @@ export function ChipGroup({ options, selectedId, onSelect }: ChipGroupProps) {
             testID={`recipient-${id}`}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
-            onPress={() => onSelect(id)}
+            onPress={() => {
+              haptics.selection();
+              onSelect(id);
+            }}
             style={[styles.chip, isSelected && styles.selected]}
           >
             <AppText variant="bodyMSemiBold" numberOfLines={1}>

@@ -57,3 +57,9 @@ beforeEach(() => {
   resetDb();
   hideToast();
 });
+
+jest.mock('expo-haptics', () => ({
+  selectionAsync: () => Promise.resolve(),
+  notificationAsync: () => Promise.resolve(),
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));

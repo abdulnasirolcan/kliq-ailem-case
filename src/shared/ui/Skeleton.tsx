@@ -25,6 +25,8 @@ export function Skeleton({ height, width = '100%' }: SkeletonProps) {
 
   return (
     <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       accessibilityLabel="Yükleniyor"
       style={[styles.base, { height, width }, animatedStyle]}
     />

@@ -75,7 +75,12 @@ export function DateField({
       </Pressable>
       {draft && (
         <Modal transparent animationType="slide" onRequestClose={close}>
-          <Pressable accessibilityLabel="Kapat" style={styles.backdrop} onPress={close} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Kapat"
+            style={styles.backdrop}
+            onPress={close}
+          />
           <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: bottom }]}>
             <AppText variant="bodyLBold" style={styles.title}>
               {label}

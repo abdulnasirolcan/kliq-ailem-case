@@ -148,8 +148,7 @@ export function InviteChildScreen({
                 label="GSM No"
                 hideLabel
                 placeholder="(___) ___ __ __"
-                keyboardType="phone-pad"
-                textContentType="telephoneNumber"
+                kind="phone"
                 value={formatPhone(phone)}
                 editable={!addChild.isPending}
                 error={

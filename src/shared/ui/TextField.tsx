@@ -6,7 +6,50 @@ import { colors, radius, typography } from '@/shared/theme';
 import { AppText } from './AppText';
 import { FieldLabel } from './FieldLabel';
 
+export type InputKind = 'text' | 'email' | 'phone' | 'name' | 'digits' | 'decimal';
+
+const inputKinds: Record<InputKind, TextInputProps> = {
+  text: {},
+  email: {
+    keyboardType: 'email-address',
+    inputMode: 'email',
+    autoCapitalize: 'none',
+    autoCorrect: false,
+    autoComplete: 'email',
+    textContentType: 'emailAddress',
+  },
+  phone: {
+    keyboardType: 'phone-pad',
+    inputMode: 'tel',
+    autoComplete: 'tel-national',
+    textContentType: 'telephoneNumber',
+  },
+  name: {
+    autoCapitalize: 'words',
+    autoCorrect: false,
+    autoComplete: 'name',
+    textContentType: 'name',
+  },
+  digits: {
+    keyboardType: 'number-pad',
+    inputMode: 'numeric',
+    autoCorrect: false,
+    autoComplete: 'off',
+    textContentType: 'none',
+    importantForAutofill: 'no',
+  },
+  decimal: {
+    keyboardType: 'decimal-pad',
+    inputMode: 'decimal',
+    autoCorrect: false,
+    autoComplete: 'off',
+    textContentType: 'none',
+    importantForAutofill: 'no',
+  },
+};
+
 interface TextFieldProps extends TextInputProps {
+  kind?: InputKind;
   label: string;
   error?: string | null;
   prefix?: string;
@@ -20,6 +63,7 @@ export function TextField({
   prefix,
   suffix,
   hideLabel = false,
+  kind = 'text',
   editable = true,
   onFocus,
   onBlur,
@@ -45,6 +89,7 @@ export function TextField({
           placeholderTextColor={colors.textDisabled}
           maxFontSizeMultiplier={1.3}
           editable={editable}
+          {...inputKinds[kind]}
           onFocus={(event) => {
             setIsFocused(true);
             onFocus?.(event);
