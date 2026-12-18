@@ -9,3 +9,4 @@ export * from './phone';
 export * from './iban';
 export * from './identityNumber';
 export * from './toTitleCase';
+export * from './amountInWords';

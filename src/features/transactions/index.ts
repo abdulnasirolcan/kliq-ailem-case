@@ -3,6 +3,7 @@ export type {
   ApprovalDecision,
   ChildTransactions,
   Receipt,
+  ReceiptHolder,
   ReceiptParty,
   Transaction,
   TransactionsData,

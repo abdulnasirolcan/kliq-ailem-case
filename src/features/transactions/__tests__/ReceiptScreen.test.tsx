@@ -97,6 +97,9 @@ it('PDF içeriğinde özel karakterleri kaçışlar', () => {
   const receipt: Receipt = {
     receiptNo: 'DKT-1',
     transactionId: 'trx_1',
+    holder: party,
+    amount: 30000,
+    currency: 'TRY',
     sender: party,
     receiver: party,
     type: 'EXPENSE',
@@ -108,8 +111,8 @@ it('PDF içeriğinde özel karakterleri kaçışlar', () => {
     formattedTotal: '1,00 TL',
   };
   const html = createReceiptHtml(receipt);
-  expect(html).toContain('D&amp;R &lt;Kitap&gt;');
-  expect(html).toContain('İşlem Bilgileri');
-  expect(html).toContain('Tutar Bilgileri');
+  expect(html).toContain('D&amp;R &lt;KİTAP&gt;');
   expect(html).toContain('DKT-1');
+  expect(html).toContain('YALNIZ OtuzBinTL.');
+  expect(html).toContain('- 1,00 TL');
 });

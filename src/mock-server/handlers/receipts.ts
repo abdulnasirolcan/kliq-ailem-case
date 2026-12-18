@@ -1,13 +1,15 @@
-import type { Receipt, ReceiptParty, Transaction } from '@/features/transactions';
+import type { Receipt, ReceiptHolder, ReceiptParty, Transaction } from '@/features/transactions';
 import { formatCurrency } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
 import { getTransactions } from './transactions';
 
+const toParty = ({ name, iban }: ReceiptHolder): ReceiptParty => ({ name, iban });
+
 const createReceipt = (
   transaction: Transaction,
-  owner: ReceiptParty,
+  owner: ReceiptHolder,
   counterparty: ReceiptParty,
 ): Receipt => {
   if (transaction.status !== 'COMPLETED') {
@@ -18,8 +20,11 @@ const createReceipt = (
   return {
     receiptNo: `DKT-${transaction.id.replace(/\D/g, '')}`,
     transactionId: transaction.id,
-    sender: isIncome ? counterparty : owner,
-    receiver: isIncome ? owner : counterparty,
+    holder: owner,
+    amount: Math.abs(transaction.amount),
+    currency: transaction.currency,
+    sender: isIncome ? counterparty : toParty(owner),
+    receiver: isIncome ? toParty(owner) : counterparty,
     type: transaction.type,
     category: transaction.category,
     formattedDate: transaction.formattedDate,
@@ -30,9 +35,10 @@ const createReceipt = (
   };
 };
 
-const getParent = (): ReceiptParty => ({
+const getParent = (): ReceiptHolder => ({
   name: db.children.parentInfo.fullName,
   iban: db.wallet.iban,
+  customerNo: db.wallet.kliqId,
 });
 
 const findChild = (childId: string | undefined) =>
@@ -49,8 +55,14 @@ export const getReceipt = (childId: string, transactionId: string): Receipt => {
   const isFromParent = transaction.type === 'INCOME' && transaction.title.startsWith(parent.name);
   return createReceipt(
     transaction,
-    { name: child.fullName, iban: child.account?.iban ?? null },
-    isFromParent ? parent : { name: transaction.title, iban: null },
+    {
+      name: child.fullName,
+      iban: child.account?.iban ?? null,
+      branchName: child.account?.branchName,
+      accountNumber: child.account?.accountNumber,
+      maskedIdentityNumber: child.maskedIdentityNumber,
+    },
+    isFromParent ? toParty(parent) : { name: transaction.title, iban: null },
   );
 };
 

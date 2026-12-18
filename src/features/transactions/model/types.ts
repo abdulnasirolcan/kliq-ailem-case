@@ -60,8 +60,18 @@ export interface ReceiptParty {
   iban: string | null;
 }
 
+export interface ReceiptHolder extends ReceiptParty {
+  branchName?: string;
+  accountNumber?: string;
+  customerNo?: string;
+  maskedIdentityNumber?: string;
+}
+
 export interface Receipt {
   receiptNo: string;
+  holder: ReceiptHolder;
+  amount: number;
+  currency: string;
   transactionId: string;
   sender: ReceiptParty;
   receiver: ReceiptParty;
