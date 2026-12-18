@@ -10,6 +10,7 @@ import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, Button, haptics, Screen, showToast } from '@/shared/ui';
 
 import { readTransferQr, type ScannedTransfer } from '../model/readTransferQr';
+import { t } from '@/shared/i18n';
 
 const RESCAN_DELAY_MS = 2_000;
 
@@ -37,8 +38,8 @@ export function ScanQrScreen({ navigation, route }: Props) {
     }
     showToast({
       type: 'ERROR',
-      title: 'QR kodda IBAN bulunamadı',
-      message: 'TR ile başlayan bir IBAN içeren QR kodu okutun.',
+      title: t('QR kodda IBAN bulunamadı'),
+      message: t('TR ile başlayan bir IBAN içeren QR kodu okutun.'),
     });
     setTimeout(() => {
       isHandling.current = false;
@@ -52,23 +53,23 @@ export function ScanQrScreen({ navigation, route }: Props) {
       if (!uri) return;
       const [code] = await scanFromURLAsync(uri, ['qr']);
       if (code) handleText(code.data);
-      else showToast({ type: 'ERROR', title: 'Görselde QR kod bulunamadı' });
+      else showToast({ type: 'ERROR', title: t('Görselde QR kod bulunamadı') });
     } catch {
-      showToast({ type: 'ERROR', title: 'Görsel okunamadı' });
+      showToast({ type: 'ERROR', title: t('Görsel okunamadı') });
     }
   };
 
   const galleryButton = (
     <Button
       testID="scan-gallery"
-      title="Galeriden Seç"
+      title={t('Galeriden Seç')}
       variant="outline"
       onPress={() => void pickFromGallery()}
     />
   );
 
   return (
-    <Screen title="QR ile IBAN Okut" footer={galleryButton}>
+    <Screen title={t('QR ile IBAN Okut')} footer={galleryButton}>
       <View style={styles.content}>
         <View style={styles.frame}>
           {permission?.granted ? (
@@ -82,17 +83,18 @@ export function ScanQrScreen({ navigation, route }: Props) {
           ) : (
             <View style={styles.permission}>
               <AppText variant="bodyMBold" color="onBrand" style={styles.center}>
-                Kamera izni gerekli
+                {t('Kamera izni gerekli')}
               </AppText>
               <AppText variant="bodySRegular" color="onBrand" style={styles.center}>
-                QR kodu okutmak için kameraya erişim izni verin. Kamera yalnızca bu ekranda açılır,
-                görüntü kaydedilmez.
+                {t(
+                  'QR kodu okutmak için kameraya erişim izni verin. Kamera yalnızca bu ekranda açılır, görüntü kaydedilmez.',
+                )}
               </AppText>
               {permission && (
                 <Button
                   testID="scan-allow"
                   size="medium"
-                  title={permission.canAskAgain ? 'İzin Ver' : 'Ayarları Aç'}
+                  title={permission.canAskAgain ? t('İzin Ver') : t('Ayarları Aç')}
                   onPress={() =>
                     permission.canAskAgain ? void requestPermission() : void Linking.openSettings()
                   }
@@ -104,7 +106,7 @@ export function ScanQrScreen({ navigation, route }: Props) {
         <View style={styles.hint}>
           <ImageIcon size={18} strokeWidth={1.5} color={colors.textMuted} />
           <AppText variant="bodySRegular" color="textMuted" style={styles.hintText}>
-            IBAN içeren QR kodu çerçeveye getirin ya da ekran görüntüsünü galeriden seçin.
+            {t('IBAN içeren QR kodu çerçeveye getirin ya da ekran görüntüsünü galeriden seçin.')}
           </AppText>
         </View>
       </View>

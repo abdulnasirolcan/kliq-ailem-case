@@ -10,6 +10,7 @@ import { usePermissions } from '../api/permissionsApi';
 import { createPermissionDraftStore, PermissionDraftContext } from '../model/permissionDraftStore';
 import type { ChildPermissions } from '../model/types';
 import { type LeaveAction, PermissionsForm } from '../ui/PermissionsForm';
+import { t } from '@/shared/i18n';
 
 export function PermissionsScreen({
   navigation,
@@ -30,7 +31,7 @@ export function PermissionsScreen({
   }
 
   return (
-    <Screen title="Limit ve Yetki İşlemleri">
+    <Screen title={t('Limit ve Yetki İşlemleri')}>
       {error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
       ) : (

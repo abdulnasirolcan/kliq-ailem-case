@@ -7,6 +7,7 @@ import { AppText } from '@/shared/ui';
 
 import type { AvailableChild } from '../model/types';
 import { ChildAvatar } from './ChildAvatar';
+import { t } from '@/shared/i18n';
 
 interface SelectableChildCardProps {
   child: AvailableChild;
@@ -38,7 +39,10 @@ export const SelectableChildCard = memo(function SelectableChildCard({
           {child.fullName}
         </AppText>
         <AppText variant="bodyXSRegular" numberOfLines={1}>
-          {getAge(child.birthDate)} yaş · TCKN {child.maskedIdentityNumber}
+          {t('{{age}} yaş · TCKN {{identityNumber}}', {
+            age: getAge(child.birthDate),
+            identityNumber: child.maskedIdentityNumber,
+          })}
         </AppText>
       </View>
       <View style={[styles.radio, selected && styles.selectedRadio]}>

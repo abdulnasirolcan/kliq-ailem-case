@@ -13,6 +13,7 @@ import Support from '@/shared/assets/icons/support.svg';
 import WesternUnion from '@/shared/assets/icons/western-union.svg';
 
 import type { HomeAction } from './homeActions';
+import { t } from '@/shared/i18n';
 
 export interface MenuItem extends HomeAction {
   icon: FC<SvgProps>;
@@ -23,24 +24,24 @@ export interface MenuItem extends HomeAction {
 export const menuItems: MenuItem[] = [
   {
     key: 'western-union',
-    title: 'Western Union',
+    title: t('Western Union'),
     icon: WesternUnion,
     iconBackground: '#FDDB00',
     isNew: true,
   },
   {
     key: 'fast',
-    title: 'FAST İşlemleri',
+    title: t('FAST İşlemleri'),
     icon: Fast,
     iconBackground: '#222B45',
     isNew: true,
   },
-  { key: 'family', title: 'Kliq Ailem', icon: Family, isNew: true },
-  { key: 'qr', title: 'QR İşlemleri', icon: Scan },
-  { key: 'top-up', title: 'Para Yükle', icon: Plus },
-  { key: 'send', title: 'Para Gönder', icon: ArrowUp },
-  { key: 'request', title: 'Para İste', icon: ArrowDown },
-  { key: 'pay', title: 'Ödeme Yap', icon: Minus },
-  { key: 'faq', title: 'Sıkça Sorulan Sorular', icon: Faq },
-  { key: 'support', title: 'Bize Ulaşın', icon: Support },
+  { key: 'family', title: t('Kliq Ailem'), icon: Family, isNew: true },
+  { key: 'qr', title: t('QR İşlemleri'), icon: Scan },
+  { key: 'top-up', title: t('Para Yükle'), icon: Plus },
+  { key: 'send', title: t('Para Gönder'), icon: ArrowUp },
+  { key: 'request', title: t('Para İste'), icon: ArrowDown },
+  { key: 'pay', title: t('Ödeme Yap'), icon: Minus },
+  { key: 'faq', title: t('Sıkça Sorulan Sorular'), icon: Faq },
+  { key: 'support', title: t('Bize Ulaşın'), icon: Support },
 ];

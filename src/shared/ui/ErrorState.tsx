@@ -5,6 +5,7 @@ import { spacing } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
+import { t } from '@/shared/i18n';
 
 interface ErrorStateProps {
   error: unknown;
@@ -18,7 +19,7 @@ export function ErrorState({ error, onRetry, retrying = false }: ErrorStateProps
       <AppText variant="bodyMMedium" accessibilityRole="alert" style={styles.text}>
         {ApiError.from(error).message}
       </AppText>
-      <Button title="Tekrar Dene" size="medium" loading={retrying} onPress={onRetry} />
+      <Button title={t('Tekrar Dene')} size="medium" loading={retrying} onPress={onRetry} />
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 const RECONNECTED_VISIBLE_MS = 2_500;
 
@@ -49,7 +50,7 @@ export function OfflineNotice() {
         color="onBrand"
         style={[styles.label, isReconnected && styles.reconnected]}
       >
-        {isReconnected ? 'Bağlantınız yeniden kuruldu' : 'İnternet bağlantınız yok'}
+        {isReconnected ? t('Bağlantınız yeniden kuruldu') : t('İnternet bağlantınız yok')}
       </AppText>
     </View>
   );

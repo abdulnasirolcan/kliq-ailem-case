@@ -7,6 +7,7 @@ import controlImage from '@/shared/assets/illustrations/motivation-control.png';
 import journeyImage from '@/shared/assets/illustrations/motivation-journey.png';
 import { createStyles, radius, useColors } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 const ICON_PATHS = {
   family: [
@@ -28,17 +29,19 @@ const TABS = [
     key: 'journey',
     icon: 'family',
     image: journeyImage,
-    title: 'Çocuğunun Kliq Yolculuğu Başlasın',
-    description:
+    title: t('Çocuğunun Kliq Yolculuğu Başlasın'),
+    description: t(
       'Harçlığını yönetmeyi, para biriktirmeyi ve sorumlu harcama yapabilmeyi güvenli şekilde öğrenmesine yardımcı ol.',
+    ),
   },
   {
     key: 'control',
     icon: 'shield',
     image: controlImage,
-    title: 'Kontrol Sende, Deneyim Çocuğunda',
-    description:
+    title: t('Kontrol Sende, Deneyim Çocuğunda'),
+    description: t(
       'Çocuğun harcama yaparken sen de hesabını kolayca yönet ve güvenle harcama yapabildiğini takip et.',
+    ),
   },
 ] as const;
 

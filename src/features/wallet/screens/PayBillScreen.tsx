@@ -20,6 +20,7 @@ import {
 import { runWithIdentity } from '@/shared/security';
 
 import { useBills, usePayBill, useWallet } from '../api/walletApi';
+import { t } from '@/shared/i18n';
 
 export function PayBillScreen() {
   const wallet = useWallet();
@@ -40,13 +41,16 @@ export function PayBillScreen() {
       onSuccess: () =>
         showToast({
           type: 'SUCCESS',
-          title: 'Fatura ödendi',
-          message: `${bill.provider} için ${formatCurrency(bill.amount)} ödendi.`,
+          title: t('Fatura ödendi'),
+          message: t('{{provider}} için {{amount}} ödendi.', {
+            provider: bill.provider,
+            amount: formatCurrency(bill.amount),
+          }),
         }),
       onError: (cause) =>
         showToast({
           type: 'ERROR',
-          title: 'Fatura ödenemedi',
+          title: t('Fatura ödenemedi'),
           message: ApiError.from(cause).message,
         }),
       onSettled: () => {
@@ -58,12 +62,12 @@ export function PayBillScreen() {
 
   return (
     <Screen
-      title="Ödeme Yap"
+      title={t('Ödeme Yap')}
       footer={
         bills.data?.length !== 0 && (
           <Button
             testID="pay-bill"
-            title={bill ? `${formatCurrency(bill.amount)} Öde` : 'Öde'}
+            title={bill ? t('{{amount}} Öde', { amount: formatCurrency(bill.amount) }) : t('Öde')}
             disabled={!bill || !wallet.data || !hasEnoughBalance}
             onPress={() => setIsConfirmOpen(true)}
           />
@@ -74,26 +78,32 @@ export function PayBillScreen() {
         bills.data.length === 0 ? (
           <EmptyState
             illustration={Success}
-            title="Ödenecek Fatura Yok"
-            description="Tüm faturalarınız ödendi. Yeni faturalarınız burada görünecek."
+            title={t('Ödenecek Fatura Yok')}
+            description={t('Tüm faturalarınız ödendi. Yeni faturalarınız burada görünecek.')}
           />
         ) : (
           <View accessibilityRole="radiogroup" style={styles.list}>
-            <AppText variant="bodySBold">Bekleyen Faturalarım</AppText>
+            <AppText variant="bodySBold">{t('Bekleyen Faturalarım')}</AppText>
             {bills.data.map(({ id, provider, category, subscriberNo, amount, dueDate }) => (
               <RadioRow
                 key={id}
                 testID={`bill-${id}`}
                 title={`${provider} · ${formatCurrency(amount)}`}
-                description={`${category} · Abone no ${subscriberNo}\nSon ödeme ${formatDay(dueDate)}`}
+                description={t('{{category}} · Abone no {{subscriberNo}}\nSon ödeme {{dueDate}}', {
+                  category,
+                  subscriberNo,
+                  dueDate: formatDay(dueDate),
+                })}
                 selected={id === selectedId}
                 onPress={() => setSelectedId(id)}
               />
             ))}
             <AppText variant="bodySRegular" color={hasEnoughBalance ? 'textMuted' : 'error'}>
               {hasEnoughBalance
-                ? `Kullanılabilir bakiyeniz: ${wallet.data.formattedBalance}`
-                : 'Bakiyeniz bu fatura için yeterli değil.'}
+                ? t('Kullanılabilir bakiyeniz: {{balance}}', {
+                    balance: wallet.data.formattedBalance,
+                  })
+                : t('Bakiyeniz bu fatura için yeterli değil.')}
             </AppText>
           </View>
         )
@@ -112,14 +122,19 @@ export function PayBillScreen() {
       )}
       {isConfirmOpen && bill && (
         <Dialog
-          title="Ödemeyi onaylıyor musunuz?"
-          message={`${bill.provider} ${bill.category.toLocaleLowerCase('tr-TR')} için ${formatCurrency(bill.amount)} bakiyenizden düşecek.`}
+          title={t('Ödemeyi onaylıyor musunuz?')}
+          message={t('{{provider}} {{category}} için {{amount}} bakiyenizden düşecek.', {
+            provider: bill.provider,
+            category: bill.category.toLocaleLowerCase('tr-TR'),
+            amount: formatCurrency(bill.amount),
+          })}
           loading={payBill.isPending}
           primary={{
-            label: 'Öde',
-            onPress: () => void runWithIdentity('Faturayı ödemek için kimliğinizi doğrulayın', pay),
+            label: t('Öde'),
+            onPress: () =>
+              void runWithIdentity(t('Faturayı ödemek için kimliğinizi doğrulayın'), pay),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setIsConfirmOpen(false) }}
         />
       )}
     </Screen>

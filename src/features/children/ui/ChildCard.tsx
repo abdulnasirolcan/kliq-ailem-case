@@ -12,6 +12,7 @@ import type { RegisteredChild } from '../model/types';
 import { ChildAccountDetails } from './ChildAccountDetails';
 import { ChildAvatar } from './ChildAvatar';
 import { Collapsible } from './Collapsible';
+import { t } from '@/shared/i18n';
 
 interface ChildCardProps {
   child: RegisteredChild;
@@ -25,8 +26,10 @@ interface ChildCardProps {
 }
 
 function getAccessibilityLabel({ fullName, status }: RegisteredChild, pendingCount: number) {
-  if (status === 'PENDING') return `${fullName}, üyelik onay bekliyor`;
-  return pendingCount > 0 ? `${fullName}, ${pendingCount} işlem onay bekliyor` : fullName;
+  if (status === 'PENDING') return t('{{name}}, üyelik onay bekliyor', { name: fullName });
+  return pendingCount > 0
+    ? t('{{name}}, {{count}} işlem onay bekliyor', { name: fullName, count: pendingCount })
+    : fullName;
 }
 
 export const ChildCard = memo(function ChildCard({
@@ -68,11 +71,11 @@ export const ChildCard = memo(function ChildCard({
             {child.fullName}
           </AppText>
           <AppText variant="bodyXSRegular" numberOfLines={1}>
-            {child.account?.formattedBalance ?? 'Hesap hazırlanıyor'}
+            {child.account?.formattedBalance ?? t('Hesap hazırlanıyor')}
           </AppText>
         </View>
         {isMembershipPending ? (
-          <Badge label="Onay Bekliyor" tone="neutral" />
+          <Badge label={t('Onay Bekliyor')} tone="neutral" />
         ) : (
           pendingCount > 0 && <Badge label={`${pendingCount} onay`} tone="new" />
         )}
@@ -86,35 +89,35 @@ export const ChildCard = memo(function ChildCard({
             <ChildAccountDetails account={child.account} />
           ) : (
             <AppText variant="bodySRegular" color="textMuted">
-              Hesap ve kart bilgileri, hesap açılışı tamamlandığında burada görünecek.
+              {t('Hesap ve kart bilgileri, hesap açılışı tamamlandığında burada görünecek.')}
             </AppText>
           )}
           <View style={styles.links}>
             <DetailLink
               testID={`transactions-${child.id}`}
-              title="Hesap Hareketleri"
+              title={t('Hesap Hareketleri')}
               onPress={() => onOpenTransactions(child)}
             />
             <DetailLink
               testID={`permissions-${child.id}`}
-              title="İzinleri Düzenle"
+              title={t('İzinleri Düzenle')}
               onPress={() => onEditPermissions(child)}
             />
             {child.account && (
               <>
                 <DetailLink
                   testID={`cancel-card-${child.id}`}
-                  title="Fiziki Kart Kayıp / Çalıntı / İptal"
+                  title={t('Fiziki Kart Kayıp / Çalıntı / İptal')}
                   onPress={() => onCancelCard(child, 'PHYSICAL')}
                 />
                 <DetailLink
                   testID={`cancel-virtual-card-${child.id}`}
-                  title="Sanal Kart İptal"
+                  title={t('Sanal Kart İptal')}
                   onPress={() => onCancelCard(child, 'VIRTUAL')}
                 />
                 <DetailLink
                   testID={`allowance-${child.id}`}
-                  title="Harçlık Gönder"
+                  title={t('Harçlık Gönder')}
                   onPress={() => onSendAllowance(child)}
                 />
               </>
@@ -122,7 +125,7 @@ export const ChildCard = memo(function ChildCard({
           </View>
           <Button
             testID={`remove-${child.id}`}
-            title="Çocuğu Kaldır"
+            title={t('Çocuğu Kaldır')}
             variant="danger"
             size="medium"
             onPress={() => onRemove(child.id)}

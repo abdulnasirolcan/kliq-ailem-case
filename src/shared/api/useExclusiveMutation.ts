@@ -11,9 +11,11 @@ import { useRef } from 'react';
 import { ApiError } from './ApiError';
 import { createIdempotencyKey } from './idempotency';
 import { shouldRetry } from './queryClient';
+import { t } from '@/shared/i18n';
 
-const UNCERTAIN_OUTCOME_MESSAGE =
-  'Bağlantı sorunu nedeniyle işlemin sonucu doğrulanamadı. Tekrar denerseniz işlem ikinci kez yapılmaz.';
+const UNCERTAIN_OUTCOME_MESSAGE = t(
+  'Bağlantı sorunu nedeniyle işlemin sonucu doğrulanamadı. Tekrar denerseniz işlem ikinci kez yapılmaz.',
+);
 
 const toMutationError = (error: unknown): ApiError => {
   const apiError = ApiError.from(error);

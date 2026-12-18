@@ -6,6 +6,7 @@ import ArrowLeft from '@/shared/assets/icons/arrow-left.svg';
 import { spacing, useColors } from '@/shared/theme';
 
 import { AppText } from './AppText';
+import { t } from '@/shared/i18n';
 
 const SUBTITLE_HEIGHT = 14;
 
@@ -26,7 +27,7 @@ export function ScreenHeader({ title, subtitle, action }: ScreenHeaderProps) {
           <Pressable
             testID="back"
             accessibilityRole="button"
-            accessibilityLabel="Geri"
+            accessibilityLabel={t('Geri')}
             hitSlop={12}
             onPress={navigation.goBack}
           >

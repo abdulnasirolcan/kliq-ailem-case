@@ -4,6 +4,7 @@ import { childrenQuery } from '@/features/children';
 import { transactionsQuery } from '@/features/transactions';
 import { ensureNotificationPermission, showLocalNotification } from '@/shared/permissions';
 import { showToast } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 export function useApprovalReminder() {
   const queryClient = useQueryClient();
@@ -23,16 +24,18 @@ export function useApprovalReminder() {
       const waiting = pending.filter(({ count }) => count > 0);
       const [first] = waiting;
       if (!first) {
-        showToast({ type: 'INFO', title: 'Onay bekleyen işlem yok' });
+        showToast({ type: 'INFO', title: t('Onay bekleyen işlem yok') });
         return;
       }
       await showLocalNotification({
-        title: 'Onayınızı bekleyen işlemler var',
-        body: waiting.map(({ childName, count }) => `${childName}: ${count} işlem`).join(', '),
+        title: t('Onayınızı bekleyen işlemler var'),
+        body: waiting
+          .map(({ childName, count }) => t('{{name}}: {{count}} işlem', { name: childName, count }))
+          .join(', '),
         data: { childId: first.childId, childName: first.childName },
       });
     } catch {
-      showToast({ type: 'ERROR', title: 'Bildirim gönderilemedi' });
+      showToast({ type: 'ERROR', title: t('Bildirim gönderilemedi') });
     }
   };
 }

@@ -1,3 +1,4 @@
+import { getLanguage, t } from '@/shared/i18n';
 import { lightColors as colors } from '@/shared/theme';
 
 import { getReceiptRows } from './receiptRows';
@@ -19,7 +20,7 @@ export const createReceiptHtml = (receipt: Receipt): string => {
     .join('');
 
   return `<!DOCTYPE html>
-<html lang="tr">
+<html lang="${getLanguage()}">
 <head>
 <meta charset="utf-8" />
 <style>
@@ -35,8 +36,8 @@ td:last-child { text-align: right; font-weight: 600; }
 </head>
 <body>
 <h1>Kliq</h1>
-<p>İşlem Dekontu</p>
-<table>${rows}<tr class="total"><td>Toplam</td><td>${escapeHtml(receipt.formattedTotal)}</td></tr></table>
+<p>${t('İşlem Dekontu')}</p>
+<table>${rows}<tr class="total"><td>${escapeHtml(t('Toplam'))}</td><td>${escapeHtml(receipt.formattedTotal)}</td></tr></table>
 </body>
 </html>`;
 };

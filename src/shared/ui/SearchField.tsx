@@ -3,6 +3,7 @@ import Search from 'lucide-react-native/icons/search';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { createStyles, radius, spacing, typography, useColors } from '@/shared/theme';
+import { t } from '@/shared/i18n';
 
 interface SearchFieldProps {
   value: string;
@@ -34,7 +35,7 @@ export function SearchField({ value, placeholder, onChange, testID }: SearchFiel
         <Pressable
           testID="clear-search"
           accessibilityRole="button"
-          accessibilityLabel="Aramayı temizle"
+          accessibilityLabel={t('Aramayı temizle')}
           hitSlop={12}
           onPress={() => onChange('')}
         >

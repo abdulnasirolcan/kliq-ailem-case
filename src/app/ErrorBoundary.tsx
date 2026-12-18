@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { createStyles, spacing } from '@/shared/theme';
 import { AppText, Button } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -33,12 +34,12 @@ function ErrorFallback({ onRestart }: { onRestart: () => void }) {
   return (
     <View style={styles.container}>
       <AppText variant="bodyXLBold" accessibilityRole="header" style={styles.text}>
-        Beklenmeyen bir sorun oluştu
+        {t('Beklenmeyen bir sorun oluştu')}
       </AppText>
       <AppText variant="bodyMMedium" style={styles.text}>
-        Tamamlanan işlemleriniz güvende. Ana ekrandan devam edebilirsiniz.
+        {t('Tamamlanan işlemleriniz güvende. Ana ekrandan devam edebilirsiniz.')}
       </AppText>
-      <Button testID="restart" title="Ana Ekrana Dön" onPress={onRestart} />
+      <Button testID="restart" title={t('Ana Ekrana Dön')} onPress={onRestart} />
     </View>
   );
 }

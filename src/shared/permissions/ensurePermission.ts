@@ -1,4 +1,5 @@
 import { Alert, Linking } from 'react-native';
+import { t } from '@/shared/i18n';
 
 interface PermissionStatus {
   granted: boolean;
@@ -14,8 +15,8 @@ interface PermissionRequest {
 
 export const openSettingsAlert = (title: string, message: string) =>
   Alert.alert(title, message, [
-    { text: 'Vazgeç', style: 'cancel' },
-    { text: 'Ayarları Aç', onPress: () => void Linking.openSettings() },
+    { text: t('Vazgeç'), style: 'cancel' },
+    { text: t('Ayarları Aç'), onPress: () => void Linking.openSettings() },
   ]);
 
 export async function ensurePermission({

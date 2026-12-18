@@ -12,6 +12,7 @@ import { shareReceipt } from '../model/shareReceipt';
 import type { Receipt } from '../model/types';
 import { DetailRows } from '../ui/DetailRows';
 import { HomeButton } from '../ui/HomeButton';
+import { t } from '@/shared/i18n';
 
 export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Receipt'>) {
   const { childId, transactionId } = route.params;
@@ -25,8 +26,8 @@ export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamLi
     } catch {
       showToast({
         type: 'ERROR',
-        title: 'Dekont paylaşılamadı',
-        message: 'Lütfen tekrar deneyin.',
+        title: t('Dekont paylaşılamadı'),
+        message: t('Lütfen tekrar deneyin.'),
       });
     } finally {
       setIsSharing(false);
@@ -35,13 +36,13 @@ export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamLi
 
   return (
     <Screen
-      title="Dekont"
+      title={t('Dekont')}
       headerAction={<HomeButton />}
       footer={
         receipt && (
           <Button
             testID="share-receipt"
-            title="PDF Olarak Paylaş"
+            title={t('PDF Olarak Paylaş')}
             loading={isSharing}
             onPress={() => void share(receipt)}
           />
@@ -51,7 +52,7 @@ export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamLi
       {receipt ? (
         <Card style={styles.card}>
           <View style={styles.heading}>
-            <AppText variant="bodyLBold">İşlem Dekontu</AppText>
+            <AppText variant="bodyLBold">{t('İşlem Dekontu')}</AppText>
             <AppText variant="bodyMMedium" color="textMuted">
               {receipt.category}
             </AppText>

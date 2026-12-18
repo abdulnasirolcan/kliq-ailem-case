@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import turkishFlag from '@/shared/assets/flags/tr.png';
 import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, FieldLabel } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 export function CountryCodeBox({ label, isFilled }: { label: string; isFilled: boolean }) {
   const styles = useStyles();
@@ -12,7 +13,7 @@ export function CountryCodeBox({ label, isFilled }: { label: string; isFilled: b
   return (
     <View
       accessible
-      accessibilityLabel={`${label}, ülke kodu +90`}
+      accessibilityLabel={t('{{label}}, ülke kodu +90', { label })}
       style={[styles.box, isFilled && styles.filled]}
     >
       <FieldLabel>{label}</FieldLabel>

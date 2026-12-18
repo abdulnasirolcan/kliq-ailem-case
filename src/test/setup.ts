@@ -94,3 +94,7 @@ jest.mock('expo-network', () => ({
   ),
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'tr', languageTag: 'tr-TR', regionCode: 'TR' }],
+}));

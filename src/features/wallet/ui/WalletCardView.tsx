@@ -9,6 +9,7 @@ import { AppText, Badge, Card, showToast, Toggle } from '@/shared/ui';
 
 import { useFreezeCard } from '../api/walletApi';
 import type { WalletCard } from '../model/types';
+import { t } from '@/shared/i18n';
 
 export function WalletCardView({ card }: { card: WalletCard }) {
   const styles = useStyles();
@@ -22,13 +23,13 @@ export function WalletCardView({ card }: { card: WalletCard }) {
         onSuccess: () =>
           showToast({
             type: 'SUCCESS',
-            title: isFrozen ? 'Kart kullanıma açıldı' : 'Kart donduruldu',
+            title: isFrozen ? t('Kart kullanıma açıldı') : t('Kart donduruldu'),
             message: name,
           }),
         onError: (cause) =>
           showToast({
             type: 'ERROR',
-            title: 'Kart güncellenemedi',
+            title: t('Kart güncellenemedi'),
             message: ApiError.from(cause).message,
           }),
       },
@@ -43,7 +44,7 @@ export function WalletCardView({ card }: { card: WalletCard }) {
           <AppText variant="bodyLBold" color="onBrand" numberOfLines={1} style={styles.grow}>
             {name}
           </AppText>
-          {isFrozen && <Badge label="Donduruldu" tone="neutral" />}
+          {isFrozen && <Badge label={t('Donduruldu')} tone="neutral" />}
         </View>
         <AppText variant="heading6" color="onBrand" numberOfLines={1} adjustsFontSizeToFit>
           {maskedNumber}
@@ -57,14 +58,14 @@ export function WalletCardView({ card }: { card: WalletCard }) {
       </View>
       <View style={styles.row}>
         <View style={styles.texts}>
-          <AppText variant="bodyMSemiBold">Kullanıma Aç / Geçici Dondur</AppText>
+          <AppText variant="bodyMSemiBold">{t('Kullanıma Aç / Geçici Dondur')}</AppText>
           <AppText variant="bodyXSRegular" color="textMuted">
-            Günlük limit {formatCurrency(dailyLimit)}
+            {t('Günlük limit {{amount}}', { amount: formatCurrency(dailyLimit) })}
           </AppText>
         </View>
         <Toggle
           testID={`freeze-${id}`}
-          accessibilityLabel={`${name} kullanıma açık`}
+          accessibilityLabel={t('{{name}} kullanıma açık', { name })}
           value={!isFrozen}
           disabled={freezeCard.isPending}
           onPress={toggle}

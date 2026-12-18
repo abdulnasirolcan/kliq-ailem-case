@@ -10,6 +10,7 @@ import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { haptics } from './haptics';
+import { t } from '@/shared/i18n';
 
 interface ToastContent {
   type: 'SUCCESS' | 'ERROR' | 'INFO';
@@ -73,7 +74,7 @@ export function ToastHost() {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Bildirimi kapat"
+        accessibilityLabel={t('Bildirimi kapat')}
         hitSlop={12}
         onPress={hideToast}
       >

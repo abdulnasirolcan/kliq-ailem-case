@@ -9,6 +9,7 @@ import Wallet from '@/shared/assets/icons/wallet.svg';
 import WalletFilled from '@/shared/assets/icons/wallet-filled.svg';
 import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, useBottomInset } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 export type HomeTab = 'wallet' | 'cards' | 'operations';
 
@@ -20,9 +21,9 @@ interface TabItem {
 }
 
 const tabs: TabItem[] = [
-  { title: 'Hesaplarım', icon: Wallet, activeIcon: WalletFilled, tab: 'wallet' },
-  { title: 'Kartlarım', icon: Cards, tab: 'cards' },
-  { title: 'İşlemler', icon: OperationsOutline, activeIcon: Operations, tab: 'operations' },
+  { title: t('Hesaplarım'), icon: Wallet, activeIcon: WalletFilled, tab: 'wallet' },
+  { title: t('Kartlarım'), icon: Cards, tab: 'cards' },
+  { title: t('İşlemler'), icon: OperationsOutline, activeIcon: Operations, tab: 'operations' },
 ];
 
 interface BottomBarProps {

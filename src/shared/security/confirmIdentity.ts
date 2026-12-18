@@ -3,6 +3,7 @@ import { authenticateAsync, getEnrolledLevelAsync, SecurityLevel } from 'expo-lo
 import { showToast } from '@/shared/ui';
 
 import { isDevelopmentSimulator, isSecurityRelaxed } from './runtime';
+import { t } from '@/shared/i18n';
 
 export type IdentityResult = 'CONFIRMED' | 'CANCELLED' | 'FAILED';
 
@@ -15,8 +16,8 @@ export async function confirmIdentity(promptMessage: string): Promise<IdentityRe
 
   const result = await authenticateAsync({
     promptMessage,
-    cancelLabel: 'Vazgeç',
-    fallbackLabel: 'Cihaz şifresini kullan',
+    cancelLabel: t('Vazgeç'),
+    fallbackLabel: t('Cihaz şifresini kullan'),
     disableDeviceFallback: false,
   }).catch(() => null);
 
@@ -31,8 +32,8 @@ export async function runWithIdentity(promptMessage: string, action: () => void)
   } else if (result === 'FAILED') {
     showToast({
       type: 'ERROR',
-      title: 'Kimlik doğrulanamadı',
-      message: 'İşleme devam etmek için kimliğinizi doğrulayın.',
+      title: t('Kimlik doğrulanamadı'),
+      message: t('İşleme devam etmek için kimliğinizi doğrulayın.'),
     });
   }
 }

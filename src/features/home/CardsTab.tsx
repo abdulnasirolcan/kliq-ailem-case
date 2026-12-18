@@ -8,11 +8,12 @@ import { createStyles, radius, shadows, spacing, useColors } from '@/shared/them
 import { AppText, Badge, ErrorState, Skeleton } from '@/shared/ui';
 
 import { TabHeader } from './TabHeader';
+import { t } from '@/shared/i18n';
 
 const cardStatusLabels: Partial<Record<CardStatus, string>> = {
-  FROZEN: 'Donduruldu',
-  INACTIVE: 'Kullanıma kapalı',
-  CANCELLED: 'İptal edildi',
+  FROZEN: t('Donduruldu'),
+  INACTIVE: t('Kullanıma kapalı'),
+  CANCELLED: t('İptal edildi'),
 };
 
 interface CardsTabProps {
@@ -30,7 +31,7 @@ export function CardsTab({ onOpenChildCard }: CardsTabProps) {
 
   return (
     <View style={styles.container}>
-      <TabHeader title="Kartlarım" />
+      <TabHeader title={t('Kartlarım')} />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -46,7 +47,7 @@ export function CardsTab({ onOpenChildCard }: CardsTabProps) {
         }
       >
         <View style={styles.section}>
-          <AppText variant="bodySBold">Kliq Kartlarım</AppText>
+          <AppText variant="bodySBold">{t('Kliq Kartlarım')}</AppText>
           {cards.data ? (
             cards.data.map((card) => <WalletCardView key={card.id} card={card} />)
           ) : cards.error ? (
@@ -57,7 +58,7 @@ export function CardsTab({ onOpenChildCard }: CardsTabProps) {
         </View>
         {childrenWithCard && childrenWithCard.length > 0 && (
           <View style={styles.section}>
-            <AppText variant="bodySBold">Çocuklarımın Kartları</AppText>
+            <AppText variant="bodySBold">{t('Çocuklarımın Kartları')}</AppText>
             {childrenWithCard.map((child) => (
               <ChildCardRow key={child.id} child={child} onPress={() => onOpenChildCard(child)} />
             ))}
@@ -74,7 +75,7 @@ function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () 
   const card = child.account?.card;
   if (!card) return null;
   const status = cardStatusLabels[card.cardStatus];
-  const limit = `Günlük limit ${formatCurrency(card.dailyLimit)}`;
+  const limit = t('Günlük limit {{amount}}', { amount: formatCurrency(card.dailyLimit) });
 
   return (
     <Pressable

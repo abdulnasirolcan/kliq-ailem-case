@@ -25,6 +25,7 @@ import { useSendAllowance, useWallet } from '../api/walletApi';
 import { validateAllowance } from '../model/validateAllowance';
 import { AmountCard } from '../ui/AmountCard';
 import { ChipGroup } from '../ui/ChipGroup';
+import { t } from '@/shared/i18n';
 
 const QUICK_AMOUNTS = [100, 250, 500, 1000];
 
@@ -63,15 +64,18 @@ export function SendAllowanceScreen({
           setIsConfirmOpen(false);
           showToast({
             type: 'SUCCESS',
-            title: 'Harçlık gönderildi',
-            message: `${formatCurrency(amount)} ${recipient.fullName} hesabına aktarıldı.`,
+            title: t('Harçlık gönderildi'),
+            message: t('{{amount}} {{name}} hesabına aktarıldı.', {
+              amount: formatCurrency(amount),
+              name: recipient.fullName,
+            }),
           });
         },
         onError: (cause) => {
           setIsConfirmOpen(false);
           showToast({
             type: 'ERROR',
-            title: 'Harçlık gönderilemedi',
+            title: t('Harçlık gönderilemedi'),
             message: ApiError.from(cause).message,
           });
         },
@@ -81,13 +85,13 @@ export function SendAllowanceScreen({
 
   return (
     <Screen
-      title="Harçlık Gönder"
+      title={t('Harçlık Gönder')}
       footer={
         recipients?.length !== 0 &&
         isRequestedReady && (
           <Button
             testID="send-allowance"
-            title="Devam Et"
+            title={t('Devam Et')}
             disabled={!recipient || !wallet.data || error !== null}
             onPress={() => {
               Keyboard.dismiss();
@@ -101,35 +105,42 @@ export function SendAllowanceScreen({
         !isRequestedReady ? (
           <EmptyState
             illustration={NoMember}
-            title={requestedName ? 'Hesap Henüz Hazır Değil' : 'Hesap Bulunamadı'}
+            title={requestedName ? t('Hesap Henüz Hazır Değil') : t('Hesap Bulunamadı')}
             description={
               requestedName
-                ? `${requestedName} için hesap hazırlanıyor. Hesap açıldığında harçlık gönderebilirsiniz.`
-                : 'Bu çocuk aile hesabınızda bulunmuyor.'
+                ? t(
+                    '{{name}} için hesap hazırlanıyor. Hesap açıldığında harçlık gönderebilirsiniz.',
+                    {
+                      name: requestedName,
+                    },
+                  )
+                : t('Bu çocuk aile hesabınızda bulunmuyor.')
             }
           />
         ) : recipients.length === 0 ? (
           <EmptyState
             illustration={NoMember}
-            title="Harçlık Gönderilecek Hesap Yok"
-            description="Çocuğunuzun hesabı açıldığında buradan harçlık gönderebilirsiniz."
+            title={t('Harçlık Gönderilecek Hesap Yok')}
+            description={t('Çocuğunuzun hesabı açıldığında buradan harçlık gönderebilirsiniz.')}
           />
         ) : (
           <View style={styles.content}>
             <View style={styles.section}>
-              <AppText variant="bodySBold">Kime</AppText>
+              <AppText variant="bodySBold">{t('Kime')}</AppText>
               <ChipGroup options={recipients} selectedId={recipient?.id} onSelect={setSelectedId} />
             </View>
             <View style={styles.section}>
-              <AppText variant="bodySBold">Tutar</AppText>
+              <AppText variant="bodySBold">{t('Tutar')}</AppText>
               <AmountCard
                 testID="allowance-amount"
-                label="Harçlık Tutarı"
+                label={t('Harçlık Tutarı')}
                 value={amount}
                 onChange={setAmount}
                 quickAmounts={QUICK_AMOUNTS}
                 error={error}
-                hint={`Kullanılabilir bakiyeniz: ${wallet.data.formattedBalance}`}
+                hint={t('Kullanılabilir bakiyeniz: {{balance}}', {
+                  balance: wallet.data.formattedBalance,
+                })}
               />
             </View>
           </View>
@@ -148,15 +159,18 @@ export function SendAllowanceScreen({
       )}
       {isConfirmOpen && recipient && (
         <Dialog
-          title="Harçlığı onaylıyor musunuz?"
-          message={`${formatCurrency(amount)}, ${recipient.fullName} hesabına hemen aktarılacak.`}
+          title={t('Harçlığı onaylıyor musunuz?')}
+          message={t('{{amount}}, {{name}} hesabına hemen aktarılacak.', {
+            amount: formatCurrency(amount),
+            name: recipient.fullName,
+          })}
           loading={sendAllowance.isPending}
           primary={{
-            label: 'Gönder',
+            label: t('Gönder'),
             onPress: () =>
-              void runWithIdentity('Harçlık göndermek için kimliğinizi doğrulayın', send),
+              void runWithIdentity(t('Harçlık göndermek için kimliğinizi doğrulayın'), send),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setIsConfirmOpen(false) }}
         />
       )}
     </Screen>

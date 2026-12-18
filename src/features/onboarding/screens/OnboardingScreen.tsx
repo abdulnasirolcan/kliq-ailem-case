@@ -10,6 +10,7 @@ import { useOnboardingSlides } from '../api/useOnboardingSlides';
 import { useOnboardingStore } from '../model/onboardingStore';
 import type { OnboardingSlide } from '../model/types';
 import { OnboardingSlideView } from '../ui/OnboardingSlideView';
+import { t } from '@/shared/i18n';
 
 const CTA_SPACE = 53 + spacing.xl;
 
@@ -44,7 +45,7 @@ export function OnboardingScreen({
 
   return (
     <Screen
-      title="Kliq Ailem"
+      title={t('Kliq Ailem')}
       scrollable={false}
       footer={
         currentSlide && (

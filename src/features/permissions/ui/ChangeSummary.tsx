@@ -6,6 +6,7 @@ import { AppText } from '@/shared/ui';
 
 import type { PermissionChange } from '../model/permissionRules';
 import type { LimitAmounts, SpendingLimit } from '../model/types';
+import { t } from '@/shared/i18n';
 
 interface ChangeSummaryProps {
   changes: PermissionChange[];
@@ -21,10 +22,10 @@ export function ChangeSummary({ changes, limits, amounts }: ChangeSummaryProps) 
       .map(({ id, title }) => ({ id, text: title }));
 
   const groups = [
-    { label: 'Açılacak', items: toTitles(true) },
-    { label: 'Kapanacak', items: toTitles(false) },
+    { label: t('Açılacak'), items: toTitles(true) },
+    { label: t('Kapanacak'), items: toTitles(false) },
     {
-      label: 'Yeni limit',
+      label: t('Yeni limit'),
       items: limits
         .filter(({ id }) => id in amounts)
         .map(({ id, label }) => ({ id, text: `${label}: ${formatCurrency(amounts[id] ?? 0)}` })),

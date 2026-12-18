@@ -5,6 +5,7 @@ import { spacing } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 import type { MoneyRequest } from '../model/types';
+import { t } from '@/shared/i18n';
 
 interface MoneyRequestCardProps {
   request: MoneyRequest;
@@ -30,12 +31,12 @@ export function MoneyRequestCard({ request, onCancel }: MoneyRequestCardProps) {
         <Pressable
           testID={`cancel-${id}`}
           accessibilityRole="button"
-          accessibilityLabel={`${contactName} isteğini iptal et`}
+          accessibilityLabel={t('{{name}} isteğini iptal et', { name: contactName })}
           hitSlop={12}
           onPress={() => onCancel(request)}
         >
           <AppText variant="bodySBold" color="error">
-            İptal Et
+            {t('İptal Et')}
           </AppText>
         </Pressable>
       </View>

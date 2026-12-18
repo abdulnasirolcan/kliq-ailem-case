@@ -5,21 +5,22 @@ import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import type { ChildAccount } from '../model/types';
+import { t } from '@/shared/i18n';
 
 export function ChildAccountDetails({ account }: { account: ChildAccount }) {
   const styles = useStyles();
   const rows = [
-    ['Kullanılabilir Bakiye', formatCurrency(account.availableBalance)],
-    ['Bloke Tutar', formatCurrency(account.blockedAmount)],
-    ['Şube', account.branchName],
-    ['Hesap No', account.accountNumber],
+    [t('Kullanılabilir Bakiye'), formatCurrency(account.availableBalance)],
+    [t('Bloke Tutar'), formatCurrency(account.blockedAmount)],
+    [t('Şube'), account.branchName],
+    [t('Hesap No'), account.accountNumber],
     [
-      'Kart No',
+      t('Kart No'),
       account.card.cardStatus === 'CANCELLED'
-        ? `${account.card.maskedCardNumber} (İptal)`
+        ? `${account.card.maskedCardNumber} (${t('İptal')})`
         : account.card.maskedCardNumber,
     ],
-    ['Günlük Kart Limiti', formatCurrency(account.card.dailyLimit)],
+    [t('Günlük Kart Limiti'), formatCurrency(account.card.dailyLimit)],
   ] as const;
 
   return (

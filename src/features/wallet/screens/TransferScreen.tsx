@@ -34,10 +34,11 @@ import {
 import type { TransferRecipient, Wallet } from '../model/types';
 import { AmountCard } from '../ui/AmountCard';
 import { ClipboardIbanSuggestion } from '../ui/ClipboardIbanSuggestion';
+import { t } from '@/shared/i18n';
 
 const RECIPIENT_TABS = [
-  { key: 'IBAN', label: 'IBAN ile' },
-  { key: 'IDENTITY_NUMBER', label: 'TCKN ile' },
+  { key: 'IBAN', label: t('IBAN ile') },
+  { key: 'IDENTITY_NUMBER', label: t('TCKN ile') },
 ] as const;
 
 const QUICK_AMOUNTS = [100, 250, 500, 1000];
@@ -45,7 +46,7 @@ const IBAN_DIGITS = 24;
 const IDENTITY_DIGITS = 11;
 const MAX_NAME_LENGTH = 50;
 const MAX_NOTE_LENGTH = 50;
-const TITLE = 'FAST ile Gönder';
+const TITLE = t('FAST ile Gönder');
 
 const DEFAULT_VALUES: TransferForm = {
   kind: 'IBAN',
@@ -88,7 +89,7 @@ export function TransferScreen() {
   return (
     <Screen
       title={TITLE}
-      footer={<Button testID="send-transfer" title="Devam Et" disabled onPress={() => {}} />}
+      footer={<Button testID="send-transfer" title={t('Devam Et')} disabled onPress={() => {}} />}
     >
       {failed?.error ? (
         <ErrorState
@@ -157,15 +158,18 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
           setConfirming(null);
           showToast({
             type: 'SUCCESS',
-            title: 'Para gönderildi',
-            message: `${formatCurrency(form.amount)} ${recipientName} hesabına FAST ile aktarıldı.`,
+            title: t('Para gönderildi'),
+            message: t('{{amount}} {{name}} hesabına FAST ile aktarıldı.', {
+              amount: formatCurrency(form.amount),
+              name: recipientName,
+            }),
           });
         },
         onError: (cause) => {
           setConfirming(null);
           showToast({
             type: 'ERROR',
-            title: 'Para gönderilemedi',
+            title: t('Para gönderilemedi'),
             message: ApiError.from(cause).message,
           });
         },
@@ -179,7 +183,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
       footer={
         <Button
           testID="send-transfer"
-          title="Devam Et"
+          title={t('Devam Et')}
           disabled={!formState.isValid || !isOnline}
           onPress={() => {
             Keyboard.dismiss();
@@ -197,7 +201,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
           )}
         />
         <View style={styles.section}>
-          <AppText variant="bodySBold">Alıcı</AppText>
+          <AppText variant="bodySBold">{t('Alıcı')}</AppText>
           <Card style={styles.card}>
             {kind === 'IBAN' ? (
               <>
@@ -221,7 +225,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                 >
                   <ScanQrCode size={20} strokeWidth={1.5} color={colors.info} />
                   <AppText variant="bodySBold" color="info">
-                    QR kod okut
+                    {t('QR kod okut')}
                   </AppText>
                 </Pressable>
                 <Controller
@@ -255,7 +259,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                   render={({ field, fieldState }) => (
                     <TextField
                       testID="transfer-identity"
-                      label="Alıcının TCKN’si"
+                      label={t('Alıcının TCKN’si')}
                       value={field.value}
                       onChangeText={(text) =>
                         field.onChange(text.replace(/\D/g, '').slice(0, IDENTITY_DIGITS))
@@ -274,7 +278,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                   )}
                 />
                 <AppText variant="bodySRegular" color="textMuted">
-                  Para, alıcının TCKN’sine tanımlı FAST Kolay Adres hesabına gönderilir.
+                  {t('Para, alıcının TCKN’sine tanımlı FAST Kolay Adres hesabına gönderilir.')}
                 </AppText>
               </>
             )}
@@ -284,7 +288,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
               render={({ field, fieldState }) => (
                 <TextField
                   testID="transfer-name"
-                  label="Alıcı Adı Soyadı"
+                  label={t('Alıcı Adı Soyadı')}
                   value={field.value}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
@@ -297,19 +301,21 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
           </Card>
         </View>
         <View style={styles.section}>
-          <AppText variant="bodySBold">Tutar</AppText>
+          <AppText variant="bodySBold">{t('Tutar')}</AppText>
           <Controller
             control={control}
             name="amount"
             render={({ field, fieldState }) => (
               <AmountCard
                 testID="transfer-amount"
-                label="Gönderilecek Tutar"
+                label={t('Gönderilecek Tutar')}
                 value={field.value}
                 onChange={field.onChange}
                 quickAmounts={QUICK_AMOUNTS}
                 error={fieldState.error?.message ?? null}
-                hint={`Kullanılabilir bakiyeniz: ${wallet.formattedBalance}`}
+                hint={t('Kullanılabilir bakiyeniz: {{balance}}', {
+                  balance: wallet.formattedBalance,
+                })}
               >
                 <Controller
                   control={control}
@@ -317,7 +323,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                   render={({ field: noteField }) => (
                     <TextField
                       testID="transfer-note"
-                      label="Açıklama (isteğe bağlı)"
+                      label={t('Açıklama (isteğe bağlı)')}
                       value={noteField.value}
                       onChangeText={noteField.onChange}
                       onBlur={noteField.onBlur}
@@ -337,23 +343,27 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
             color="error"
             accessibilityLiveRegion="polite"
           >
-            İnternet bağlantınız yok. Bağlantı geri geldiğinde gönderebilirsiniz.
+            {t('İnternet bağlantınız yok. Bağlantı geri geldiğinde gönderebilirsiniz.')}
           </AppText>
         )}
       </View>
       {confirming && (
         <Dialog
-          title="Transferi onaylıyor musunuz?"
-          message={`${formatCurrency(confirming.amount)}, ${confirming.recipientName.trim()} (${recipientLabel(confirming)}) hesabına FAST ile hemen gönderilecek.`}
+          title={t('Transferi onaylıyor musunuz?')}
+          message={t('{{amount}}, {{name}} ({{recipient}}) hesabına FAST ile hemen gönderilecek.', {
+            amount: formatCurrency(confirming.amount),
+            name: confirming.recipientName.trim(),
+            recipient: recipientLabel(confirming),
+          })}
           loading={sendTransfer.isPending}
           primary={{
-            label: 'Gönder',
+            label: t('Gönder'),
             onPress: () =>
-              void runWithIdentity('Para göndermek için kimliğinizi doğrulayın', () =>
+              void runWithIdentity(t('Para göndermek için kimliğinizi doğrulayın'), () =>
                 send(confirming),
               ),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setConfirming(null) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setConfirming(null) }}
         />
       )}
     </Screen>

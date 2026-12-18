@@ -17,6 +17,7 @@ import familyBanner from '@/shared/assets/illustrations/family-banner.png';
 import { toTitleCase } from '@/shared/lib';
 import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 const BANNER_HEIGHT = 114;
 
@@ -49,9 +50,11 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
     {
       id: 'family',
       testID: 'family-banner',
-      eyebrow: 'Finans İşlemleri',
-      title: 'Çocuğunun Kliq Yolculuğu Başlasın!',
-      description: 'Harçlığını yönetmeyi ve sorumlu harcama yapmayı güvenli şekilde öğrenebilsin.',
+      eyebrow: t('Finans İşlemleri'),
+      title: t('Çocuğunun Kliq Yolculuğu Başlasın!'),
+      description: t(
+        'Harçlığını yönetmeyi ve sorumlu harcama yapmayı güvenli şekilde öğrenebilsin.',
+      ),
       icon: <Image source={financeIcon} style={styles.financeIcon} />,
       illustration: <Image source={familyBanner} style={styles.familyIllustration} />,
       isFigmaArtwork: true,

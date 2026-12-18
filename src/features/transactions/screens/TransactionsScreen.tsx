@@ -27,6 +27,7 @@ import type { TransactionFilterKey } from '../model/types';
 import { SummaryBar } from '../ui/SummaryBar';
 import { TransactionCard } from '../ui/TransactionCard';
 import { TransactionFilters } from '../ui/TransactionFilters';
+import { t } from '@/shared/i18n';
 
 export function TransactionsScreen({
   navigation,
@@ -56,7 +57,7 @@ export function TransactionsScreen({
 
   if (!data) {
     return (
-      <Screen title="Hesap Hareketleri" scrollable={false}>
+      <Screen title={t('Hesap Hareketleri')} scrollable={false}>
         {error ? (
           <ErrorState error={error} retrying={isFetching} onRetry={refetch} />
         ) : (
@@ -78,11 +79,11 @@ export function TransactionsScreen({
     decide.mutate(
       { transactionIds: getPendingIds(items), decision: 'APPROVE' },
       {
-        onSuccess: () => showToast({ type: 'SUCCESS', title: 'İşlemler onaylandı' }),
+        onSuccess: () => showToast({ type: 'SUCCESS', title: t('İşlemler onaylandı') }),
         onError: (cause) =>
           showToast({
             type: 'ERROR',
-            title: 'İşlemler onaylanamadı',
+            title: t('İşlemler onaylanamadı'),
             message: ApiError.from(cause).message,
           }),
         onSettled: () => setIsConfirmOpen(false),
@@ -91,7 +92,7 @@ export function TransactionsScreen({
 
   return (
     <Screen
-      title="Hesap Hareketleri"
+      title={t('Hesap Hareketleri')}
       scrollable={false}
       stickyHeader={<SegmentedTabs tabs={filterTabs} selected={filter} onSelect={setFilter} />}
     >
@@ -141,11 +142,11 @@ export function TransactionsScreen({
           ) : (
             <EmptyState
               illustration={NotFound}
-              title="İşlem Bulunamadı"
+              title={t('İşlem Bulunamadı')}
               description={
                 search.trim()
-                  ? `“${search.trim()}” aramasıyla eşleşen işlem yok.`
-                  : 'Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.'
+                  ? t('“{{query}}” aramasıyla eşleşen işlem yok.', { query: search.trim() })
+                  : t('Seçilen tarih ve işlem türüne ait işlemin bulunmuyor.')
               }
             />
           )
@@ -156,18 +157,21 @@ export function TransactionsScreen({
       )}
       {isConfirmOpen && (
         <Dialog
-          title="İşlemleri onaylıyor musunuz?"
-          message={`Toplam ${formatCurrency(summary.pendingApprovalTotal)} tutarındaki ${summary.pendingApprovalCount} işlem onaylanacak.`}
+          title={t('İşlemleri onaylıyor musunuz?')}
+          message={t('Toplam {{amount}} tutarındaki {{count}} işlem onaylanacak.', {
+            amount: formatCurrency(summary.pendingApprovalTotal),
+            count: summary.pendingApprovalCount,
+          })}
           loading={decide.isPending}
           primary={{
-            label: 'Onayla',
+            label: t('Onayla'),
             onPress: () =>
               void runWithIdentity(
-                'Bekleyen işlemleri onaylamak için kimliğinizi doğrulayın',
+                t('Bekleyen işlemleri onaylamak için kimliğinizi doğrulayın'),
                 approveAll,
               ),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setIsConfirmOpen(false) }}
         />
       )}
     </Screen>

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Warning from '@/shared/assets/illustrations/warning.svg';
 import { createStyles, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 export function CompromisedDeviceScreen() {
   const styles = useStyles();
@@ -12,14 +13,15 @@ export function CompromisedDeviceScreen() {
       <View style={styles.content} accessibilityRole="alert">
         <Warning />
         <AppText variant="heading5" style={styles.center}>
-          Cihazınız Güvenli Değil
+          {t('Cihazınız Güvenli Değil')}
         </AppText>
         <AppText variant="bodyMRegular" color="textMuted" style={styles.center}>
-          Cihazınızda root ya da jailbreak izleri bulundu. Hesabınızı korumak için Kliq Ailem bu
-          cihazda kullanılamaz.
+          {t(
+            'Cihazınızda root ya da jailbreak izleri bulundu. Hesabınızı korumak için Kliq Ailem bu cihazda kullanılamaz.',
+          )}
         </AppText>
         <AppText variant="bodySRegular" color="textMuted" style={styles.center}>
-          Cihazı fabrika ayarlarına döndürdükten sonra uygulamayı yeniden açabilirsiniz.
+          {t('Cihazı fabrika ayarlarına döndürdükten sonra uygulamayı yeniden açabilirsiniz.')}
         </AppText>
       </View>
     </SafeAreaView>

@@ -5,6 +5,7 @@ import { Pressable } from 'react-native';
 
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { useColors } from '@/shared/theme';
+import { t } from '@/shared/i18n';
 
 export function HomeButton() {
   const colors = useColors();
@@ -14,7 +15,7 @@ export function HomeButton() {
     <Pressable
       testID="go-home"
       accessibilityRole="button"
-      accessibilityLabel="Ana sayfaya dön"
+      accessibilityLabel={t('Ana sayfaya dön')}
       hitSlop={12}
       onPress={() => navigation.popTo('Home')}
     >

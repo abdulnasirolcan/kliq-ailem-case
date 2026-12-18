@@ -8,6 +8,7 @@ import { spacing } from '@/shared/theme';
 import { Button, EmptyState, ErrorState, Screen, Skeleton } from '@/shared/ui';
 
 import { useWallet } from '../api/walletApi';
+import { t } from '@/shared/i18n';
 
 export function WalletTransactionScreen({
   navigation,
@@ -20,20 +21,20 @@ export function WalletTransactionScreen({
 
   return (
     <Screen
-      title="İşlem Detayı"
+      title={t('İşlem Detayı')}
       headerAction={<HomeButton />}
       footer={
         transaction && (
           <View style={styles.actions}>
             <Button
               testID="view-receipt"
-              title="Dekont Görüntüle"
+              title={t('Dekont Görüntüle')}
               onPress={() => navigation.navigate('Receipt', { transactionId })}
             />
             {recipientChildId && (
               <Button
                 testID="repeat"
-                title="Tekrarla"
+                title={t('Tekrarla')}
                 variant="outline"
                 onPress={() =>
                   navigation.navigate('SendAllowance', {
@@ -52,8 +53,8 @@ export function WalletTransactionScreen({
       ) : data ? (
         <EmptyState
           illustration={NotFound}
-          title="İşlem Bulunamadı"
-          description="Bu işlem artık görüntülenemiyor."
+          title={t('İşlem Bulunamadı')}
+          description={t('Bu işlem artık görüntülenemiyor.')}
         />
       ) : error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />

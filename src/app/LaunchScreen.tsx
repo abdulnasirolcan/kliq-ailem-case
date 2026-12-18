@@ -16,6 +16,7 @@ import { createStyles, spacing } from '@/shared/theme';
 import { AppText } from '@/shared/ui';
 
 import splashLogo from '../../assets/splash-icon.png';
+import { t } from '@/shared/i18n';
 
 const LOGO_SIZE = 160;
 const HANDOFF_MS = 200;
@@ -78,7 +79,7 @@ export function LaunchScreen({ onFinish }: { onFinish: () => void }) {
       </Animated.View>
       <Animated.View style={[styles.title, titleStyle]}>
         <AppText variant="heading4" color="onPrimary">
-          Kliq Ailem
+          {t('Kliq Ailem')}
         </AppText>
       </Animated.View>
     </Animated.View>

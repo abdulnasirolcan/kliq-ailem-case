@@ -24,6 +24,7 @@ import { runWithIdentity } from '@/shared/security';
 import { useCancelCard, usePermissions } from '../api/permissionsApi';
 import { type CardCancelReason, VIRTUAL_CARD_TAB_ID } from '../model/types';
 import { CardSummary } from '../ui/CardSummary';
+import { t } from '@/shared/i18n';
 
 type CardKind = RootStackParamList['CancelCard']['kind'];
 
@@ -34,37 +35,42 @@ interface CancelReason {
 }
 
 const titles: Record<CardKind, string> = {
-  PHYSICAL: 'Kart Kayıp / Çalıntı / İptal',
-  VIRTUAL: 'Sanal Kart İptal',
+  PHYSICAL: t('Kart Kayıp / Çalıntı / İptal'),
+  VIRTUAL: t('Sanal Kart İptal'),
 };
 
 const hints: Record<CardKind, string> = {
-  PHYSICAL:
+  PHYSICAL: t(
     'Kartı bulma ihtimaliniz varsa iptal yerine izinler ekranından geçici olarak dondurabilirsiniz.',
-  VIRTUAL: 'Kartı yeniden kullanacaksanız iptal yerine izinler ekranından dondurabilirsiniz.',
+  ),
+  VIRTUAL: t('Kartı yeniden kullanacaksanız iptal yerine izinler ekranından dondurabilirsiniz.'),
 };
 
 const unused: CancelReason = {
   key: 'UNUSED',
-  title: 'Artık kullanılmıyor',
-  description: 'Kart kalıcı olarak kapatılır.',
+  title: t('Artık kullanılmıyor'),
+  description: t('Kart kalıcı olarak kapatılır.'),
 };
 
 const reasonsByKind: Record<CardKind, CancelReason[]> = {
   PHYSICAL: [
-    { key: 'LOST', title: 'Kartı kaybettim', description: 'Kartın nerede olduğu bilinmiyor.' },
+    {
+      key: 'LOST',
+      title: t('Kartı kaybettim'),
+      description: t('Kartın nerede olduğu bilinmiyor.'),
+    },
     {
       key: 'STOLEN',
-      title: 'Kart çalındı',
-      description: 'Tanımadığınız harcamalar için ayrıca itiraz kaydı oluşturun.',
+      title: t('Kart çalındı'),
+      description: t('Tanımadığınız harcamalar için ayrıca itiraz kaydı oluşturun.'),
     },
     unused,
   ],
   VIRTUAL: [
     {
       key: 'STOLEN',
-      title: 'Kart bilgileri çalındı',
-      description: 'Tanımadığınız harcamalar için ayrıca itiraz kaydı oluşturun.',
+      title: t('Kart bilgileri çalındı'),
+      description: t('Tanımadığınız harcamalar için ayrıca itiraz kaydı oluşturun.'),
     },
     unused,
   ],
@@ -94,13 +100,13 @@ export function CancelCardScreen({
         onSuccess: () => {
           leave();
           setIsConfirmOpen(false);
-          showToast({ type: 'SUCCESS', title: 'Kart iptal edildi', message: card.cardName });
+          showToast({ type: 'SUCCESS', title: t('Kart iptal edildi'), message: card.cardName });
         },
         onError: (cause) => {
           setIsConfirmOpen(false);
           showToast({
             type: 'ERROR',
-            title: 'Kart iptal edilemedi',
+            title: t('Kart iptal edilemedi'),
             message: ApiError.from(cause).message,
           });
         },
@@ -115,7 +121,7 @@ export function CancelCardScreen({
         (!data || (card && !card.isCancelled)) && (
           <Button
             testID="cancel-card"
-            title="Kartı İptal Et"
+            title={t('Kartı İptal Et')}
             disabled={!card || !reason}
             onPress={() => setIsConfirmOpen(true)}
           />
@@ -126,8 +132,8 @@ export function CancelCardScreen({
         !tab || !card ? (
           <EmptyState
             illustration={NotFound}
-            title="Kart Bulunamadı"
-            description="Çocuğunuz adına açılmış bir kart henüz yok."
+            title={t('Kart Bulunamadı')}
+            description={t('Çocuğunuz adına açılmış bir kart henüz yok.')}
           />
         ) : (
           <View style={styles.content}>
@@ -138,12 +144,12 @@ export function CancelCardScreen({
             />
             {card.isCancelled ? (
               <AppText variant="bodySRegular" color="textMuted">
-                Bu kart daha önce iptal edildi.
+                {t('Bu kart daha önce iptal edildi.')}
               </AppText>
             ) : (
               <>
                 <View accessibilityRole="radiogroup" style={styles.section}>
-                  <AppText variant="bodySBold">İptal nedeni</AppText>
+                  <AppText variant="bodySBold">{t('İptal nedeni')}</AppText>
                   {reasonsByKind[kind].map(({ key, title, description }) => (
                     <RadioRow
                       key={key}
@@ -173,15 +179,18 @@ export function CancelCardScreen({
       {isConfirmOpen && card && (
         <Dialog
           illustration={Warning}
-          title="Kart kalıcı olarak iptal edilecek"
-          message={`${card.cardName} (${card.maskedNumber}) bir daha kullanılamaz. Bu işlem geri alınamaz.`}
+          title={t('Kart kalıcı olarak iptal edilecek')}
+          message={t('{{card}} ({{number}}) bir daha kullanılamaz. Bu işlem geri alınamaz.', {
+            card: card.cardName,
+            number: card.maskedNumber,
+          })}
           loading={cancelCard.isPending}
           primary={{
-            label: 'İptal Et',
+            label: t('İptal Et'),
             onPress: () =>
-              void runWithIdentity('Kartı iptal etmek için kimliğinizi doğrulayın', submit),
+              void runWithIdentity(t('Kartı iptal etmek için kimliğinizi doğrulayın'), submit),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setIsConfirmOpen(false) }}
         />
       )}
     </Screen>

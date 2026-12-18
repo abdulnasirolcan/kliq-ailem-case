@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { createStyles, radius } from '@/shared/theme';
+import { t } from '@/shared/i18n';
 
 interface SkeletonProps {
   height: number;
@@ -28,7 +29,7 @@ export function Skeleton({ height, width = '100%' }: SkeletonProps) {
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      accessibilityLabel="Yükleniyor"
+      accessibilityLabel={t('Yükleniyor')}
       style={[styles.base, { height, width }, animatedStyle]}
     />
   );

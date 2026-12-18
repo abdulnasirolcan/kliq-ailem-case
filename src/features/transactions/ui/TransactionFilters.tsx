@@ -6,6 +6,7 @@ import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, DateField, SearchField } from '@/shared/ui';
 
 import { ALL_DATES, type DateRange } from '../model/filterTransactions';
+import { t } from '@/shared/i18n';
 
 interface TransactionFiltersProps {
   search: string;
@@ -32,14 +33,14 @@ export function TransactionFilters({
       <View style={styles.searchRow}>
         <SearchField
           testID="search-transactions"
-          placeholder="İşlem ara"
+          placeholder={t('İşlem ara')}
           value={search}
           onChange={onSearch}
         />
         <Pressable
           testID="toggle-filters"
           accessibilityRole="button"
-          accessibilityLabel="Tarih filtresi"
+          accessibilityLabel={t('Tarih filtresi')}
           accessibilityState={{ expanded: isExpanded }}
           onPress={() => setIsExpanded((current) => !current)}
           style={[styles.toggle, hasRange && styles.activeToggle]}
@@ -51,7 +52,7 @@ export function TransactionFilters({
         <View style={styles.fields}>
           <DateField
             testID="date-from"
-            label="Başlangıç Tarihi"
+            label={t('Başlangıç Tarihi')}
             value={range.from}
             initialDay={range.to ?? latestDay}
             maxDay={range.to}
@@ -59,7 +60,7 @@ export function TransactionFilters({
           />
           <DateField
             testID="date-to"
-            label="Bitiş Tarihi"
+            label={t('Bitiş Tarihi')}
             value={range.to}
             initialDay={latestDay}
             minDay={range.from}
@@ -76,7 +77,7 @@ export function TransactionFilters({
           style={styles.clear}
         >
           <AppText variant="bodySSemiBold" color="info">
-            Tarihleri Temizle
+            {t('Tarihleri Temizle')}
           </AppText>
         </Pressable>
       )}

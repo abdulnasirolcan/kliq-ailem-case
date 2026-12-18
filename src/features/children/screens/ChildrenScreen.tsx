@@ -25,11 +25,14 @@ import { getAddRestriction } from '../model/getAddRestriction';
 import type { RegisteredChild } from '../model/types';
 import { ChildCard } from '../ui/ChildCard';
 import { FamilyMotivationCard } from '../ui/FamilyMotivationCard';
+import { t } from '@/shared/i18n';
 
 const getRemovalMessage = ({ fullName, account }: RegisteredChild) => {
   const balanceNote =
-    account && account.balance > 0 ? ` Hesapta ${account.formattedBalance} bakiye bulunuyor.` : '';
-  return `${fullName} aile hesabınızdan çıkarılacak.${balanceNote} Devam etmek istiyor musunuz?`;
+    account && account.balance > 0
+      ? ` ${t('Hesapta {{balance}} bakiye bulunuyor.', { balance: account.formattedBalance })}`
+      : '';
+  return `${t('{{name}} aile hesabınızdan çıkarılacak.', { name: fullName })}${balanceNote} ${t('Devam etmek istiyor musunuz?')}`;
 };
 
 export function ChildrenScreen({
@@ -80,11 +83,11 @@ export function ChildrenScreen({
   const remind = ({ id, fullName }: RegisteredChild) =>
     remindChild.mutate(id, {
       onSuccess: () =>
-        showToast({ type: 'SUCCESS', title: 'Hatırlatma gönderildi', message: fullName }),
+        showToast({ type: 'SUCCESS', title: t('Hatırlatma gönderildi'), message: fullName }),
       onError: (cause) =>
         showToast({
           type: 'ERROR',
-          title: 'Hatırlatma gönderilemedi',
+          title: t('Hatırlatma gönderilemedi'),
           message: ApiError.from(cause).message,
         }),
       onSettled: closePending,
@@ -92,11 +95,12 @@ export function ChildrenScreen({
 
   const confirmRemoval = ({ id, fullName }: RegisteredChild) =>
     removeChild.mutate(id, {
-      onSuccess: () => showToast({ type: 'SUCCESS', title: `${fullName} kaldırıldı` }),
+      onSuccess: () =>
+        showToast({ type: 'SUCCESS', title: t('{{name}} kaldırıldı', { name: fullName }) }),
       onError: (cause) =>
         showToast({
           type: 'ERROR',
-          title: 'Çocuk kaldırılamadı',
+          title: t('Çocuk kaldırılamadı'),
           message: ApiError.from(cause).message,
         }),
       onSettled: () => setRemovingId(null),
@@ -104,7 +108,7 @@ export function ChildrenScreen({
 
   return (
     <Screen
-      title="Kliq Ailem"
+      title={t('Kliq Ailem')}
       contentTop={children?.length === 0 ? 17 : undefined}
       footer={
         <View style={styles.footer}>
@@ -115,7 +119,7 @@ export function ChildrenScreen({
           )}
           <Button
             testID="add-child"
-            title="Kliq Aileme Ekle"
+            title={t('Kliq Aileme Ekle')}
             disabled={!data || restriction !== null}
             onPress={() => navigation.navigate('AddChild')}
           />
@@ -129,14 +133,20 @@ export function ChildrenScreen({
       )}
       <View style={styles.list}>
         <View style={styles.listHeader}>
-          <AppText variant="bodySBold">Kliq Ailem</AppText>
+          <AppText variant="bodySBold">{t('Kliq Ailem')}</AppText>
           {data && (
             <AppText
               variant="bodySRegular"
               color="textMuted"
-              accessibilityLabel={`${data.parentInfo.maxAllowedChildren} çocuk hakkından ${data.registeredChildren.length} tanesi kullanıldı`}
+              accessibilityLabel={t('{{total}} çocuk hakkından {{used}} tanesi kullanıldı', {
+                total: data.parentInfo.maxAllowedChildren,
+                used: data.registeredChildren.length,
+              })}
             >
-              {data.registeredChildren.length}/{data.parentInfo.maxAllowedChildren} çocuk
+              {t('{{used}}/{{total}} çocuk', {
+                used: data.registeredChildren.length,
+                total: data.parentInfo.maxAllowedChildren,
+              })}
             </AppText>
           )}
         </View>
@@ -165,36 +175,38 @@ export function ChildrenScreen({
         {children?.length === 0 && (
           <EmptyState
             illustration={NoMember}
-            title="Henüz Aile Üyesi Eklemedin"
-            description="Velisi/vasisi olduğun 18 yaşından küçük Kliq Ailem üyeleri burada listelenecek."
+            title={t('Henüz Aile Üyesi Eklemedin')}
+            description={t(
+              'Velisi/vasisi olduğun 18 yaşından küçük Kliq Ailem üyeleri burada listelenecek.',
+            )}
           />
         )}
       </View>
       {pendingChild && (
         <Dialog
           illustration={Info}
-          title="Bilgilendirme"
-          message="Üyelik süreci aktifleştirildiğinde detayları görebilirsin."
+          title={t('Bilgilendirme')}
+          message={t('Üyelik süreci aktifleştirildiğinde detayları görebilirsin.')}
           loading={remindChild.isPending}
-          primary={{ label: 'Tamam', onPress: closePending }}
-          secondary={{ label: 'Hatırlatma Gönder', onPress: () => remind(pendingChild) }}
+          primary={{ label: t('Tamam'), onPress: closePending }}
+          secondary={{ label: t('Hatırlatma Gönder'), onPress: () => remind(pendingChild) }}
           onDismiss={closePending}
         />
       )}
       {removingChild && (
         <Dialog
           illustration={Warning}
-          title="Çocuğu Kaldır"
+          title={t('Çocuğu Kaldır')}
           message={getRemovalMessage(removingChild)}
           loading={removeChild.isPending}
           primary={{
-            label: 'Evet, Kaldır',
+            label: t('Evet, Kaldır'),
             onPress: () =>
-              void runWithIdentity('Çocuğu kaldırmak için kimliğinizi doğrulayın', () =>
+              void runWithIdentity(t('Çocuğu kaldırmak için kimliğinizi doğrulayın'), () =>
                 confirmRemoval(removingChild),
               ),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setRemovingId(null) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setRemovingId(null) }}
         />
       )}
     </Screen>

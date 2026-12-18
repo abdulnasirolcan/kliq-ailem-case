@@ -16,6 +16,7 @@ import type { HomeAction } from './homeActions';
 import { OperationsTab } from './OperationsTab';
 import { useApprovalReminder } from './useApprovalReminder';
 import { WalletTab } from './WalletTab';
+import { t } from '@/shared/i18n';
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
   const styles = useStyles();
@@ -46,7 +47,7 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParam
         return showToast({
           type: 'INFO',
           title,
-          message: 'Bu özellik yakında kullanıma açılacak.',
+          message: t('Bu özellik yakında kullanıma açılacak.'),
         });
     }
   };

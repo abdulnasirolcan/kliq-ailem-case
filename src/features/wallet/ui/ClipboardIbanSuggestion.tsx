@@ -6,6 +6,7 @@ import { AppState, Pressable, useWindowDimensions, View } from 'react-native';
 import { findTurkishIban } from '@/shared/lib';
 import { createStyles, radius, spacing, useColors } from '@/shared/theme';
 import { AppText, showToast } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 interface ClipboardIbanSuggestionProps {
   ownIban: string;
@@ -41,16 +42,16 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
     if (!iban) {
       showToast({
         type: 'INFO',
-        title: 'Panoda IBAN bulunamadı',
-        message: 'Kopyaladığınız metinde TR ile başlayan bir IBAN yok.',
+        title: t('Panoda IBAN bulunamadı'),
+        message: t('Kopyaladığınız metinde TR ile başlayan bir IBAN yok.'),
       });
       return;
     }
     if (iban === ownIban) {
       showToast({
         type: 'INFO',
-        title: 'Bu IBAN sizin hesabınız',
-        message: 'Kendi hesabınıza FAST ile gönderim yapamazsınız.',
+        title: t('Bu IBAN sizin hesabınız'),
+        message: t('Kendi hesabınıza FAST ile gönderim yapamazsınız.'),
       });
       return;
     }
@@ -61,7 +62,7 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
     try {
       applyText(await Clipboard.getStringAsync());
     } catch {
-      showToast({ type: 'ERROR', title: 'Pano okunamadı' });
+      showToast({ type: 'ERROR', title: t('Pano okunamadı') });
     }
   };
 
@@ -69,9 +70,9 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
     <View testID="clipboard-iban" style={styles.container}>
       <ClipboardPaste size={20} strokeWidth={1.5} color={colors.text} />
       <View style={styles.texts}>
-        <AppText variant="bodySBold">Kopyaladığınız IBAN’ı yapıştırın</AppText>
+        <AppText variant="bodySBold">{t('Kopyaladığınız IBAN’ı yapıştırın')}</AppText>
         <AppText variant="bodyXSMedium" color="textMuted">
-          Mesajın tamamını kopyalasanız da IBAN ayıklanır.
+          {t('Mesajın tamamını kopyalasanız da IBAN ayıklanır.')}
         </AppText>
       </View>
       {Clipboard.isPasteButtonAvailable && !isLargeText ? (
@@ -91,12 +92,12 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
         <Pressable
           testID="clipboard-paste"
           accessibilityRole="button"
-          accessibilityLabel="Panodan yapıştır"
+          accessibilityLabel={t('Panodan yapıştır')}
           onPress={() => void pasteFromClipboard()}
           style={styles.fallbackButton}
         >
           <AppText variant="bodySBold" color="onBrand">
-            Yapıştır
+            {t('Yapıştır')}
           </AppText>
         </Pressable>
       )}

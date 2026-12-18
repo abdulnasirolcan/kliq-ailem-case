@@ -3,6 +3,7 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { ensurePermission } from './ensurePermission';
+import { t } from '@/shared/i18n';
 
 const APPROVALS_CHANNEL = 'approvals';
 
@@ -18,7 +19,7 @@ export function configureNotifications() {
   });
   if (Platform.OS === 'android') {
     void Notifications.setNotificationChannelAsync(APPROVALS_CHANNEL, {
-      name: 'Onay bekleyen işlemler',
+      name: t('Onay bekleyen işlemler'),
       importance: AndroidImportance.HIGH,
     }).catch(() => undefined);
   }
@@ -28,9 +29,10 @@ export const ensureNotificationPermission = () =>
   ensurePermission({
     get: () => Notifications.getPermissionsAsync(),
     request: () => Notifications.requestPermissionsAsync(),
-    title: 'Bildirim izni kapalı',
-    deniedMessage:
+    title: t('Bildirim izni kapalı'),
+    deniedMessage: t(
       'Onay bekleyen işlemlerden haberdar olmak için Ayarlar’dan bildirimlere izin verin.',
+    ),
   });
 
 export interface LocalNotification {

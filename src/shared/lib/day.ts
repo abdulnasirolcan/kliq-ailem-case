@@ -1,3 +1,5 @@
+import { getDateLocale } from '@/shared/i18n';
+
 const pad = (value: number) => String(value).padStart(2, '0');
 
 export const toDayKey = (date: Date): string =>
@@ -17,7 +19,7 @@ export const toOffsetIso = (date: Date): string => {
   return `${local}${offset < 0 ? '-' : '+'}${hours}:${pad(Math.abs(offset) % 60)}`;
 };
 
-const monthFormatter = new Intl.DateTimeFormat('tr-TR', { month: 'long' });
+const monthFormatter = new Intl.DateTimeFormat(getDateLocale(), { month: 'long' });
 
 export function formatPeriod(days: string[]): string {
   const sorted = [...days].sort();

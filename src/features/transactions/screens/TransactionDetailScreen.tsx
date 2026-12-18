@@ -14,10 +14,11 @@ import type { ApprovalDecision } from '../model/types';
 import { HomeButton } from '../ui/HomeButton';
 import { TransactionFooterLogos } from '../ui/TransactionFooterLogos';
 import { TransactionSummaryCard } from '../ui/TransactionSummaryCard';
+import { t } from '@/shared/i18n';
 
 const successTitles: Record<ApprovalDecision, string> = {
-  APPROVE: 'İşlem onaylandı',
-  REJECT: 'İşlem reddedildi',
+  APPROVE: t('İşlem onaylandı'),
+  REJECT: t('İşlem reddedildi'),
 };
 
 export function TransactionDetailScreen({
@@ -30,7 +31,7 @@ export function TransactionDetailScreen({
   const transaction = data?.items.find(({ id }) => id === transactionId);
 
   const confirmAndSubmit = (decision: ApprovalDecision) =>
-    void runWithIdentity('İşlemi sonuçlandırmak için kimliğinizi doğrulayın', () =>
+    void runWithIdentity(t('İşlemi sonuçlandırmak için kimliğinizi doğrulayın'), () =>
       submit(decision),
     );
 
@@ -45,7 +46,7 @@ export function TransactionDetailScreen({
         onError: (cause) =>
           showToast({
             type: 'ERROR',
-            title: 'İşlem sonuçlandırılamadı',
+            title: t('İşlem sonuçlandırılamadı'),
             message: ApiError.from(cause).message,
           }),
       },
@@ -54,21 +55,21 @@ export function TransactionDetailScreen({
 
   return (
     <Screen
-      title="İşlem Detayı"
+      title={t('İşlem Detayı')}
       headerAction={<HomeButton />}
       footer={
         transaction?.requiresParentAction ? (
           <View style={styles.actions}>
             <Button
               testID="approve"
-              title="Onayla"
+              title={t('Onayla')}
               loading={pendingDecision === 'APPROVE'}
               disabled={pendingDecision === 'REJECT'}
               onPress={() => confirmAndSubmit('APPROVE')}
             />
             <Button
               testID="reject"
-              title="Reddet"
+              title={t('Reddet')}
               variant="outline"
               loading={pendingDecision === 'REJECT'}
               disabled={pendingDecision === 'APPROVE'}
@@ -81,7 +82,7 @@ export function TransactionDetailScreen({
               <View style={styles.actions}>
                 <Button
                   testID="view-receipt"
-                  title="Dekont Görüntüle"
+                  title={t('Dekont Görüntüle')}
                   onPress={() =>
                     navigation.navigate('Receipt', { childId, childName, transactionId })
                   }
@@ -89,7 +90,7 @@ export function TransactionDetailScreen({
                 {isRepeatable(transaction) && (
                   <Button
                     testID="repeat"
-                    title="Tekrarla"
+                    title={t('Tekrarla')}
                     variant="outline"
                     onPress={() =>
                       navigation.navigate('SendAllowance', { childId, amount: transaction.amount })
@@ -107,15 +108,17 @@ export function TransactionDetailScreen({
         <TransactionSummaryCard transaction={transaction}>
           {transaction.requiresParentAction && (
             <AppText variant="bodyXSRegular" color="textMuted">
-              Kararınız yalnızca bu işlem için geçerlidir; çocuğunuzun izin ayarları değişmez.
+              {t(
+                'Kararınız yalnızca bu işlem için geçerlidir; çocuğunuzun izin ayarları değişmez.',
+              )}
             </AppText>
           )}
         </TransactionSummaryCard>
       ) : data ? (
         <EmptyState
           illustration={NotFound}
-          title="İşlem Bulunamadı"
-          description="Bu işlem artık görüntülenemiyor."
+          title={t('İşlem Bulunamadı')}
+          description={t('Bu işlem artık görüntülenemiyor.')}
         />
       ) : error ? (
         <ErrorState error={error} retrying={isFetching} onRetry={refetch} />

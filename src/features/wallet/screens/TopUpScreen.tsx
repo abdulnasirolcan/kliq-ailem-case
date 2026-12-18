@@ -25,6 +25,7 @@ import {
   type TopUpForm,
 } from '../model/walletFormSchemas';
 import { AmountCard } from '../ui/AmountCard';
+import { t } from '@/shared/i18n';
 
 const QUICK_AMOUNTS = [250, 500, 1000, 5000];
 
@@ -54,15 +55,15 @@ export function TopUpScreen() {
           setIsConfirmOpen(false);
           showToast({
             type: 'SUCCESS',
-            title: 'Para yüklendi',
-            message: `${formatCurrency(amount)} hesabınıza eklendi.`,
+            title: t('Para yüklendi'),
+            message: t('{{amount}} hesabınıza eklendi.', { amount: formatCurrency(amount) }),
           });
         },
         onError: (cause) => {
           setIsConfirmOpen(false);
           showToast({
             type: 'ERROR',
-            title: 'Para yüklenemedi',
+            title: t('Para yüklenemedi'),
             message: ApiError.from(cause).message,
           });
         },
@@ -72,11 +73,11 @@ export function TopUpScreen() {
 
   return (
     <Screen
-      title="Para Yükle"
+      title={t('Para Yükle')}
       footer={
         <Button
           testID="top-up"
-          title="Devam Et"
+          title={t('Devam Et')}
           disabled={!account || !formState.isValid}
           onPress={() => {
             Keyboard.dismiss();
@@ -92,7 +93,7 @@ export function TopUpScreen() {
             name="bankAccountId"
             render={({ field }) => (
               <View accessibilityRole="radiogroup" style={styles.accounts}>
-                <AppText variant="bodySBold">Hangi hesabınızdan</AppText>
+                <AppText variant="bodySBold">{t('Hangi hesabınızdan')}</AppText>
                 {data.accounts.map(({ id, bankName, maskedIban }) => (
                   <RadioRow
                     key={id}
@@ -107,19 +108,21 @@ export function TopUpScreen() {
             )}
           />
           <View style={styles.section}>
-            <AppText variant="bodySBold">Tutar</AppText>
+            <AppText variant="bodySBold">{t('Tutar')}</AppText>
             <Controller
               control={control}
               name="amount"
               render={({ field, fieldState }) => (
                 <AmountCard
                   testID="top-up-amount"
-                  label="Yüklenecek Tutar"
+                  label={t('Yüklenecek Tutar')}
                   value={field.value}
                   onChange={field.onChange}
                   quickAmounts={QUICK_AMOUNTS}
                   error={fieldState.error?.message ?? null}
-                  hint={`Tek seferde en fazla ${formatCurrency(data.maxAmount)} yükleyebilirsiniz.`}
+                  hint={t('Tek seferde en fazla {{amount}} yükleyebilirsiniz.', {
+                    amount: formatCurrency(data.maxAmount),
+                  })}
                 />
               )}
             />
@@ -136,11 +139,15 @@ export function TopUpScreen() {
       )}
       {isConfirmOpen && account && (
         <Dialog
-          title="Yüklemeyi onaylıyor musunuz?"
-          message={`${formatCurrency(amount)}, ${account.bankName} hesabınızdan (${account.maskedIban}) çekilecek.`}
+          title={t('Yüklemeyi onaylıyor musunuz?')}
+          message={t('{{amount}}, {{bank}} hesabınızdan ({{iban}}) çekilecek.', {
+            amount: formatCurrency(amount),
+            bank: account.bankName,
+            iban: account.maskedIban,
+          })}
           loading={topUp.isPending}
-          primary={{ label: 'Yükle', onPress: submit }}
-          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+          primary={{ label: t('Yükle'), onPress: submit }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setIsConfirmOpen(false) }}
         />
       )}
     </Screen>

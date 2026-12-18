@@ -6,6 +6,7 @@ import { createStyles, radius, spacing } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
 import type { PermissionCardSummary } from '../model/types';
+import { t } from '@/shared/i18n';
 
 interface CardSummaryProps {
   card: PermissionCardSummary;
@@ -14,10 +15,10 @@ interface CardSummaryProps {
 }
 
 const getStatus = (isCancelled: boolean, isActive: boolean) => {
-  if (isCancelled) return { label: 'İptal', color: 'error' } as const;
+  if (isCancelled) return { label: t('İptal'), color: 'error' } as const;
   return isActive
-    ? ({ label: 'Aktif', color: 'onBrand' } as const)
-    : ({ label: 'Pasif', color: 'textMuted' } as const);
+    ? ({ label: t('Aktif'), color: 'onBrand' } as const)
+    : ({ label: t('Pasif'), color: 'textMuted' } as const);
 };
 
 export function CardSummary({ card, isActive, isVirtual = false }: CardSummaryProps) {

@@ -7,13 +7,14 @@ import { AppText, Badge } from '@/shared/ui';
 import type { HomeAction } from './homeActions';
 import { menuItems } from './menuItems';
 import { TabHeader } from './TabHeader';
+import { t } from '@/shared/i18n';
 
 export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAction) => void }) {
   const colors = useColors();
   const styles = useStyles();
   return (
     <View style={styles.container}>
-      <TabHeader title="İşlemler" />
+      <TabHeader title={t('İşlemler')} />
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
         {menuItems.map(({ key, title, icon: Icon, iconBackground, isNew }) => (
           <Pressable
@@ -30,7 +31,7 @@ export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAct
             <AppText variant="bodyMBold" numberOfLines={1} style={styles.title}>
               {title}
             </AppText>
-            {isNew && <Badge label="Yeni" tone="new" />}
+            {isNew && <Badge label={t('Yeni')} tone="new" />}
             <ChevronRight color={colors.text} style={styles.chevron} />
           </Pressable>
         ))}

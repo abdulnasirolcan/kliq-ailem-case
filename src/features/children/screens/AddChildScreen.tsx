@@ -10,6 +10,7 @@ import { useChildren } from '../api/childrenApi';
 import { getAddRestriction } from '../model/getAddRestriction';
 import type { AvailableChild } from '../model/types';
 import { SelectableChildCard } from '../ui/SelectableChildCard';
+import { t } from '@/shared/i18n';
 
 export function AddChildScreen({
   navigation,
@@ -20,11 +21,11 @@ export function AddChildScreen({
 
   return (
     <Screen
-      title="Aile Üyesi Ekle"
+      title={t('Aile Üyesi Ekle')}
       footer={
         <Button
           testID="continue-child"
-          title="Devam Et"
+          title={t('Devam Et')}
           disabled={selected === null || restriction !== null}
           onPress={() => {
             if (selected) navigation.navigate('InviteChild', { childId: selected.id });
@@ -33,7 +34,7 @@ export function AddChildScreen({
       }
     >
       <View accessibilityRole="radiogroup" style={styles.list}>
-        <AppText variant="bodySBold">Eklemek istediğin çocuğu seç</AppText>
+        <AppText variant="bodySBold">{t('Eklemek istediğin çocuğu seç')}</AppText>
         {data ? (
           <>
             {restriction && (

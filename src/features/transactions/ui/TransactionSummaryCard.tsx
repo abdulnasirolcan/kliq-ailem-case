@@ -9,16 +9,17 @@ import type { DetailRow } from '../model/receiptRows';
 import type { Transaction } from '../model/types';
 import { DetailRows } from './DetailRows';
 import { TransactionIcon } from './TransactionIcon';
+import { t } from '@/shared/i18n';
 
 const getRows = (transaction: Transaction): DetailRow[] => [
-  ['İşlem No', transaction.id],
-  ['İşlem Tipi', getTypeLabel(transaction)],
+  [t('İşlem No'), transaction.id],
+  [t('İşlem Tipi'), getTypeLabel(transaction)],
   ['Kategori', transaction.category],
-  ['İşlem Tarihi', transaction.formattedDate],
+  [t('İşlem Tarihi'), transaction.formattedDate],
   ['Kanal', getChannelLabel(transaction.channel)],
   ['Durum', statusLabels[transaction.status]],
   [
-    'Açıklama',
+    t('Açıklama'),
     transaction.description ||
       (transaction.requiresParentAction && transaction.approvalNote) ||
       '-',

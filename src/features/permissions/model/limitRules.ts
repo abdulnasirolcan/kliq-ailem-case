@@ -2,6 +2,7 @@ import { formatCurrency } from '@/shared/lib';
 
 import { isEffectivelyEnabled, type PermissionParents } from './permissionRules';
 import type { LimitAmounts, PermissionTab, PermissionValues, SpendingLimit } from './types';
+import { t } from '@/shared/i18n';
 
 export const collectLimits = (tabs: PermissionTab[]): SpendingLimit[] =>
   tabs.flatMap(({ limits }) => limits ?? []);
@@ -10,7 +11,7 @@ export const collectAmounts = (limits: SpendingLimit[]): LimitAmounts =>
   Object.fromEntries(limits.map(({ id, amount }) => [id, amount]));
 
 export function validateLimit({ maxAmount }: SpendingLimit, amount: number): string | null {
-  if (amount <= 0) return 'Limit 0’dan büyük olmalı.';
+  if (amount <= 0) return t('Limit 0’dan büyük olmalı.');
   if (amount > maxAmount) return `En fazla ${formatCurrency(maxAmount)} girebilirsiniz.`;
   return null;
 }

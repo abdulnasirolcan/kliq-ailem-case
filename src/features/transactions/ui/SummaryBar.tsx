@@ -5,6 +5,7 @@ import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, Button, useBottomInset } from '@/shared/ui';
 
 import type { TransactionSummary } from '../model/types';
+import { t } from '@/shared/i18n';
 
 interface SummaryBarProps {
   summary: TransactionSummary;
@@ -35,13 +36,18 @@ export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
         <View style={styles.row}>
           <View style={styles.pending}>
             <AppText variant="bodySRegular" color="textMuted" numberOfLines={2}>
-              {pendingApprovalCount} işlem onay bekliyor
+              {t('{{count}} işlem onay bekliyor', { count: pendingApprovalCount })}
             </AppText>
             <AppText variant="bodyLBold" numberOfLines={1} adjustsFontSizeToFit>
               {formatCurrency(pendingApprovalTotal)}
             </AppText>
           </View>
-          <Button testID="approve-all" title="Tümünü Onayla" size="medium" onPress={onApproveAll} />
+          <Button
+            testID="approve-all"
+            title={t('Tümünü Onayla')}
+            size="medium"
+            onPress={onApproveAll}
+          />
         </View>
       )}
     </View>

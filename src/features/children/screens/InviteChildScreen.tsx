@@ -29,8 +29,9 @@ import { useAddChild, useChildren } from '../api/childrenApi';
 import { inviteSchema, type InviteForm } from '../model/inviteSchema';
 import type { AvailableChild, ResultModalContent } from '../model/types';
 import { CountryCodeBox } from '../ui/CountryCodeBox';
+import { t } from '@/shared/i18n';
 
-const CONTRACT_LABEL = 'Kliq Aile Sözleşmesi’ni okudum, onaylıyorum.';
+const CONTRACT_LABEL = t('Kliq Aile Sözleşmesi’ni okudum, onaylıyorum.');
 
 export function InviteChildScreen({
   navigation,
@@ -61,7 +62,7 @@ export function InviteChildScreen({
           setResult(null);
           showToast({
             type: 'ERROR',
-            title: 'Çocuk eklenemedi',
+            title: t('Çocuk eklenemedi'),
             message: ApiError.from(cause).message,
           });
         },
@@ -70,7 +71,7 @@ export function InviteChildScreen({
   };
 
   const confirmAndSubmit = (childId: string) =>
-    void runWithIdentity('Çocuğu eklemek için kimliğinizi doğrulayın', () => submit(childId));
+    void runWithIdentity(t('Çocuğu eklemek için kimliğinizi doğrulayın'), () => submit(childId));
 
   const finish = (openPermissionsOf?: AvailableChild) =>
     navigation.reset({
@@ -127,12 +128,12 @@ export function InviteChildScreen({
 
   return (
     <Screen
-      title="Aile Üyesi Ekle"
+      title={t('Aile Üyesi Ekle')}
       contentTop={spacing.l}
       footer={
         <Button
           testID="submit-child"
-          title="Davet Gönder"
+          title={t('Davet Gönder')}
           disabled={!child || !formState.isValid}
           loading={addChild.isPending && result === null}
           onPress={() => {
@@ -149,11 +150,11 @@ export function InviteChildScreen({
               name="phone"
               render={({ field, fieldState }) => (
                 <>
-                  <CountryCodeBox label="GSM No" isFilled={field.value !== ''} />
+                  <CountryCodeBox label={t('GSM No')} isFilled={field.value !== ''} />
                   <View style={styles.phoneField}>
                     <TextField
                       testID="phone"
-                      label="GSM No"
+                      label={t('GSM No')}
                       hideLabel
                       placeholder="(___) ___ __ __"
                       kind="phone"
@@ -170,8 +171,9 @@ export function InviteChildScreen({
           </View>
           <TextField label="TCKN" value={child.maskedIdentityNumber} editable={false} />
           <AppText variant="bodyXSRegular" color="textMuted">
-            Davet bağlantısı çocuğunuzun telefonuna SMS ile gönderilir. Kimlik bilgisi banka
-            kaydınızdan alınır, yeniden girmeniz gerekmez.
+            {t(
+              'Davet bağlantısı çocuğunuzun telefonuna SMS ile gönderilir. Kimlik bilgisi banka kaydınızdan alınır, yeniden girmeniz gerekmez.',
+            )}
           </AppText>
           <Card style={styles.contract}>
             <View style={styles.contractText}>
@@ -186,7 +188,7 @@ export function InviteChildScreen({
                 }}
               >
                 <AppText variant="bodySBold" color="info">
-                  Sözleşmeyi Oku
+                  {t('Sözleşmeyi Oku')}
                 </AppText>
               </Pressable>
             </View>

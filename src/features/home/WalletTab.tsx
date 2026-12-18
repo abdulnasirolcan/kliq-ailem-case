@@ -22,15 +22,16 @@ import { copySensitiveText } from '@/shared/security';
 import { useBalanceVisibility } from './balanceVisibilityStore';
 import { HomeBanner } from './HomeBanner';
 import type { HomeAction } from './homeActions';
+import { t } from '@/shared/i18n';
 
 const VISIBLE_TRANSACTIONS = 4;
 const HIDDEN_BALANCE = '•••••• TL';
 
 const actions: { label: string; icon: LucideIcon; action: HomeAction }[] = [
-  { label: 'Yükle', icon: Plus, action: { key: 'top-up', title: 'Para Yükle' } },
-  { label: 'Gönder', icon: ArrowUp, action: { key: 'send', title: 'Para Gönder' } },
-  { label: 'İste', icon: ArrowDown, action: { key: 'request', title: 'Para İste' } },
-  { label: 'Öde', icon: Minus, action: { key: 'pay', title: 'Ödeme Yap' } },
+  { label: t('Yükle'), icon: Plus, action: { key: 'top-up', title: t('Para Yükle') } },
+  { label: t('Gönder'), icon: ArrowUp, action: { key: 'send', title: t('Para Gönder') } },
+  { label: t('İste'), icon: ArrowDown, action: { key: 'request', title: t('Para İste') } },
+  { label: t('Öde'), icon: Minus, action: { key: 'pay', title: t('Ödeme Yap') } },
 ];
 
 interface WalletTabProps {
@@ -72,7 +73,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
               {wallet ? (
                 <>
                   <CopyRow
-                    label="Kliq ID"
+                    label={t('Kliq ID')}
                     text={`Kliq ID: ${wallet.kliqId}`}
                     value={wallet.kliqId}
                   />
@@ -89,9 +90,9 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Bildirimler"
+              accessibilityLabel={t('Bildirimler')}
               hitSlop={8}
-              onPress={() => onOpenAction({ key: 'notifications', title: 'Bildirimler' })}
+              onPress={() => onOpenAction({ key: 'notifications', title: t('Bildirimler') })}
               style={styles.bell}
             >
               <Bell size={22} strokeWidth={1.5} color={colors.onBrand} />
@@ -102,12 +103,12 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
           </View>
           <View style={styles.balanceLabel}>
             <AppText variant="bodyLBold" color="onBrand">
-              Toplam Bakiye
+              {t('Toplam Bakiye')}
             </AppText>
             <Pressable
               testID="toggle-balance"
               accessibilityRole="button"
-              accessibilityLabel={isBalanceHidden ? 'Bakiyeyi göster' : 'Bakiyeyi gizle'}
+              accessibilityLabel={isBalanceHidden ? t('Bakiyeyi göster') : t('Bakiyeyi gizle')}
               hitSlop={12}
               onPress={toggleBalance}
             >
@@ -124,7 +125,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             color="primaryGlow"
             numberOfLines={1}
             adjustsFontSizeToFit
-            accessibilityLabel={isBalanceHidden ? 'Bakiye gizli' : undefined}
+            accessibilityLabel={isBalanceHidden ? t('Bakiye gizli') : undefined}
           >
             {isBalanceHidden ? HIDDEN_BALANCE : (wallet?.formattedBalance ?? '—')}
           </AppText>
@@ -151,11 +152,11 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             </Pressable>
           ))}
         </View>
-        <HomeBanner onOpen={() => onOpenAction({ key: 'family', title: 'Kliq Ailem' })} />
+        <HomeBanner onOpen={() => onOpenAction({ key: 'family', title: t('Kliq Ailem') })} />
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <AppText variant="bodyXLBold" accessibilityRole="header">
-              Hesap Hareketlerim
+              {t('Hesap Hareketlerim')}
             </AppText>
             {canExpand && (
               <Pressable
@@ -166,7 +167,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
                 style={styles.all}
               >
                 <AppText variant="bodySBold" color="info">
-                  {isShowingAll ? 'Daha Az' : 'Tümünü Gör'}
+                  {isShowingAll ? t('Daha Az') : t('Tümünü Gör')}
                 </AppText>
                 <ArrowLongRight width={20} height={14} />
               </Pressable>
@@ -210,8 +211,8 @@ function CopyRow({ label, text, value, isSmall = false }: CopyRowProps) {
     const isCopied = await copySensitiveText(value);
     showToast(
       isCopied
-        ? { type: 'SUCCESS', title: `${label} kopyalandı` }
-        : { type: 'ERROR', title: `${label} kopyalanamadı` },
+        ? { type: 'SUCCESS', title: t('{{label}} kopyalandı', { label }) }
+        : { type: 'ERROR', title: t('{{label}} kopyalanamadı', { label }) },
     );
   };
 

@@ -10,6 +10,7 @@ import { AppText } from './AppText';
 import { Button } from './Button';
 import { FieldLabel } from './FieldLabel';
 import { useBottomInset } from './Screen';
+import { getDateLocale, t } from '@/shared/i18n';
 
 interface DateFieldProps {
   label: string;
@@ -61,7 +62,7 @@ export function DateField({
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityValue={{ text: value ? formatDay(value) : 'Seçilmedi' }}
+        accessibilityValue={{ text: value ? formatDay(value) : t('Seçilmedi') }}
         onPress={open}
         style={[styles.box, value !== null && styles.filled]}
       >
@@ -80,7 +81,7 @@ export function DateField({
         <Modal transparent animationType="slide" onRequestClose={close}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Kapat"
+            accessibilityLabel={t('Kapat')}
             style={styles.backdrop}
             onPress={close}
           />
@@ -91,7 +92,7 @@ export function DateField({
             <DateTimePicker
               mode="date"
               display="spinner"
-              locale="tr-TR"
+              locale={getDateLocale()}
               themeVariant={isDarkMode ? 'dark' : 'light'}
               value={draft}
               {...limits}
@@ -99,7 +100,7 @@ export function DateField({
             />
             <Button
               testID="date-confirm"
-              title="Tamam"
+              title={t('Tamam')}
               onPress={() => {
                 onChange(toDayKey(draft));
                 close();

@@ -28,6 +28,7 @@ import {
 import { AmountCard } from '../ui/AmountCard';
 import { ChipGroup } from '../ui/ChipGroup';
 import { MoneyRequestCard } from '../ui/MoneyRequestCard';
+import { t } from '@/shared/i18n';
 
 const QUICK_AMOUNTS = [100, 250, 500, 1000];
 const MAX_NOTE_LENGTH = 50;
@@ -59,14 +60,17 @@ export function RequestMoneyScreen() {
           reset();
           showToast({
             type: 'SUCCESS',
-            title: 'Para isteği gönderildi',
-            message: `${contact.fullName} kişisinden ${formatCurrency(amount)} istediniz.`,
+            title: t('Para isteği gönderildi'),
+            message: t('{{name}} kişisinden {{amount}} istediniz.', {
+              name: contact.fullName,
+              amount: formatCurrency(amount),
+            }),
           });
         },
         onError: (cause) =>
           showToast({
             type: 'ERROR',
-            title: 'Para isteği gönderilemedi',
+            title: t('Para isteği gönderilemedi'),
             message: ApiError.from(cause).message,
           }),
       },
@@ -75,11 +79,11 @@ export function RequestMoneyScreen() {
 
   const confirmCancel = ({ id }: MoneyRequest) =>
     cancelRequest.mutate(id, {
-      onSuccess: () => showToast({ type: 'SUCCESS', title: 'Para isteği iptal edildi' }),
+      onSuccess: () => showToast({ type: 'SUCCESS', title: t('Para isteği iptal edildi') }),
       onError: (cause) =>
         showToast({
           type: 'ERROR',
-          title: 'Para isteği iptal edilemedi',
+          title: t('Para isteği iptal edilemedi'),
           message: ApiError.from(cause).message,
         }),
       onSettled: () => setCancelling(null),
@@ -87,11 +91,11 @@ export function RequestMoneyScreen() {
 
   return (
     <Screen
-      title="Para İste"
+      title={t('Para İste')}
       footer={
         <Button
           testID="request-money"
-          title="İstek Gönder"
+          title={t('İstek Gönder')}
           loading={createRequest.isPending}
           disabled={!contact || !formState.isValid}
           onPress={() => void handleSubmit(submit)()}
@@ -101,7 +105,7 @@ export function RequestMoneyScreen() {
       {data ? (
         <View style={styles.content}>
           <View style={styles.section}>
-            <AppText variant="bodySBold">Kimden</AppText>
+            <AppText variant="bodySBold">{t('Kimden')}</AppText>
             <Controller
               control={control}
               name="contactId"
@@ -115,19 +119,19 @@ export function RequestMoneyScreen() {
             />
           </View>
           <View style={styles.section}>
-            <AppText variant="bodySBold">Tutar</AppText>
+            <AppText variant="bodySBold">{t('Tutar')}</AppText>
             <Controller
               control={control}
               name="amount"
               render={({ field, fieldState }) => (
                 <AmountCard
                   testID="request-amount"
-                  label="İstenecek Tutar"
+                  label={t('İstenecek Tutar')}
                   value={field.value}
                   onChange={field.onChange}
                   quickAmounts={QUICK_AMOUNTS}
                   error={fieldState.error?.message ?? null}
-                  hint="Karşı taraf onayladığında tutar hesabınıza geçer."
+                  hint={t('Karşı taraf onayladığında tutar hesabınıza geçer.')}
                 >
                   <Controller
                     control={control}
@@ -135,7 +139,7 @@ export function RequestMoneyScreen() {
                     render={({ field: noteField }) => (
                       <TextField
                         testID="request-note"
-                        label="Açıklama (isteğe bağlı)"
+                        label={t('Açıklama (isteğe bağlı)')}
                         value={noteField.value}
                         onChangeText={noteField.onChange}
                         onBlur={noteField.onBlur}
@@ -150,7 +154,7 @@ export function RequestMoneyScreen() {
           </View>
           {data.requests.length > 0 && (
             <View style={styles.requests}>
-              <AppText variant="bodySBold">Bekleyen İsteklerim</AppText>
+              <AppText variant="bodySBold">{t('Bekleyen İsteklerim')}</AppText>
               {data.requests.map((request) => (
                 <MoneyRequestCard key={request.id} request={request} onCancel={setCancelling} />
               ))}
@@ -167,11 +171,14 @@ export function RequestMoneyScreen() {
       )}
       {cancelling && (
         <Dialog
-          title="Para isteği iptal edilsin mi?"
-          message={`${cancelling.contactName} kişisinden istediğiniz ${formatCurrency(cancelling.amount)} için istek geri çekilecek.`}
+          title={t('Para isteği iptal edilsin mi?')}
+          message={t('{{name}} kişisinden istediğiniz {{amount}} için istek geri çekilecek.', {
+            name: cancelling.contactName,
+            amount: formatCurrency(cancelling.amount),
+          })}
           loading={cancelRequest.isPending}
-          primary={{ label: 'İsteği İptal Et', onPress: () => confirmCancel(cancelling) }}
-          secondary={{ label: 'Vazgeç', onPress: () => setCancelling(null) }}
+          primary={{ label: t('İsteği İptal Et'), onPress: () => confirmCancel(cancelling) }}
+          secondary={{ label: t('Vazgeç'), onPress: () => setCancelling(null) }}
         />
       )}
     </Screen>

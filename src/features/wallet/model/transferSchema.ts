@@ -6,6 +6,7 @@ import {
   isValidRecipientName,
   validateTransferAmount,
 } from './validateTransfer';
+import { t } from '@/shared/i18n';
 
 const MAX_DESCRIPTION_LENGTH = 50;
 
@@ -33,20 +34,20 @@ export const createTransferFormSchema = ({ ownIban, balance, maxAmount }: Transf
         fail(
           'ibanDigits',
           form.ibanDigits === ''
-            ? 'IBAN girin.'
+            ? t('IBAN girin.')
             : getIbanError(`TR${form.ibanDigits}`, ownIban, true),
         );
       } else {
         fail(
           'identityNumber',
           form.identityNumber === ''
-            ? 'TCKN girin.'
+            ? t('TCKN girin.')
             : getIdentityNumberError(form.identityNumber, true),
         );
       }
       fail(
         'recipientName',
-        isValidRecipientName(form.recipientName) ? null : 'Alıcının adını ve soyadını girin.',
+        isValidRecipientName(form.recipientName) ? null : t('Alıcının adını ve soyadını girin.'),
       );
       fail('amount', validateTransferAmount(form.amount, balance, maxAmount));
     });

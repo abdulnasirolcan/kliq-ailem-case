@@ -4,12 +4,13 @@ import { spacing } from '@/shared/theme';
 import { AppText, Card, ErrorState, Screen, Skeleton } from '@/shared/ui';
 
 import { useContract } from '../api/childrenApi';
+import { t } from '@/shared/i18n';
 
 export function ContractScreen() {
   const { data, error, isFetching, refetch } = useContract();
 
   return (
-    <Screen title={data?.title ?? 'Kliq Aile Sözleşmesi'}>
+    <Screen title={data?.title ?? t('Kliq Aile Sözleşmesi')}>
       {data ? (
         <Card testID="contract-text" style={styles.card}>
           {data.sections.map(({ title, body }) => (

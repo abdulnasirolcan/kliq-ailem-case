@@ -38,6 +38,7 @@ import { CardSummary } from './CardSummary';
 import { ChangeSummary } from './ChangeSummary';
 import { LimitField } from './LimitField';
 import { PermissionRow } from './PermissionRow';
+import { t } from '@/shared/i18n';
 
 const ACCOUNT_TAB_ID = 'ACCOUNT_PERMISSIONS';
 
@@ -110,7 +111,7 @@ export function PermissionsForm({
       onError: (cause) =>
         showToast({
           type: 'ERROR',
-          title: 'Değişiklikler kaydedilemedi',
+          title: t('Değişiklikler kaydedilemedi'),
           message: ApiError.from(cause).message,
         }),
     });
@@ -125,13 +126,13 @@ export function PermissionsForm({
           title: open.permission.title,
           message: open.permission.confirmationWarning ?? open.permission.description,
           primary: {
-            label: 'Onayla',
+            label: t('Onayla'),
             onPress: () => {
               toggle(open.permission.id);
               closeDialog();
             },
           },
-          secondary: { label: 'Vazgeç', onPress: closeDialog },
+          secondary: { label: t('Vazgeç'), onPress: closeDialog },
         };
       case 'save':
         return {
@@ -148,7 +149,7 @@ export function PermissionsForm({
             label: saveConfirmationModal.confirmButtonText,
             onPress: () =>
               void runWithIdentity(
-                'İzin değişikliklerini kaydetmek için kimliğinizi doğrulayın',
+                t('İzin değişikliklerini kaydetmek için kimliğinizi doğrulayın'),
                 save,
               ),
           },
@@ -157,11 +158,11 @@ export function PermissionsForm({
       case 'discard':
         return {
           illustration: Warning,
-          title: 'Kaydedilmemiş değişiklikler var',
-          message: 'Bu ekrandan çıkarsanız yaptığınız izin değişiklikleri kaybolacak.',
-          primary: { label: 'Düzenlemeye Dön', onPress: closeDialog },
+          title: t('Kaydedilmemiş değişiklikler var'),
+          message: t('Bu ekrandan çıkarsanız yaptığınız izin değişiklikleri kaybolacak.'),
+          primary: { label: t('Düzenlemeye Dön'), onPress: closeDialog },
           secondary: {
-            label: 'Kaydetmeden Çık',
+            label: t('Kaydetmeden Çık'),
             onPress: () => {
               closeDialog();
               open.leave();
@@ -175,7 +176,7 @@ export function PermissionsForm({
   return (
     <>
       <Screen
-        title="Limit ve Yetki İşlemleri"
+        title={t('Limit ve Yetki İşlemleri')}
         stickyHeader={
           <SegmentedTabs
             tabs={tabs.map(({ tabId, tabTitle }) => ({ key: tabId, label: tabTitle }))}
@@ -186,7 +187,7 @@ export function PermissionsForm({
         footer={
           <Button
             testID="save-permissions"
-            title="Kart Ayarlarını Güncelle"
+            title={t('Kart Ayarlarını Güncelle')}
             disabled={!canSave}
             onPress={confirmSave}
           />
@@ -203,12 +204,12 @@ export function PermissionsForm({
             )}
             {tab.tabId !== ACCOUNT_TAB_ID && !tab.cardSummary && (
               <AppText variant="bodySRegular" color="textMuted">
-                Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.
+                {t('Kart henüz hazır değil. Seçimleriniz kart kullanıma açıldığında geçerli olur.')}
               </AppText>
             )}
             {tab.cardSummary?.isCancelled ? (
               <AppText variant="bodySRegular" color="textMuted">
-                Bu kart iptal edildi; izinleri ve limiti değiştirilemez.
+                {t('Bu kart iptal edildi; izinleri ve limiti değiştirilemez.')}
               </AppText>
             ) : (
               <>
@@ -242,13 +243,13 @@ export function PermissionsForm({
               </>
             )}
             <AppText variant="bodyXSRegular" color="textMuted" style={styles.updatedAt}>
-              Son güncelleme: {formatDateTime(lastUpdatedAt)}
+              {t('Son güncelleme: {{date}}', { date: formatDateTime(lastUpdatedAt) })}
             </AppText>
           </View>
         )}
         {dialog && <Dialog {...getDialogProps(dialog)} />}
       </Screen>
-      {isSaving && <LoadingOverlay label="Değişiklikler kaydediliyor" />}
+      {isSaving && <LoadingOverlay label={t('Değişiklikler kaydediliyor')} />}
     </>
   );
 }
