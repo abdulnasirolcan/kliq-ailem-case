@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { mockAdapter } from '@/mock-server';
 import { apiClient, createQueryClient, startNetworkSync } from '@/shared/api';
+import { configureNotifications } from '@/shared/permissions';
 import { checkDeviceIntegrity, enableScreenProtection, enableSslPinning } from '@/shared/security';
 import { ToastHost } from '@/shared/ui';
 
@@ -24,6 +25,7 @@ import { useRefetchOnForeground } from './useRefetchOnForeground';
 
 apiClient.defaults.adapter = mockAdapter;
 startNetworkSync();
+configureNotifications();
 
 void SplashScreen.preventAutoHideAsync();
 

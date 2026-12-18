@@ -14,12 +14,14 @@ import { BottomBar, type HomeTab } from './BottomBar';
 import { CardsTab } from './CardsTab';
 import type { HomeAction } from './homeActions';
 import { OperationsTab } from './OperationsTab';
+import { useApprovalReminder } from './useApprovalReminder';
 import { WalletTab } from './WalletTab';
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
   const isFocused = useIsFocused();
   const hasSeenOnboarding = useOnboardingStore((state) => state.hasSeen);
   const [tab, setTab] = useState<HomeTab>('wallet');
+  const remindApprovals = useApprovalReminder();
 
   const openAction = ({ key, title }: HomeAction) => {
     switch (key) {
@@ -27,6 +29,10 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParam
         return navigation.navigate(hasSeenOnboarding ? 'Children' : 'Onboarding');
       case 'send':
         return navigation.navigate('SendAllowance');
+      case 'notifications':
+        return void remindApprovals();
+      case 'qr':
+        return navigation.navigate('ScanQr', { mode: 'open' });
       case 'fast':
         return navigation.navigate('Transfer');
       case 'top-up':

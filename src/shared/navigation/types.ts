@@ -17,7 +17,8 @@ export type RootStackParamList = {
   Permissions: ChildParams & { tabId?: string };
   CancelCard: ChildParams & { kind: 'PHYSICAL' | 'VIRTUAL' };
   TopUp: undefined;
-  Transfer: undefined;
+  Transfer: { scanned?: { iban: string; name?: string } } | undefined;
+  ScanQr: { mode: 'pick' | 'open' };
   RequestMoney: undefined;
   PayBill: undefined;
   SendAllowance: { childId: string; amount?: number } | undefined;

@@ -63,3 +63,34 @@ jest.mock('expo-haptics', () => ({
   notificationAsync: () => Promise.resolve(),
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
+
+jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, canAskAgain: true })),
+  scheduleNotificationAsync: jest.fn(() => Promise.resolve('bildirim')),
+  getLastNotificationResponseAsync: jest.fn(() => Promise.resolve(null)),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  AndroidImportance: { HIGH: 4 },
+}));
+
+jest.mock('expo-camera', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    CameraView: View,
+    useCameraPermissions: jest.fn(() => [{ granted: false, canAskAgain: true }, jest.fn()]),
+    scanFromURLAsync: jest.fn(() => Promise.resolve([])),
+  };
+});
+
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+}));
+
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: jest.fn(() =>
+    Promise.resolve({ isConnected: true, isInternetReachable: true }),
+  ),
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));

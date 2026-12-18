@@ -4,7 +4,7 @@ import { apiClient, queryKeys, useExclusiveMutation, withIdempotencyKey } from '
 
 import type { ApprovalDecision, ChildTransactions, Receipt } from '../model/types';
 
-const transactionsQuery = (childId: string) =>
+export const transactionsQuery = (childId: string) =>
   queryOptions({
     queryKey: queryKeys.transactions(childId),
     queryFn: async ({ signal }) =>

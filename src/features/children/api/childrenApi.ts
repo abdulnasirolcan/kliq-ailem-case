@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient, queryKeys, useExclusiveMutation, withIdempotencyKey } from '@/shared/api';
 
@@ -9,12 +9,12 @@ import type {
   ResultModalContent,
 } from '../model/types';
 
-export const useChildren = () =>
-  useQuery({
-    queryKey: queryKeys.children,
-    queryFn: async ({ signal }) =>
-      (await apiClient.get<ChildrenData>('/children', { signal })).data,
-  });
+export const childrenQuery = queryOptions({
+  queryKey: queryKeys.children,
+  queryFn: async ({ signal }) => (await apiClient.get<ChildrenData>('/children', { signal })).data,
+});
+
+export const useChildren = () => useQuery(childrenQuery);
 
 export const useContract = () =>
   useQuery({

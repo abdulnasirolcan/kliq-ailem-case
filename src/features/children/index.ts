@@ -5,7 +5,7 @@ export type {
   RegisteredChild,
   ResultModalContent,
 } from './model/types';
-export { useChildren } from './api/childrenApi';
+export { childrenQuery, useChildren } from './api/childrenApi';
 export { AddChildScreen } from './screens/AddChildScreen';
 export { ContractScreen } from './screens/ContractScreen';
 export { InviteChildScreen } from './screens/InviteChildScreen';

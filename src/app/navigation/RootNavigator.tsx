@@ -1,4 +1,10 @@
-import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  DefaultTheme,
+  NavigationContainer,
+  type Theme,
+} from '@react-navigation/native';
+import { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
@@ -18,12 +24,14 @@ import {
 import {
   PayBillScreen,
   RequestMoneyScreen,
+  ScanQrScreen,
   SendAllowanceScreen,
   TopUpScreen,
   TransferScreen,
   WalletTransactionScreen,
 } from '@/features/wallet';
 import type { RootStackParamList } from '@/shared/navigation/types';
+import { onNotificationOpened } from '@/shared/permissions';
 import { colors } from '@/shared/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -33,9 +41,29 @@ const theme: Theme = {
   colors: { ...DefaultTheme.colors, background: colors.background },
 };
 
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+
+type NotificationTarget = RootStackParamList['Transactions'];
+
+let pendingTarget: NotificationTarget | null = null;
+
+const openPendingTarget = () => {
+  if (!pendingTarget || !navigationRef.isReady()) return;
+  navigationRef.navigate('Transactions', pendingTarget);
+  pendingTarget = null;
+};
+
+const openFromNotification = ({ childId, childName }: Record<string, unknown>) => {
+  if (typeof childId !== 'string' || typeof childName !== 'string') return;
+  pendingTarget = { childId, childName };
+  openPendingTarget();
+};
+
 export function RootNavigator() {
+  useEffect(() => onNotificationOpened(openFromNotification), []);
+
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer ref={navigationRef} theme={theme} onReady={openPendingTarget}>
       <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
@@ -51,6 +79,7 @@ export function RootNavigator() {
         <Stack.Screen name="SendAllowance" component={SendAllowanceScreen} />
         <Stack.Screen name="TopUp" component={TopUpScreen} />
         <Stack.Screen name="Transfer" component={TransferScreen} />
+        <Stack.Screen name="ScanQr" component={ScanQrScreen} />
         <Stack.Screen name="RequestMoney" component={RequestMoneyScreen} />
         <Stack.Screen name="PayBill" component={PayBillScreen} />
         <Stack.Screen name="WalletTransaction" component={WalletTransactionScreen} />

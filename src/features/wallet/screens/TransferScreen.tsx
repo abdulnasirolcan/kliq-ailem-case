@@ -1,12 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import ScanQrCode from 'lucide-react-native/icons/scan-qr-code';
+import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch, type Resolver } from 'react-hook-form';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { ApiError, useIsOnline } from '@/shared/api';
 import { formatCurrency, formatIban, getBankName } from '@/shared/lib';
 import { useLeaveWhenDone } from '@/shared/navigation/useLeaveWhenDone';
-import { spacing } from '@/shared/theme';
+import type { RootStackParamList } from '@/shared/navigation/types';
+import { colors, spacing } from '@/shared/theme';
 import {
   AppText,
   Button,
@@ -108,13 +112,28 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
   const isOnline = useIsOnline();
   const leave = useLeaveWhenDone(sendTransfer.isPending);
   const [confirming, setConfirming] = useState<TransferForm | null>(null);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const scanned = useRoute<RouteProp<RootStackParamList, 'Transfer'>>().params?.scanned;
 
-  const { control, formState, handleSubmit, setValue } = useForm<TransferForm, TransferLimits>({
+  const { control, formState, getValues, handleSubmit, setValue } = useForm<
+    TransferForm,
+    TransferLimits
+  >({
     mode: 'onChange',
     defaultValues: DEFAULT_VALUES,
     context: { ownIban: wallet.iban, balance: wallet.balance, maxAmount },
     resolver,
   });
+
+  useEffect(() => {
+    if (!scanned) return;
+    const touch = { shouldValidate: true, shouldTouch: true };
+    setValue('kind', 'IBAN', touch);
+    setValue('ibanDigits', readIbanDigits(scanned.iban), touch);
+    if (scanned.name && getValues('recipientName').trim() === '') {
+      setValue('recipientName', scanned.name, touch);
+    }
+  }, [scanned, getValues, setValue]);
 
   const kind = useWatch({ control, name: 'kind' });
   const ibanDigits = useWatch({ control, name: 'ibanDigits' });
@@ -192,6 +211,18 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                     }
                   />
                 )}
+                <Pressable
+                  testID="scan-qr"
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  onPress={() => navigation.navigate('ScanQr', { mode: 'pick' })}
+                  style={styles.scan}
+                >
+                  <ScanQrCode size={20} strokeWidth={1.5} color={colors.info} />
+                  <AppText variant="bodySBold" color="info">
+                    QR kod okut
+                  </AppText>
+                </Pressable>
                 <Controller
                   control={control}
                   name="ibanDigits"
@@ -332,4 +363,5 @@ const styles = StyleSheet.create({
   content: { gap: spacing.xl },
   section: { gap: spacing.s },
   card: { gap: spacing.l, paddingTop: spacing.xl },
+  scan: { flexDirection: 'row', alignItems: 'center', gap: spacing.s, alignSelf: 'flex-start' },
 });

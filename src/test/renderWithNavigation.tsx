@@ -23,6 +23,7 @@ import {
   RequestMoneyScreen,
   SendAllowanceScreen,
   TopUpScreen,
+  ScanQrScreen,
   TransferScreen,
   WalletTransactionScreen,
 } from '@/features/wallet';
@@ -68,6 +69,7 @@ export async function renderWithNavigation(routes: Route[]) {
             <Stack.Screen name="SendAllowance" component={SendAllowanceScreen} />
             <Stack.Screen name="TopUp" component={TopUpScreen} />
             <Stack.Screen name="Transfer" component={TransferScreen} />
+            <Stack.Screen name="ScanQr" component={ScanQrScreen} />
             <Stack.Screen name="RequestMoney" component={RequestMoneyScreen} />
             <Stack.Screen name="PayBill" component={PayBillScreen} />
             <Stack.Screen name="WalletTransaction" component={WalletTransactionScreen} />
