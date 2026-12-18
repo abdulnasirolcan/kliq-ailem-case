@@ -113,6 +113,7 @@ it('PDF içeriğinde özel karakterleri kaçışlar', () => {
   const html = createReceiptHtml(receipt);
   expect(html).toContain('D&amp;R &lt;KİTAP&gt;');
   expect(html).toContain('DKT-1');
+  expect(html).toContain('print-color-adjust: exact');
   expect(html).toContain('YALNIZ OtuzBinTL.');
   expect(html).toContain('- 1,00 TL');
 });

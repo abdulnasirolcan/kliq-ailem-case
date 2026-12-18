@@ -44,7 +44,7 @@ export const createReceiptHtml = (receipt: Receipt, issuedAt: Date = new Date())
 <meta charset="utf-8" />
 <style>
 @page { margin: 0; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; padding: 40px 40px 32px; color: ${colors.text}; font-family: 'Courier New', Courier, monospace; font-size: 12.5px; }
 .top { display: flex; align-items: center; gap: 28px; }
 .brand { display: flex; align-items: center; gap: 10px; width: 160px; font-family: -apple-system, Roboto, sans-serif; font-size: 30px; font-weight: 800; color: ${colors.brand}; }
