@@ -17,6 +17,17 @@ npm run android    # Android emülatörü
 npm start          # Expo Go için QR kod
 ```
 
+Kabloyla bağlı gerçek cihazda:
+
+```bash
+npm run ios:device               # iPhone, geliştirme (Metro açık ve aynı Wi-Fi)
+npm run ios:device:release       # iPhone, Metro'suz bağımsız sürüm
+npm run android:device           # Android, geliştirme (USB hata ayıklama açık)
+npm run android:device:release   # Android, Metro'suz bağımsız sürüm
+```
+
+iPhone'da ilk kurulumda Xcode'da bir geliştirme ekibi seçilmeli; uygulama ilk açılışta Ayarlar → Genel → VPN ve Aygıt Yönetimi'nden güvenilir yapılmalı.
+
 | Komut           | Ne yapar                                                                                       |
 | --------------- | ---------------------------------------------------------------------------------------------- |
 | `npm run check` | Tip kontrolü, lint, biçim ve testler (CI da aynı adımları çalıştırır)                          |
