@@ -107,5 +107,9 @@ it('PDF içeriğinde özel karakterleri kaçışlar', () => {
     formattedFee: '0,00 TL',
     formattedTotal: '1,00 TL',
   };
-  expect(createReceiptHtml(receipt)).toContain('D&amp;R &lt;Kitap&gt;');
+  const html = createReceiptHtml(receipt);
+  expect(html).toContain('D&amp;R &lt;Kitap&gt;');
+  expect(html).toContain('İşlem Bilgileri');
+  expect(html).toContain('Tutar Bilgileri');
+  expect(html).toContain('DKT-1');
 });
