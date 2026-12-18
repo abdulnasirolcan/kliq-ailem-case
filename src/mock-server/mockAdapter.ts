@@ -12,6 +12,7 @@ import { IDEMPOTENCY_HEADER } from '@/shared/api';
 
 import { HttpError } from './HttpError';
 import { idempotencyStore } from './idempotency';
+import { localize, readLanguage } from './localize';
 import { getNetworkSettings } from './networkConditions';
 import { handleRequest } from './router';
 
@@ -47,9 +48,10 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   if (config.signal?.aborted) throw new CanceledError();
   if (Math.random() < settings.requestLossRate) throw networkError(config);
 
+  const language = readLanguage(AxiosHeaders.from(config.headers).get('Accept-Language'));
   const respond = (status: number, data: unknown): AxiosResponse => ({
     status,
-    data,
+    data: localize(data, language),
     statusText: '',
     headers: {},
     config,
@@ -84,7 +86,8 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     response = handle();
   } catch (error) {
     if (!(error instanceof HttpError)) throw error;
-    const { status, code, message } = error;
+    const { status, code } = error;
+    const message = localize(error.message, language);
     response = respond(status, { code, message });
     failure = new AxiosError(message, AxiosError.ERR_BAD_REQUEST, config, null, response);
   }

@@ -1,5 +1,6 @@
 import { create, isCancel } from 'axios';
 
+import { getLanguage } from '@/shared/i18n';
 import { secureStorage } from '../security/secureStorage';
 import { ApiError } from './ApiError';
 
@@ -9,6 +10,7 @@ export const apiClient = create({
 });
 
 apiClient.interceptors.request.use(async (config) => {
+  if (!config.headers.has('Accept-Language')) config.headers.set('Accept-Language', getLanguage());
   const token = await secureStorage.getAccessToken();
   if (token) config.headers.set('Authorization', `Bearer ${token}`);
   return config;

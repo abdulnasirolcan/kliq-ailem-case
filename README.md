@@ -83,7 +83,7 @@ Sahte sunucu bellekte çalışır: uygulama yeniden açılınca veriler JSON'dak
 | QR ile IBAN              | FAST ekranı → QR kod okut. Kamerayla okutun ya da Galeriden Seç ile IBAN içeren QR görseli seçin; IBAN ve (varsa) ad forma dolar                      |
 | Onay hatırlatması        | Ana sayfa → zil. İlk seferde bildirim izni sorulur; onay bekleyen işlemler yerel bildirimle gelir, bildirime dokununca çocuğun hareketleri açılır     |
 | Karanlık mod             | Telefonu karanlık moda alın; uygulama sistem temasını izler                                                                                           |
-| İngilizce                | Telefonun dilini İngilizce yapın; arayüz İngilizce açılır (sunucu içeriği Türkçe kalır)                                                               |
+| İngilizce                | Telefonun dilini İngilizce yapın; arayüz ve sunucudan gelen içerik İngilizce açılır                                                                   |
 | Büyük yazı               | Ayarlar → Erişilebilirlik → Daha Büyük Metin; yazılar 1,3 kata kadar büyür, kartlar ve banner içerikle uzar                                           |
 
 ## 2. Mimari kararlar
@@ -158,7 +158,7 @@ Sunucu verisi hiçbir zaman Zustand'a kopyalanmaz; iki kaynağın ayrışması b
 - **Dokunsal geri bildirim:** Seçim değişince hafif titreşim, başarı ve hata toast'larında bildirim titreşimi.
 - **İzinler:** Her izin ihtiyaç anında ve gerekçesiyle istenir; kalıcı olarak reddedilmişse Ayarlar'a yönlendirilir. Kamera FAST'te QR'dan IBAN okumak için, bildirim onay bekleyen işlemleri hatırlatmak için kullanılır. Galeriden seçim sistem seçicisiyle yapılır, fotoğraf izni istenmez. Mikrofon, depolama ve konum izinleri Android derlemesinden çıkarıldı.
 - **Karanlık mod:** Uygulama sistem temasını izler. Lacivert marka alanları ve yeşil butonlar iki temada da aynı kalır; yüzey, yazı ve çizgi renkleri koyu palete geçer. Durum çubuğu, tarih seçici ve navigasyon teması da temaya uyar.
-- **Çoklu dil:** Dil açılışta cihazdan seçilir: cihaz İngilizceyse arayüz İngilizce, diğer dillerde Türkçe açılır. Tarih biçimleri dile uyar; TL tutarları ve sunucudan gelen içerik (işlem adları, sözleşme, hazır tarih metinleri) Türkçe kalır.
+- **Çoklu dil:** Dil açılışta cihazdan seçilir: cihaz İngilizceyse arayüz İngilizce, diğer dillerde Türkçe açılır. Uygulama her isteğe `Accept-Language` ekler; sahte sunucu tanıtım, izin, işlem, sözleşme ve hata metinlerini bu başlığa göre İngilizce döner. Verilen JSON dosyalarına dokunulmaz, çeviriler sunucunun kendi sözlüğündedir; isim ve sayı içeren metinler şablonla, JSON'daki hazır tarihler ay adı çevrilerek dönüştürülür. Kişi, banka ve kurum adları ile TL tutar biçimi değişmez.
 
 ### Güvenlik
 
