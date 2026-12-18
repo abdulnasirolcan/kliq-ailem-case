@@ -115,7 +115,7 @@ export function InviteChildScreen({
         illustration={Warning}
         title={title}
         message={message}
-        caption={errorCode && `Hata kodu: ${errorCode}`}
+        caption={errorCode && t('Hata kodu: {{code}}', { code: errorCode })}
         loading={addChild.isPending}
         primary={{
           label: primaryButtonText,

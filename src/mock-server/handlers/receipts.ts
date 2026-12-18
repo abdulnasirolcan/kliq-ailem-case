@@ -14,7 +14,7 @@ const createReceipt = (
     throw new HttpError(409, 'RECEIPT_NOT_READY', 'Dekont yalnızca tamamlanan işlemler içindir.');
   }
   const isIncome = transaction.type === 'INCOME';
-  const amount = formatCurrency(Math.abs(transaction.amount));
+  const amount = formatCurrency(Math.abs(transaction.amount), transaction.currency);
   return {
     receiptNo: `DKT-${transaction.id.replace(/\D/g, '')}`,
     transactionId: transaction.id,
@@ -25,7 +25,7 @@ const createReceipt = (
     formattedDate: transaction.formattedDate,
     channel: transaction.channel,
     formattedAmount: amount,
-    formattedFee: formatCurrency(0),
+    formattedFee: formatCurrency(0, transaction.currency),
     formattedTotal: amount,
   };
 };

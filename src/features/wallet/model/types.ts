@@ -6,6 +6,7 @@ export interface Wallet {
   fullName: string;
   balance: number;
   formattedBalance: string;
+  currency: string;
   transactions: Transaction[];
 }
 

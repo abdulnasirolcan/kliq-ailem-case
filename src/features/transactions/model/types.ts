@@ -28,6 +28,7 @@ export interface TransactionSummary {
   pendingApprovalCount: number;
   pendingApprovalTotal: number;
   periodLabel: string;
+  currency?: string;
 }
 
 export interface TransactionFilterTab {

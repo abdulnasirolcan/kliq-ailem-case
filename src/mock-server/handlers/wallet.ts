@@ -28,6 +28,7 @@ const createTransfer = (
   title: string,
   type: TransactionType,
   amount: number,
+  currency: string,
   details: TransferDetails = ALLOWANCE,
 ): Transaction => {
   const now = new Date();
@@ -39,8 +40,8 @@ const createTransfer = (
     type,
     status: 'COMPLETED',
     amount: isIncome ? amount : -amount,
-    formattedAmount: `${isIncome ? '+' : '-'}${formatCurrency(amount)}`,
-    currency: 'TRY',
+    formattedAmount: `${isIncome ? '+' : '-'}${formatCurrency(amount, currency)}`,
+    currency,
     date: toOffsetIso(now),
     formattedDate: formatShortDateTime(now),
     requiresParentAction: false,
@@ -59,8 +60,11 @@ export const moveBalance = (
     throw new HttpError(422, 'INSUFFICIENT_BALANCE', 'Bakiyeniz bu tutar için yeterli değil.');
   }
   wallet.balance = roundToCents(wallet.balance + (type === 'INCOME' ? amount : -amount));
-  wallet.formattedBalance = formatCurrency(wallet.balance);
-  wallet.transactions = [createTransfer(title, type, amount, details), ...wallet.transactions];
+  wallet.formattedBalance = formatCurrency(wallet.balance, wallet.currency);
+  wallet.transactions = [
+    createTransfer(title, type, amount, wallet.currency, details),
+    ...wallet.transactions,
+  ];
 };
 
 export const sendAllowance = (childId: string, amount: number): Wallet => {
@@ -74,15 +78,22 @@ export const sendAllowance = (childId: string, amount: number): Wallet => {
   if (!isMoneyAmount(amount)) {
     throw new HttpError(422, 'INVALID_AMOUNT', 'Geçerli bir tutar girin.');
   }
+  if (account.currency !== db.wallet.currency) {
+    throw new HttpError(
+      422,
+      'CURRENCY_MISMATCH',
+      'Harçlık yalnızca aynı para birimindeki hesaba gönderilebilir.',
+    );
+  }
 
   moveBalance(child.fullName, 'EXPENSE', amount, { ...ALLOWANCE, recipientChildId: childId });
 
   account.balance = roundToCents(account.balance + amount);
   account.availableBalance = roundToCents(account.availableBalance + amount);
-  account.formattedBalance = formatCurrency(account.balance);
+  account.formattedBalance = formatCurrency(account.balance, account.currency);
   addTransaction(
     childId,
-    createTransfer(`${children.parentInfo.fullName} - Harçlık`, 'INCOME', amount),
+    createTransfer(`${children.parentInfo.fullName} - Harçlık`, 'INCOME', amount, account.currency),
   );
   return getWallet();
 };

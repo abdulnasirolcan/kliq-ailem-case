@@ -6,6 +6,7 @@ import { ApiError } from '@/shared/api';
 import Info from '@/shared/assets/illustrations/info.svg';
 import NoMember from '@/shared/assets/illustrations/no-member.svg';
 import Warning from '@/shared/assets/illustrations/warning.svg';
+import { formatCurrency } from '@/shared/lib';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { spacing } from '@/shared/theme';
 import {
@@ -30,7 +31,9 @@ import { t } from '@/shared/i18n';
 const getRemovalMessage = ({ fullName, account }: RegisteredChild) => {
   const balanceNote =
     account && account.balance > 0
-      ? ` ${t('Hesapta {{balance}} bakiye bulunuyor.', { balance: account.formattedBalance })}`
+      ? ` ${t('Hesapta {{balance}} bakiye bulunuyor.', {
+          balance: formatCurrency(account.balance, account.currency),
+        })}`
       : '';
   return `${t('{{name}} aile hesabınızdan çıkarılacak.', { name: fullName })}${balanceNote} ${t('Devam etmek istiyor musunuz?')}`;
 };

@@ -10,8 +10,8 @@ import { t } from '@/shared/i18n';
 export function ChildAccountDetails({ account }: { account: ChildAccount }) {
   const styles = useStyles();
   const rows = [
-    [t('Kullanılabilir Bakiye'), formatCurrency(account.availableBalance)],
-    [t('Bloke Tutar'), formatCurrency(account.blockedAmount)],
+    [t('Kullanılabilir Bakiye'), formatCurrency(account.availableBalance, account.currency)],
+    [t('Bloke Tutar'), formatCurrency(account.blockedAmount, account.currency)],
     [t('Şube'), account.branchName],
     [t('Hesap No'), account.accountNumber],
     [
@@ -20,7 +20,7 @@ export function ChildAccountDetails({ account }: { account: ChildAccount }) {
         ? `${account.card.maskedCardNumber} (${t('İptal')})`
         : account.card.maskedCardNumber,
     ],
-    [t('Günlük Kart Limiti'), formatCurrency(account.card.dailyLimit)],
+    [t('Günlük Kart Limiti'), formatCurrency(account.card.dailyLimit, account.currency)],
   ] as const;
 
   return (
@@ -32,7 +32,7 @@ export function ChildAccountDetails({ account }: { account: ChildAccount }) {
         <AppText variant="bodyMMedium" color="textMuted" numberOfLines={1}>
           Bakiye:{' '}
           <AppText variant="bodyMBold" color="textMuted">
-            {account.formattedBalance}
+            {formatCurrency(account.balance, account.currency)}
           </AppText>
         </AppText>
       </View>

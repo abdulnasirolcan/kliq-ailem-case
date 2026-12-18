@@ -5,6 +5,8 @@ import { shareAsync } from 'expo-sharing';
 import { createReceiptHtml } from './receiptHtml';
 import type { Receipt } from './types';
 
+import { t } from '@/shared/i18n';
+
 export const shareReceipt = async (receipt: Receipt): Promise<void> => {
   const { base64 } = await printToFileAsync({ html: createReceiptHtml(receipt), base64: true });
   if (!base64) throw new Error('PDF içeriği oluşturulamadı.');
@@ -14,6 +16,6 @@ export const shareReceipt = async (receipt: Receipt): Promise<void> => {
   await shareAsync(file.uri, {
     mimeType: 'application/pdf',
     UTI: 'com.adobe.pdf',
-    dialogTitle: `Dekont ${receipt.receiptNo}`,
+    dialogTitle: t('Dekont {{number}}', { number: receipt.receiptNo }),
   });
 };

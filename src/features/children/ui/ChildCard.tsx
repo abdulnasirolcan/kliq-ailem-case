@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
 
 import { usePendingApprovalCount } from '@/features/transactions';
 import ChevronRight from '@/shared/assets/icons/chevron-right.svg';
+import { formatCurrency } from '@/shared/lib';
 import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, Badge, Button } from '@/shared/ui';
 
@@ -71,13 +72,17 @@ export const ChildCard = memo(function ChildCard({
             {child.fullName}
           </AppText>
           <AppText variant="bodyXSRegular" numberOfLines={1}>
-            {child.account?.formattedBalance ?? t('Hesap hazırlanıyor')}
+            {child.account
+              ? formatCurrency(child.account.balance, child.account.currency)
+              : t('Hesap hazırlanıyor')}
           </AppText>
         </View>
         {isMembershipPending ? (
           <Badge label={t('Onay Bekliyor')} tone="neutral" />
         ) : (
-          pendingCount > 0 && <Badge label={`${pendingCount} onay`} tone="new" />
+          pendingCount > 0 && (
+            <Badge label={t('{{count}} onay', { count: pendingCount })} tone="new" />
+          )
         )}
         <Animated.View style={chevronStyle}>
           <ChevronRight color={colors.text} />

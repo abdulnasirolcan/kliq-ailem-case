@@ -3,6 +3,7 @@
   "iban": "TR120850111101120113011405",
   "balance": 255500,
   "formattedBalance": "255.500,00 TL",
+  "currency": "TRY",
   "transactions": [
     {
       "id": "wlt_1",

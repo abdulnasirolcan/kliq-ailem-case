@@ -11,7 +11,10 @@ import { db } from '../db';
 import { HttpError } from '../HttpError';
 import { roundToCents } from '../roundToCents';
 
-export const getTransactions = (childId: string): ChildTransactions => {
+const findAccount = (childId: string) =>
+  db.children.registeredChildren.find(({ id }) => id === childId)?.account;
+
+const readTransactions = (childId: string): ChildTransactions => {
   const { transactionsByChild } = db.transactions;
   const existing = transactionsByChild[childId];
   if (existing) return existing;
@@ -21,6 +24,12 @@ export const getTransactions = (childId: string): ChildTransactions => {
     throw new HttpError(404, 'TRANSACTIONS_NOT_FOUND', 'Hesap hareketleri bulunamadı.');
   }
   return { ...template, childId };
+};
+
+export const getTransactions = (childId: string): ChildTransactions => {
+  const data = readTransactions(childId);
+  const currency = findAccount(childId)?.currency ?? 'TRY';
+  return { ...data, summary: { ...data.summary, currency } };
 };
 
 const sumAmounts = (items: Transaction[]) =>
@@ -49,19 +58,19 @@ export const addTransaction = (childId: string, transaction: Transaction) => {
 };
 
 const settleAccount = (childId: string, approvedTotal: number, pendingTotal: number) => {
-  const account = db.children.registeredChildren.find(({ id }) => id === childId)?.account;
+  const account = findAccount(childId);
   if (!account) return;
   if (approvedTotal > account.balance) {
     throw new HttpError(
       422,
       'INSUFFICIENT_BALANCE',
-      `Hesaptaki ${account.formattedBalance} bakiye bu onay için yeterli değil.`,
+      `Hesaptaki ${formatCurrency(account.balance, account.currency)} bakiye bu onay için yeterli değil.`,
     );
   }
   account.balance = roundToCents(account.balance - approvedTotal);
   account.blockedAmount = Math.min(account.blockedAmount, pendingTotal);
   account.availableBalance = roundToCents(account.balance - account.blockedAmount);
-  account.formattedBalance = formatCurrency(account.balance);
+  account.formattedBalance = formatCurrency(account.balance, account.currency);
 };
 
 export const decideTransactions = (

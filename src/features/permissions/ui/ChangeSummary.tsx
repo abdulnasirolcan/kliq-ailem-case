@@ -28,7 +28,10 @@ export function ChangeSummary({ changes, limits, amounts }: ChangeSummaryProps) 
       label: t('Yeni limit'),
       items: limits
         .filter(({ id }) => id in amounts)
-        .map(({ id, label }) => ({ id, text: `${label}: ${formatCurrency(amounts[id] ?? 0)}` })),
+        .map(({ id, label, currency }) => ({
+          id,
+          text: `${label}: ${formatCurrency(amounts[id] ?? 0, currency)}`,
+        })),
     },
   ].filter(({ items }) => items.length > 0);
 

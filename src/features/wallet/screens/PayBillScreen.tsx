@@ -101,7 +101,7 @@ export function PayBillScreen() {
             <AppText variant="bodySRegular" color={hasEnoughBalance ? 'textMuted' : 'error'}>
               {hasEnoughBalance
                 ? t('Kullanılabilir bakiyeniz: {{balance}}', {
-                    balance: wallet.data.formattedBalance,
+                    balance: formatCurrency(wallet.data.balance, wallet.data.currency),
                   })
                 : t('Bakiyeniz bu fatura için yeterli değil.')}
             </AppText>

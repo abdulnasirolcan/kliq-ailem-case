@@ -59,7 +59,7 @@ export function ReceiptScreen({ route }: NativeStackScreenProps<RootStackParamLi
           </View>
           <DetailRows
             rows={getReceiptRows(receipt)}
-            totalLabel="Toplam"
+            totalLabel={t('Toplam')}
             total={receipt.formattedTotal}
           />
         </Card>

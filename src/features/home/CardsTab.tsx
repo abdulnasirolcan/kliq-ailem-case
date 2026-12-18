@@ -75,13 +75,18 @@ function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () 
   const card = child.account?.card;
   if (!card) return null;
   const status = cardStatusLabels[card.cardStatus];
-  const limit = t('Günlük limit {{amount}}', { amount: formatCurrency(card.dailyLimit) });
+  const limit = t('Günlük limit {{amount}}', {
+    amount: formatCurrency(card.dailyLimit, child.account?.currency),
+  });
 
   return (
     <Pressable
       testID={`child-card-${child.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`${child.fullName} kart yetkileri, ${status ?? limit}`}
+      accessibilityLabel={t('{{name}} kart yetkileri, {{detail}}', {
+        name: child.fullName,
+        detail: status ?? limit,
+      })}
       onPress={onPress}
       style={styles.row}
     >

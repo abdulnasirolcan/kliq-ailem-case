@@ -139,7 +139,7 @@ export function SendAllowanceScreen({
                 quickAmounts={QUICK_AMOUNTS}
                 error={error}
                 hint={t('Kullanılabilir bakiyeniz: {{balance}}', {
-                  balance: wallet.data.formattedBalance,
+                  balance: formatCurrency(wallet.data.balance, wallet.data.currency),
                 })}
               />
             </View>

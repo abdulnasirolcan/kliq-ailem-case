@@ -314,7 +314,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                 quickAmounts={QUICK_AMOUNTS}
                 error={fieldState.error?.message ?? null}
                 hint={t('Kullanılabilir bakiyeniz: {{balance}}', {
-                  balance: wallet.formattedBalance,
+                  balance: formatCurrency(wallet.balance, wallet.currency),
                 })}
               >
                 <Controller

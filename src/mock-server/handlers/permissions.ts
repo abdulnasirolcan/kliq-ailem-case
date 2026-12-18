@@ -88,15 +88,17 @@ const applyCancellation = (tab: PermissionTab): PermissionTab => {
 
 export const getPermissions = (childId: string): ChildPermissions => {
   const permissions = loadPermissions(childId);
-  const dailyLimit = findChild(childId)?.account?.card.dailyLimit;
+  const account = findChild(childId)?.account;
+  const dailyLimit = account?.card.dailyLimit;
+  const currency = account?.currency ?? db.wallet.currency;
   return {
     ...permissions,
     tabs: permissions.tabs.map(applyCancellation).map((tab) => ({
       ...tab,
       limits: tab.limits?.map((limit) =>
         limit.id === CARD_LIMIT_ID && dailyLimit !== undefined
-          ? { ...limit, amount: dailyLimit }
-          : limit,
+          ? { ...limit, amount: dailyLimit, currency }
+          : { ...limit, currency },
       ),
     })),
   };

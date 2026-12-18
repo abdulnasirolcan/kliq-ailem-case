@@ -34,6 +34,7 @@ export interface SpendingLimit {
   permissionId: string;
   amount: number;
   maxAmount: number;
+  currency?: string;
 }
 
 export interface PermissionTab {

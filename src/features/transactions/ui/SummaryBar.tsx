@@ -15,8 +15,14 @@ interface SummaryBarProps {
 export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
   const styles = useStyles();
   const paddingBottom = useBottomInset();
-  const { periodLabel, totalIncome, totalExpense, pendingApprovalCount, pendingApprovalTotal } =
-    summary;
+  const {
+    periodLabel,
+    totalIncome,
+    totalExpense,
+    pendingApprovalCount,
+    pendingApprovalTotal,
+    currency,
+  } = summary;
 
   return (
     <View testID="summary-bar" style={[styles.bar, { paddingBottom }]}>
@@ -29,7 +35,10 @@ export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
           adjustsFontSizeToFit
           style={styles.totals}
         >
-          Gelen {formatCurrency(totalIncome)} · Harcama {formatCurrency(totalExpense)}
+          {t('Gelen {{income}} · Harcama {{expense}}', {
+            income: formatCurrency(totalIncome, currency),
+            expense: formatCurrency(totalExpense, currency),
+          })}
         </AppText>
       </View>
       {pendingApprovalCount > 0 && (
@@ -39,7 +48,7 @@ export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
               {t('{{count}} işlem onay bekliyor', { count: pendingApprovalCount })}
             </AppText>
             <AppText variant="bodyLBold" numberOfLines={1} adjustsFontSizeToFit>
-              {formatCurrency(pendingApprovalTotal)}
+              {formatCurrency(pendingApprovalTotal, currency)}
             </AppText>
           </View>
           <Button

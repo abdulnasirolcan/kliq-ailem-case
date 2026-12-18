@@ -159,7 +159,7 @@ export function TransactionsScreen({
         <Dialog
           title={t('İşlemleri onaylıyor musunuz?')}
           message={t('Toplam {{amount}} tutarındaki {{count}} işlem onaylanacak.', {
-            amount: formatCurrency(summary.pendingApprovalTotal),
+            amount: formatCurrency(summary.pendingApprovalTotal, summary.currency),
             count: summary.pendingApprovalCount,
           })}
           loading={decide.isPending}

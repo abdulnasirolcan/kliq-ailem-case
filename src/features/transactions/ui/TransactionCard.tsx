@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { formatSignedCurrency } from '@/shared/lib';
 import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, Badge } from '@/shared/ui';
 
@@ -18,8 +19,9 @@ export const TransactionCard = memo(function TransactionCard({
   onPress,
 }: TransactionCardProps) {
   const styles = useStyles();
-  const { id, title, category, categoryIcon, type, status, formattedAmount, formattedDate } =
+  const { id, title, category, categoryIcon, type, status, amount, currency, formattedDate } =
     transaction;
+  const formattedAmount = formatSignedCurrency(amount, currency);
 
   return (
     <Pressable

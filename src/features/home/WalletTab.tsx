@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TransactionCard } from '@/features/transactions';
 import { useWallet } from '@/features/wallet';
 import ArrowLongRight from '@/shared/assets/icons/arrow-long-right.svg';
-import { formatIban, getInitials } from '@/shared/lib';
+import { formatCurrency, formatIban, getInitials } from '@/shared/lib';
 import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 import { copySensitiveText } from '@/shared/security';
@@ -127,7 +127,11 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             adjustsFontSizeToFit
             accessibilityLabel={isBalanceHidden ? t('Bakiye gizli') : undefined}
           >
-            {isBalanceHidden ? HIDDEN_BALANCE : (wallet?.formattedBalance ?? '—')}
+            {isBalanceHidden
+              ? HIDDEN_BALANCE
+              : wallet
+                ? formatCurrency(wallet.balance, wallet.currency)
+                : '—'}
           </AppText>
         </View>
         <View style={styles.actions}>

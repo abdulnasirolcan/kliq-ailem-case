@@ -10,9 +10,16 @@ export const collectLimits = (tabs: PermissionTab[]): SpendingLimit[] =>
 export const collectAmounts = (limits: SpendingLimit[]): LimitAmounts =>
   Object.fromEntries(limits.map(({ id, amount }) => [id, amount]));
 
-export function validateLimit({ maxAmount }: SpendingLimit, amount: number): string | null {
+export function validateLimit(
+  { maxAmount, currency }: SpendingLimit,
+  amount: number,
+): string | null {
   if (amount <= 0) return t('Limit 0’dan büyük olmalı.');
-  if (amount > maxAmount) return `En fazla ${formatCurrency(maxAmount)} girebilirsiniz.`;
+  if (amount > maxAmount) {
+    return t('En fazla {{amount}} girebilirsiniz.', {
+      amount: formatCurrency(maxAmount, currency),
+    });
+  }
   return null;
 }
 

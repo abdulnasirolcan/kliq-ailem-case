@@ -16,9 +16,9 @@ export const getReceiptRows = (receipt: Receipt): DetailRow[] => [
   [t('Alıcı'), receipt.receiver.name],
   [t('Alıcı IBAN'), getIban(receipt.receiver.iban)],
   [t('İşlem Tipi'), getTypeLabel(receipt)],
-  ['Kategori', receipt.category],
+  [t('Kategori'), receipt.category],
   [t('İşlem Tarihi'), receipt.formattedDate],
-  ['Kanal', getChannelLabel(receipt.channel)],
-  ['Tutar', receipt.formattedAmount],
+  [t('Kanal'), getChannelLabel(receipt.channel)],
+  [t('Tutar'), receipt.formattedAmount],
   [t('İşlem Ücreti'), receipt.formattedFee],
 ];

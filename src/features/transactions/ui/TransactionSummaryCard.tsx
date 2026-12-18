@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { formatSignedCurrency } from '@/shared/lib';
 import { radius, spacing, useColors } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
@@ -14,10 +15,10 @@ import { t } from '@/shared/i18n';
 const getRows = (transaction: Transaction): DetailRow[] => [
   [t('İşlem No'), transaction.id],
   [t('İşlem Tipi'), getTypeLabel(transaction)],
-  ['Kategori', transaction.category],
+  [t('Kategori'), transaction.category],
   [t('İşlem Tarihi'), transaction.formattedDate],
-  ['Kanal', getChannelLabel(transaction.channel)],
-  ['Durum', statusLabels[transaction.status]],
+  [t('Kanal'), getChannelLabel(transaction.channel)],
+  [t('Durum'), statusLabels[transaction.status]],
   [
     t('Açıklama'),
     transaction.description ||
@@ -55,8 +56,8 @@ export function TransactionSummaryCard({ transaction, children }: TransactionSum
       </View>
       <DetailRows
         rows={getRows(transaction)}
-        totalLabel="Tutar"
-        total={transaction.formattedAmount}
+        totalLabel={t('Tutar')}
+        total={formatSignedCurrency(transaction.amount, transaction.currency)}
       />
       {children}
     </Card>
