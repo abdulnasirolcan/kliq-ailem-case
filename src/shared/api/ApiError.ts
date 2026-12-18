@@ -10,10 +10,12 @@ interface ApiErrorBody {
 const isApiErrorBody = (value: unknown): value is ApiErrorBody =>
   typeof value === 'object' && value !== null && 'code' in value && 'message' in value;
 
-const FALLBACK_MESSAGE = t('Bir sorun oluştu. Lütfen tekrar deneyin.');
-const OFFLINE_MESSAGE = t('İnternet bağlantınız yok. Bağlantınız geri geldiğinde tekrar deneyin.');
-const TIMEOUT_MESSAGE = t('Bağlantınız yavaş olduğu için yanıt alınamadı. Lütfen tekrar deneyin.');
-const UNREACHABLE_MESSAGE = t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.');
+const fallbackMessage = () => t('Bir sorun oluştu. Lütfen tekrar deneyin.');
+const offlineMessage = () =>
+  t('İnternet bağlantınız yok. Bağlantınız geri geldiğinde tekrar deneyin.');
+const timeoutMessage = () =>
+  t('Bağlantınız yavaş olduğu için yanıt alınamadı. Lütfen tekrar deneyin.');
+const unreachableMessage = () => t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.');
 const TIMEOUT_CODES = new Set(['ECONNABORTED', 'ETIMEDOUT']);
 
 export class ApiError extends Error {
@@ -39,7 +41,7 @@ export class ApiError extends Error {
   }
 
   static offline(): ApiError {
-    return new ApiError('OFFLINE', OFFLINE_MESSAGE);
+    return new ApiError('OFFLINE', offlineMessage());
   }
 
   static from(error: unknown): ApiError {
@@ -50,12 +52,12 @@ export class ApiError extends Error {
         return new ApiError(body.code, body.message, error.response?.status);
       }
       if (error.response) {
-        return new ApiError(error.code ?? 'HTTP', FALLBACK_MESSAGE, error.response.status);
+        return new ApiError(error.code ?? 'HTTP', fallbackMessage(), error.response.status);
       }
       if (!onlineManager.isOnline()) return ApiError.offline();
       const code = error.code ?? 'NETWORK';
-      return new ApiError(code, TIMEOUT_CODES.has(code) ? TIMEOUT_MESSAGE : UNREACHABLE_MESSAGE);
+      return new ApiError(code, TIMEOUT_CODES.has(code) ? timeoutMessage() : unreachableMessage());
     }
-    return new ApiError('UNKNOWN', FALLBACK_MESSAGE);
+    return new ApiError('UNKNOWN', fallbackMessage());
   }
 }

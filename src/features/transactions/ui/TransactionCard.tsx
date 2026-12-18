@@ -5,7 +5,7 @@ import { formatSignedCurrency } from '@/shared/lib';
 import { createStyles, radius, shadows, spacing } from '@/shared/theme';
 import { AppText, Badge } from '@/shared/ui';
 
-import { statusLabels } from '../model/labels';
+import { getStatusLabel } from '../model/labels';
 import type { Transaction } from '../model/types';
 import { TransactionIcon } from './TransactionIcon';
 
@@ -28,7 +28,7 @@ export const TransactionCard = memo(function TransactionCard({
       testID={`transaction-${id}`}
       accessibilityRole={onPress ? 'button' : 'text'}
       disabled={!onPress}
-      accessibilityLabel={`${title}, ${formattedAmount}, ${statusLabels[status]}`}
+      accessibilityLabel={`${title}, ${formattedAmount}, ${getStatusLabel(status)}`}
       onPress={() => onPress?.(id)}
       style={styles.card}
     >
@@ -58,7 +58,7 @@ export const TransactionCard = memo(function TransactionCard({
         {status !== 'COMPLETED' && (
           <View style={styles.badge}>
             <Badge
-              label={statusLabels[status]}
+              label={getStatusLabel(status)}
               tone={status === 'REJECTED' ? 'error' : 'neutral'}
             />
           </View>

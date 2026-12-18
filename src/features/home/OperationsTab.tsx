@@ -5,7 +5,7 @@ import { createStyles, radius, shadows, spacing, useColors } from '@/shared/them
 import { AppText, Badge } from '@/shared/ui';
 
 import type { HomeAction } from './homeActions';
-import { menuItems } from './menuItems';
+import { getMenuItems } from './menuItems';
 import { TabHeader } from './TabHeader';
 import { t } from '@/shared/i18n';
 
@@ -16,7 +16,7 @@ export function OperationsTab({ onOpenAction }: { onOpenAction: (action: HomeAct
     <View style={styles.container}>
       <TabHeader title={t('İşlemler')} />
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-        {menuItems.map(({ key, title, icon: Icon, iconBackground, isNew }) => (
+        {getMenuItems().map(({ key, title, icon: Icon, iconBackground, isNew }) => (
           <Pressable
             key={key}
             testID={`menu-${key}`}

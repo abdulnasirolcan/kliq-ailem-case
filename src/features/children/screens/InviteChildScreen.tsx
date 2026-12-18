@@ -31,8 +31,6 @@ import type { AvailableChild, ResultModalContent } from '../model/types';
 import { CountryCodeBox } from '../ui/CountryCodeBox';
 import { t } from '@/shared/i18n';
 
-const CONTRACT_LABEL = t('Kliq Aile Sözleşmesi’ni okudum, onaylıyorum.');
-
 export function InviteChildScreen({
   navigation,
   route,
@@ -46,6 +44,7 @@ export function InviteChildScreen({
     resolver: zodResolver(inviteSchema),
   });
   const [result, setResult] = useState<ResultModalContent | null>(null);
+  const contractLabel = t('Kliq Aile Sözleşmesi’ni okudum, onaylıyorum.');
 
   const available = data?.availableToAddChildren.find(({ id }) => id === route.params.childId);
   if (available && child === null) setChild(available);
@@ -177,7 +176,7 @@ export function InviteChildScreen({
           </AppText>
           <Card style={styles.contract}>
             <View style={styles.contractText}>
-              <AppText variant="bodySMedium">{CONTRACT_LABEL}</AppText>
+              <AppText variant="bodySMedium">{contractLabel}</AppText>
               <Pressable
                 testID="open-contract"
                 accessibilityRole="link"
@@ -199,7 +198,7 @@ export function InviteChildScreen({
                 <Toggle
                   testID="contract"
                   value={field.value}
-                  accessibilityLabel={CONTRACT_LABEL}
+                  accessibilityLabel={contractLabel}
                   disabled={addChild.isPending}
                   onPress={() => field.onChange(!field.value)}
                 />

@@ -34,25 +34,25 @@ interface CancelReason {
   description: string;
 }
 
-const titles: Record<CardKind, string> = {
+const getTitles = (): Record<CardKind, string> => ({
   PHYSICAL: t('Kart Kayıp / Çalıntı / İptal'),
   VIRTUAL: t('Sanal Kart İptal'),
-};
+});
 
-const hints: Record<CardKind, string> = {
+const getHints = (): Record<CardKind, string> => ({
   PHYSICAL: t(
     'Kartı bulma ihtimaliniz varsa iptal yerine izinler ekranından geçici olarak dondurabilirsiniz.',
   ),
   VIRTUAL: t('Kartı yeniden kullanacaksanız iptal yerine izinler ekranından dondurabilirsiniz.'),
-};
+});
 
-const unused: CancelReason = {
+const getUnused = (): CancelReason => ({
   key: 'UNUSED',
   title: t('Artık kullanılmıyor'),
   description: t('Kart kalıcı olarak kapatılır.'),
-};
+});
 
-const reasonsByKind: Record<CardKind, CancelReason[]> = {
+const getReasonsByKind = (): Record<CardKind, CancelReason[]> => ({
   PHYSICAL: [
     {
       key: 'LOST',
@@ -64,7 +64,7 @@ const reasonsByKind: Record<CardKind, CancelReason[]> = {
       title: t('Kart çalındı'),
       description: t('Tanımadığınız harcamalar için ayrıca itiraz kaydı oluşturun.'),
     },
-    unused,
+    getUnused(),
   ],
   VIRTUAL: [
     {
@@ -72,9 +72,9 @@ const reasonsByKind: Record<CardKind, CancelReason[]> = {
       title: t('Kart bilgileri çalındı'),
       description: t('Tanımadığınız harcamalar için ayrıca itiraz kaydı oluşturun.'),
     },
-    unused,
+    getUnused(),
   ],
-};
+});
 
 export function CancelCardScreen({
   route,
@@ -116,7 +116,7 @@ export function CancelCardScreen({
 
   return (
     <Screen
-      title={titles[kind]}
+      title={getTitles()[kind]}
       footer={
         (!data || (card && !card.isCancelled)) && (
           <Button
@@ -150,7 +150,7 @@ export function CancelCardScreen({
               <>
                 <View accessibilityRole="radiogroup" style={styles.section}>
                   <AppText variant="bodySBold">{t('İptal nedeni')}</AppText>
-                  {reasonsByKind[kind].map(({ key, title, description }) => (
+                  {getReasonsByKind()[kind].map(({ key, title, description }) => (
                     <RadioRow
                       key={key}
                       testID={`reason-${key}`}
@@ -162,7 +162,7 @@ export function CancelCardScreen({
                   ))}
                 </View>
                 <AppText variant="bodyXSRegular" color="textMuted">
-                  {hints[kind]}
+                  {getHints()[kind]}
                 </AppText>
               </>
             )}

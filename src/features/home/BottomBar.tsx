@@ -20,7 +20,7 @@ interface TabItem {
   tab: HomeTab;
 }
 
-const tabs: TabItem[] = [
+const getTabs = (): TabItem[] => [
   { title: t('Hesaplarım'), icon: Wallet, activeIcon: WalletFilled, tab: 'wallet' },
   { title: t('Kartlarım'), icon: Cards, tab: 'cards' },
   { title: t('İşlemler'), icon: OperationsOutline, activeIcon: Operations, tab: 'operations' },
@@ -38,7 +38,7 @@ export function BottomBar({ selected, onSelect }: BottomBarProps) {
 
   return (
     <View style={[styles.bar, { paddingBottom }]}>
-      {tabs.map(({ title, icon, activeIcon, tab }) => {
+      {getTabs().map(({ title, icon, activeIcon, tab }) => {
         const isActive = tab === selected;
         const Icon = (isActive && activeIcon) || icon;
         return (

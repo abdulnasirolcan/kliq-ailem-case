@@ -5,6 +5,7 @@ import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import Minus from 'lucide-react-native/icons/minus';
+import Settings from 'lucide-react-native/icons/settings';
 import Plus from 'lucide-react-native/icons/plus';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -18,6 +19,7 @@ import { formatCurrency, formatIban, getInitials, maskCurrency } from '@/shared/
 import { createStyles, radius, shadows, spacing, useColors } from '@/shared/theme';
 import { AppText, ErrorState, showToast, Skeleton } from '@/shared/ui';
 import { copySensitiveText } from '@/shared/security';
+import { useSettings } from '@/shared/settings';
 
 import { useBalanceVisibility } from './balanceVisibilityStore';
 import { HomeBanner } from './HomeBanner';
@@ -26,7 +28,7 @@ import { t } from '@/shared/i18n';
 
 const VISIBLE_TRANSACTIONS = 4;
 
-const actions: { label: string; icon: LucideIcon; action: HomeAction }[] = [
+const getActions = (): { label: string; icon: LucideIcon; action: HomeAction }[] => [
   { label: t('Yükle'), icon: Plus, action: { key: 'top-up', title: t('Para Yükle') } },
   { label: t('Gönder'), icon: ArrowUp, action: { key: 'send', title: t('Para Gönder') } },
   { label: t('İste'), icon: ArrowDown, action: { key: 'request', title: t('Para İste') } },
@@ -46,6 +48,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
   const [isShowingAll, setIsShowingAll] = useState(false);
   const isBalanceHidden = useBalanceVisibility((state) => state.isHidden);
   const toggleBalance = useBalanceVisibility((state) => state.toggle);
+  const openSettings = useSettings((state) => state.openSheet);
 
   const transactions = isShowingAll
     ? wallet?.transactions
@@ -96,6 +99,16 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
             >
               <Bell size={22} strokeWidth={1.5} color={colors.onBrand} />
             </Pressable>
+            <Pressable
+              testID="open-settings"
+              accessibilityRole="button"
+              accessibilityLabel={t('Ayarlar')}
+              hitSlop={8}
+              onPress={openSettings}
+              style={styles.bell}
+            >
+              <Settings size={22} strokeWidth={1.5} color={colors.onBrand} />
+            </Pressable>
             <View style={styles.avatar}>
               <AppText variant="bodySBold">{wallet ? getInitials(wallet.fullName) : ''}</AppText>
             </View>
@@ -134,7 +147,7 @@ export function WalletTab({ onOpenAction, onOpenTransaction }: WalletTabProps) {
           </AppText>
         </View>
         <View style={styles.actions}>
-          {actions.map(({ label, icon: Icon, action }) => (
+          {getActions().map(({ label, icon: Icon, action }) => (
             <Pressable
               key={label}
               testID={`action-${label}`}

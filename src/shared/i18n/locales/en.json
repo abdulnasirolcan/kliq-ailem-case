@@ -338,5 +338,14 @@
   "İşlemler onaylandı": "Transactions approved",
   "İşlemleri onaylıyor musunuz?": "Approve the transactions?",
   "Şube": "Branch",
-  "“{{query}}” aramasıyla eşleşen işlem yok.": "No transactions match “{{query}}”."
+  "“{{query}}” aramasıyla eşleşen işlem yok.": "No transactions match “{{query}}”.",
+  "Ayarlar": "Settings",
+  "Görünüm": "Appearance",
+  "Sistem": "System",
+  "Telefonun temasını izler": "Follows your phone's theme",
+  "Açık": "Light",
+  "Koyu": "Dark",
+  "Dil": "Language",
+  "Cihaz dili": "Device language",
+  "Telefonun dilini izler": "Follows your phone's language"
 }

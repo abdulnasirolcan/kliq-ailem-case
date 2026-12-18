@@ -6,14 +6,16 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { mockAdapter } from '@/mock-server';
 import { apiClient, startNetworkSync } from '@/shared/api';
+import { useLanguage } from '@/shared/i18n';
 import { configureNotifications } from '@/shared/permissions';
 import { checkDeviceIntegrity, enableScreenProtection, enableSslPinning } from '@/shared/security';
+import { SettingsSheet, useSettingsHydrated } from '@/shared/settings';
 import { ToastHost } from '@/shared/ui';
 
 import { CompromisedDeviceScreen } from './CompromisedDeviceScreen';
@@ -42,7 +44,10 @@ export function App() {
     Urbanist_600SemiBold,
     Urbanist_700Bold,
   });
-  const isReady = fontsLoaded || fontError !== null;
+  const isSettingsReady = useSettingsHydrated();
+  const isReady = (fontsLoaded || fontError !== null) && isSettingsReady;
+  const language = useLanguage();
+  const renderedLanguage = useRef(language);
   const reduceMotion = useReducedMotion();
   const [isLaunchDone, setIsLaunchDone] = useState(false);
   const finishLaunch = useCallback(() => setIsLaunchDone(true), []);
@@ -50,6 +55,12 @@ export function App() {
   useEffect(() => {
     if (isReady && (reduceMotion || isDeviceCompromised)) void SplashScreen.hideAsync();
   }, [isReady, reduceMotion]);
+
+  useEffect(() => {
+    if (renderedLanguage.current === language) return;
+    renderedLanguage.current = language;
+    void queryClient.resetQueries();
+  }, [language]);
 
   if (!isReady) return null;
 
@@ -66,11 +77,12 @@ export function App() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="auto" />
-        <ErrorBoundary onReset={() => queryClient.clear()}>
+        <ErrorBoundary key={language} onReset={() => queryClient.clear()}>
           <RootNavigator />
         </ErrorBoundary>
         <OfflineNotice />
         <ToastHost />
+        <SettingsSheet />
         {!reduceMotion && !isLaunchDone && <LaunchScreen onFinish={finishLaunch} />}
       </QueryClientProvider>
     </SafeAreaProvider>

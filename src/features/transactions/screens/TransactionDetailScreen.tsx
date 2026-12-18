@@ -16,10 +16,8 @@ import { TransactionFooterLogos } from '../ui/TransactionFooterLogos';
 import { TransactionSummaryCard } from '../ui/TransactionSummaryCard';
 import { t } from '@/shared/i18n';
 
-const successTitles: Record<ApprovalDecision, string> = {
-  APPROVE: t('İşlem onaylandı'),
-  REJECT: t('İşlem reddedildi'),
-};
+const getSuccessTitle = (decision: ApprovalDecision): string =>
+  decision === 'APPROVE' ? t('İşlem onaylandı') : t('İşlem reddedildi');
 
 export function TransactionDetailScreen({
   navigation,
@@ -40,7 +38,7 @@ export function TransactionDetailScreen({
       { transactionIds: [transactionId], decision },
       {
         onSuccess: () => {
-          showToast({ type: 'SUCCESS', title: successTitles[decision] });
+          showToast({ type: 'SUCCESS', title: getSuccessTitle(decision) });
           navigation.goBack();
         },
         onError: (cause) =>

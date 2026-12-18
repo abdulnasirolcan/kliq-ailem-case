@@ -5,7 +5,7 @@ import { formatSignedCurrency } from '@/shared/lib';
 import { radius, spacing, useColors } from '@/shared/theme';
 import { AppText, Card } from '@/shared/ui';
 
-import { getChannelLabel, getTypeLabel, statusLabels } from '../model/labels';
+import { getChannelLabel, getTypeLabel, getStatusLabel } from '../model/labels';
 import type { DetailRow } from '../model/receiptRows';
 import type { Transaction } from '../model/types';
 import { DetailRows } from './DetailRows';
@@ -18,7 +18,7 @@ const getRows = (transaction: Transaction): DetailRow[] => [
   [t('Kategori'), transaction.category],
   [t('İşlem Tarihi'), transaction.formattedDate],
   [t('Kanal'), getChannelLabel(transaction.channel)],
-  [t('Durum'), statusLabels[transaction.status]],
+  [t('Durum'), getStatusLabel(transaction.status)],
   [
     t('Açıklama'),
     transaction.description ||

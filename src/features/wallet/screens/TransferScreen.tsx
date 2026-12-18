@@ -36,17 +36,18 @@ import { AmountCard } from '../ui/AmountCard';
 import { ClipboardIbanSuggestion } from '../ui/ClipboardIbanSuggestion';
 import { t } from '@/shared/i18n';
 
-const RECIPIENT_TABS = [
-  { key: 'IBAN', label: t('IBAN ile') },
-  { key: 'IDENTITY_NUMBER', label: t('TCKN ile') },
-] as const;
+const getRecipientTabs = () =>
+  [
+    { key: 'IBAN', label: t('IBAN ile') },
+    { key: 'IDENTITY_NUMBER', label: t('TCKN ile') },
+  ] as const;
 
 const QUICK_AMOUNTS = [100, 250, 500, 1000];
 const IBAN_DIGITS = 24;
 const IDENTITY_DIGITS = 11;
 const MAX_NAME_LENGTH = 50;
 const MAX_NOTE_LENGTH = 50;
-const TITLE = t('FAST ile Gönder');
+const getTitle = () => t('FAST ile Gönder');
 
 const DEFAULT_VALUES: TransferForm = {
   kind: 'IBAN',
@@ -88,7 +89,7 @@ export function TransferScreen() {
   const failed = [wallet, options].find(({ error, data }) => error && !data);
   return (
     <Screen
-      title={TITLE}
+      title={getTitle()}
       footer={<Button testID="send-transfer" title={t('Devam Et')} disabled onPress={() => {}} />}
     >
       {failed?.error ? (
@@ -179,7 +180,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
 
   return (
     <Screen
-      title={TITLE}
+      title={getTitle()}
       footer={
         <Button
           testID="send-transfer"
@@ -197,7 +198,11 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
           control={control}
           name="kind"
           render={({ field }) => (
-            <SegmentedTabs tabs={RECIPIENT_TABS} selected={field.value} onSelect={field.onChange} />
+            <SegmentedTabs
+              tabs={getRecipientTabs()}
+              selected={field.value}
+              onSelect={field.onChange}
+            />
           )}
         />
         <View style={styles.section}>

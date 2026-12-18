@@ -29,6 +29,7 @@ import {
 } from '@/features/wallet';
 import { createQueryClient } from '@/shared/api';
 import type { RootStackParamList } from '@/shared/navigation/types';
+import { SettingsSheet } from '@/shared/settings';
 import { ToastHost } from '@/shared/ui';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -76,6 +77,7 @@ export async function renderWithNavigation(routes: Route[]) {
           </Stack.Navigator>
         </NavigationContainer>
         <ToastHost />
+        <SettingsSheet />
       </QueryClientProvider>
     </SafeAreaProvider>,
   );

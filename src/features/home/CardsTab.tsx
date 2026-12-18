@@ -10,11 +10,11 @@ import { AppText, Badge, ErrorState, Skeleton } from '@/shared/ui';
 import { TabHeader } from './TabHeader';
 import { t } from '@/shared/i18n';
 
-const cardStatusLabels: Partial<Record<CardStatus, string>> = {
+const getCardStatusLabels = (): Partial<Record<CardStatus, string>> => ({
   FROZEN: t('Donduruldu'),
   INACTIVE: t('Kullanıma kapalı'),
   CANCELLED: t('İptal edildi'),
-};
+});
 
 interface CardsTabProps {
   onOpenChildCard: (child: RegisteredChild) => void;
@@ -74,7 +74,7 @@ function ChildCardRow({ child, onPress }: { child: RegisteredChild; onPress: () 
   const styles = useStyles();
   const card = child.account?.card;
   if (!card) return null;
-  const status = cardStatusLabels[card.cardStatus];
+  const status = getCardStatusLabels()[card.cardStatus];
   const limit = t('Günlük limit {{amount}}', {
     amount: formatCurrency(card.dailyLimit, child.account?.currency),
   });

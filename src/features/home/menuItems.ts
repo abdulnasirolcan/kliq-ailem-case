@@ -21,7 +21,7 @@ export interface MenuItem extends HomeAction {
   isNew?: boolean;
 }
 
-export const menuItems: MenuItem[] = [
+export const getMenuItems = (): MenuItem[] => [
   {
     key: 'western-union',
     title: t('Western Union'),

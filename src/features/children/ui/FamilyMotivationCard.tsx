@@ -24,26 +24,27 @@ const ICON_PATHS = {
   ],
 } as const;
 
-const TABS = [
-  {
-    key: 'journey',
-    icon: 'family',
-    image: journeyImage,
-    title: t('Çocuğunun Kliq Yolculuğu Başlasın'),
-    description: t(
-      'Harçlığını yönetmeyi, para biriktirmeyi ve sorumlu harcama yapabilmeyi güvenli şekilde öğrenmesine yardımcı ol.',
-    ),
-  },
-  {
-    key: 'control',
-    icon: 'shield',
-    image: controlImage,
-    title: t('Kontrol Sende, Deneyim Çocuğunda'),
-    description: t(
-      'Çocuğun harcama yaparken sen de hesabını kolayca yönet ve güvenle harcama yapabildiğini takip et.',
-    ),
-  },
-] as const;
+const getTabs = () =>
+  [
+    {
+      key: 'journey',
+      icon: 'family',
+      image: journeyImage,
+      title: t('Çocuğunun Kliq Yolculuğu Başlasın'),
+      description: t(
+        'Harçlığını yönetmeyi, para biriktirmeyi ve sorumlu harcama yapabilmeyi güvenli şekilde öğrenmesine yardımcı ol.',
+      ),
+    },
+    {
+      key: 'control',
+      icon: 'shield',
+      image: controlImage,
+      title: t('Kontrol Sende, Deneyim Çocuğunda'),
+      description: t(
+        'Çocuğun harcama yaparken sen de hesabını kolayca yönet ve güvenle harcama yapabildiğini takip et.',
+      ),
+    },
+  ] as const;
 
 function TabIcon({ name, color }: { name: keyof typeof ICON_PATHS; color: string }) {
   return (
@@ -65,14 +66,15 @@ function TabIcon({ name, color }: { name: keyof typeof ICON_PATHS; color: string
 export function FamilyMotivationCard() {
   const styles = useStyles();
   const colors = useColors();
-  const [activeKey, setActiveKey] = useState<(typeof TABS)[number]['key']>('journey');
-  const active = TABS.find(({ key }) => key === activeKey) ?? TABS[0];
+  const [activeKey, setActiveKey] = useState<ReturnType<typeof getTabs>[number]['key']>('journey');
+  const tabs = getTabs();
+  const active = tabs.find(({ key }) => key === activeKey) ?? tabs[0];
 
   return (
     <Card style={styles.card} testID="family-motivation">
       <Image source={active.image} style={styles.image} accessibilityIgnoresInvertColors />
       <View style={styles.tabs} accessibilityRole="tablist">
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isActive = tab.key === activeKey;
           return (
             <Pressable
