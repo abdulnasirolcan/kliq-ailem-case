@@ -33,7 +33,7 @@ export function SummaryBar({ summary, onApproveAll }: SummaryBarProps) {
       {pendingApprovalCount > 0 && (
         <View style={styles.row}>
           <View style={styles.pending}>
-            <AppText variant="bodySRegular" color="textMuted" numberOfLines={1}>
+            <AppText variant="bodySRegular" color="textMuted" numberOfLines={2}>
               {pendingApprovalCount} işlem onay bekliyor
             </AppText>
             <AppText variant="bodyLBold" numberOfLines={1} adjustsFontSizeToFit>

@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { findTurkishIban } from '@/shared/lib';
 import { colors, radius, spacing } from '@/shared/theme';
@@ -14,6 +14,7 @@ interface ClipboardIbanSuggestionProps {
 
 export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSuggestionProps) {
   const [hasText, setHasText] = useState(false);
+  const isLargeText = useWindowDimensions().fontScale > 1.15;
 
   useEffect(() => {
     const check = () =>
@@ -71,7 +72,7 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
           Mesajın tamamını kopyalasanız da IBAN ayıklanır.
         </AppText>
       </View>
-      {Clipboard.isPasteButtonAvailable ? (
+      {Clipboard.isPasteButtonAvailable && !isLargeText ? (
         <Clipboard.ClipboardPasteButton
           testID="clipboard-paste"
           acceptedContentTypes={['plain-text']}
@@ -90,7 +91,7 @@ export function ClipboardIbanSuggestion({ ownIban, onPaste }: ClipboardIbanSugge
           accessibilityRole="button"
           accessibilityLabel="Panodan yapıştır"
           onPress={() => void pasteFromClipboard()}
-          style={[styles.pasteButton, styles.fallbackButton]}
+          style={styles.fallbackButton}
         >
           <AppText variant="bodySBold" color="surface">
             Yapıştır
@@ -113,6 +114,9 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 2 },
   pasteButton: { width: 92, height: 34 },
   fallbackButton: {
+    minWidth: 92,
+    minHeight: 34,
+    paddingHorizontal: spacing.m,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 17,

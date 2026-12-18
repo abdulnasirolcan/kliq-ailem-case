@@ -33,14 +33,15 @@ interface BannerSlide {
 }
 
 export function HomeBanner({ onOpen }: { onOpen: () => void }) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const bannerHeight = Math.round(BANNER_HEIGHT * Math.min(Math.max(fontScale, 1), 1.3));
   const { data: onboardingSlides } = useOnboardingSlides();
   const [activeIndex, setActiveIndex] = useState(0);
 
   const bannerWidth = width - spacing.xl * 2;
   const gradientEnd = {
-    x: (bannerWidth + BANNER_HEIGHT) / (2 * bannerWidth),
-    y: (bannerWidth + BANNER_HEIGHT) / (2 * BANNER_HEIGHT),
+    x: (bannerWidth + bannerHeight) / (2 * bannerWidth),
+    y: (bannerWidth + bannerHeight) / (2 * bannerHeight),
   };
 
   const slides: BannerSlide[] = [
@@ -95,7 +96,7 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
                 locations={[0, 0.39, 0.725, 1]}
                 start={{ x: 0, y: 0 }}
                 end={gradientEnd}
-                style={styles.gradient}
+                style={[styles.gradient, { height: bannerHeight }]}
               >
                 <View style={styles.illustration}>{item.illustration}</View>
                 <View style={[styles.texts, !item.isFigmaArtwork && styles.wideTexts]}>
@@ -150,8 +151,8 @@ export function HomeBanner({ onOpen }: { onOpen: () => void }) {
 const styles = StyleSheet.create({
   container: { marginTop: spacing.xl },
   page: { paddingHorizontal: spacing.xl },
-  gradient: { height: BANNER_HEIGHT, borderRadius: radius.m, overflow: 'hidden' },
-  illustration: { position: 'absolute', left: 0, top: 0, bottom: 0 },
+  gradient: { borderRadius: radius.m, overflow: 'hidden' },
+  illustration: { position: 'absolute', left: 0, bottom: 0 },
   financeIcon: { width: 18, height: 15 },
   familyIllustration: { width: 368 / 3, height: BANNER_HEIGHT },
   svgIllustration: {
