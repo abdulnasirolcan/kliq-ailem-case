@@ -4,7 +4,7 @@ import type {
   RegisteredChild,
   ResultModalContent,
 } from '@/features/children';
-import { isValidPhone } from '@/shared/lib';
+import { childInvitationSchema } from '@/shared/api';
 
 import { db, seed } from '../db';
 import { HttpError } from '../HttpError';
@@ -40,7 +40,7 @@ export const addChild = ({ childId, phone }: ChildInvitation): ResultModalConten
   if (!parentInfo.hasActiveContract) {
     throw new HttpError(403, 'CONTRACT_REQUIRED', 'Çocuk eklemek için aktif sözleşme gerekir.');
   }
-  if (!isValidPhone(phone)) {
+  if (!childInvitationSchema.shape.phone.safeParse(phone).success) {
     throw new HttpError(422, 'INVALID_PHONE', 'Geçerli bir cep telefonu numarası girin.');
   }
   if (registeredChildren.length >= parentInfo.maxAllowedChildren) {

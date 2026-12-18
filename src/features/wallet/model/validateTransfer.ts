@@ -28,11 +28,6 @@ export function getIdentityNumberError(identityNumber: string, isFinished: boole
 
 export const isValidRecipientName = (name: string) => NAME_PATTERN.test(name.trim());
 
-export function getRecipientNameError(name: string, isFinished: boolean) {
-  if (name.trim() === '' || !isFinished) return null;
-  return isValidRecipientName(name) ? null : 'Alıcının adını ve soyadını girin.';
-}
-
 export function validateTransferAmount(amount: number, balance: number, maxAmount: number) {
   if (amount <= 0) return 'Göndermek istediğiniz tutarı girin.';
   if (amount > maxAmount)

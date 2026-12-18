@@ -1,5 +1,6 @@
 import { usePreventRemove } from '@react-navigation/native';
 import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
@@ -18,7 +19,12 @@ import {
 
 import { useCancelMoneyRequest, useCreateMoneyRequest, useMoneyRequests } from '../api/walletApi';
 import type { MoneyRequest } from '../model/types';
-import { validateAmount } from '../model/validateAmount';
+import {
+  type AmountLimit,
+  createMoneyRequestSchema,
+  limitedResolver,
+  type MoneyRequestForm,
+} from '../model/walletFormSchemas';
 import { AmountCard } from '../ui/AmountCard';
 import { ChipGroup } from '../ui/ChipGroup';
 import { MoneyRequestCard } from '../ui/MoneyRequestCard';
@@ -30,26 +36,27 @@ export function RequestMoneyScreen() {
   const { data, error, isFetching, refetch } = useMoneyRequests();
   const createRequest = useCreateMoneyRequest();
   const cancelRequest = useCancelMoneyRequest();
-  const [selectedId, setSelectedId] = useState<string | undefined>();
-  const [amount, setAmount] = useState(0);
-  const [note, setNote] = useState('');
+  const { control, formState, handleSubmit, reset } = useForm<MoneyRequestForm, AmountLimit>({
+    mode: 'onChange',
+    defaultValues: { contactId: '', amount: 0, note: '' },
+    context: { maxAmount: data?.maxAmount ?? 0 },
+    resolver: limitedResolver(createMoneyRequestSchema),
+  });
+  const selectedId = useWatch({ control, name: 'contactId' });
   const [cancelling, setCancelling] = useState<MoneyRequest | null>(null);
 
   usePreventRemove(createRequest.isPending || cancelRequest.isPending, () => {});
 
   const contact = data?.contacts.find(({ id }) => id === selectedId);
-  const amountError = data ? validateAmount(amount, data.maxAmount) : null;
 
-  const submit = () => {
+  const submit = ({ amount, note }: MoneyRequestForm) => {
     if (!contact) return;
     Keyboard.dismiss();
     createRequest.mutate(
       { contactId: contact.id, amount, note: note.trim() },
       {
         onSuccess: () => {
-          setSelectedId(undefined);
-          setAmount(0);
-          setNote('');
+          reset();
           showToast({
             type: 'SUCCESS',
             title: 'Para isteği gönderildi',
@@ -86,8 +93,8 @@ export function RequestMoneyScreen() {
           testID="request-money"
           title="İstek Gönder"
           loading={createRequest.isPending}
-          disabled={!contact || amountError !== null}
-          onPress={submit}
+          disabled={!contact || !formState.isValid}
+          onPress={() => void handleSubmit(submit)()}
         />
       }
     >
@@ -95,28 +102,51 @@ export function RequestMoneyScreen() {
         <View style={styles.content}>
           <View style={styles.section}>
             <AppText variant="bodySBold">Kimden</AppText>
-            <ChipGroup options={data.contacts} selectedId={selectedId} onSelect={setSelectedId} />
+            <Controller
+              control={control}
+              name="contactId"
+              render={({ field }) => (
+                <ChipGroup
+                  options={data.contacts}
+                  selectedId={field.value}
+                  onSelect={field.onChange}
+                />
+              )}
+            />
           </View>
           <View style={styles.section}>
             <AppText variant="bodySBold">Tutar</AppText>
-            <AmountCard
-              testID="request-amount"
-              label="İstenecek Tutar"
-              value={amount}
-              onChange={setAmount}
-              quickAmounts={QUICK_AMOUNTS}
-              error={amountError}
-              hint="Karşı taraf onayladığında tutar hesabınıza geçer."
-            >
-              <TextField
-                testID="request-note"
-                label="Açıklama (isteğe bağlı)"
-                value={note}
-                onChangeText={setNote}
-                maxLength={MAX_NOTE_LENGTH}
-                returnKeyType="done"
-              />
-            </AmountCard>
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field, fieldState }) => (
+                <AmountCard
+                  testID="request-amount"
+                  label="İstenecek Tutar"
+                  value={field.value}
+                  onChange={field.onChange}
+                  quickAmounts={QUICK_AMOUNTS}
+                  error={fieldState.error?.message ?? null}
+                  hint="Karşı taraf onayladığında tutar hesabınıza geçer."
+                >
+                  <Controller
+                    control={control}
+                    name="note"
+                    render={({ field: noteField }) => (
+                      <TextField
+                        testID="request-note"
+                        label="Açıklama (isteğe bağlı)"
+                        value={noteField.value}
+                        onChangeText={noteField.onChange}
+                        onBlur={noteField.onBlur}
+                        maxLength={MAX_NOTE_LENGTH}
+                        returnKeyType="done"
+                      />
+                    )}
+                  />
+                </AmountCard>
+              )}
+            />
           </View>
           {data.requests.length > 0 && (
             <View style={styles.requests}>

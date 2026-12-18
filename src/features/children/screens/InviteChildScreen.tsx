@@ -1,12 +1,14 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
 import Success from '@/shared/assets/illustrations/success.svg';
 import Warning from '@/shared/assets/illustrations/warning.svg';
-import { applyPhoneEdit, formatPhone, isValidPhone } from '@/shared/lib';
+import { applyPhoneEdit, formatPhone } from '@/shared/lib';
 import type { RootStackParamList } from '@/shared/navigation/types';
 import { spacing } from '@/shared/theme';
 import {
@@ -24,6 +26,7 @@ import {
 import { runWithIdentity } from '@/shared/security';
 
 import { useAddChild, useChildren } from '../api/childrenApi';
+import { inviteSchema, type InviteForm } from '../model/inviteSchema';
 import type { AvailableChild, ResultModalContent } from '../model/types';
 import { CountryCodeBox } from '../ui/CountryCodeBox';
 
@@ -36,9 +39,11 @@ export function InviteChildScreen({
   const { data, error, isFetching, refetch } = useChildren();
   const [child, setChild] = useState<AvailableChild | null>(null);
   const addChild = useAddChild();
-  const [phone, setPhone] = useState('');
-  const [isPhoneTouched, setIsPhoneTouched] = useState(false);
-  const [hasAcceptedContract, setHasAcceptedContract] = useState(false);
+  const { control, formState, getValues, handleSubmit } = useForm<InviteForm>({
+    mode: 'onTouched',
+    defaultValues: { phone: '', hasAcceptedContract: false },
+    resolver: zodResolver(inviteSchema),
+  });
   const [result, setResult] = useState<ResultModalContent | null>(null);
 
   const available = data?.availableToAddChildren.find(({ id }) => id === route.params.childId);
@@ -46,12 +51,10 @@ export function InviteChildScreen({
 
   usePreventRemove(addChild.isPending, () => {});
 
-  const isPhoneValid = isValidPhone(phone);
-
   const submit = (childId: string) => {
     Keyboard.dismiss();
     addChild.mutate(
-      { childId, phone },
+      { childId, phone: getValues('phone') },
       {
         onSuccess: setResult,
         onError: (cause) => {
@@ -130,10 +133,10 @@ export function InviteChildScreen({
         <Button
           testID="submit-child"
           title="Davet Gönder"
-          disabled={!child || !isPhoneValid || !hasAcceptedContract}
+          disabled={!child || !formState.isValid}
           loading={addChild.isPending && result === null}
           onPress={() => {
-            if (child) confirmAndSubmit(child.id);
+            if (child) void handleSubmit(() => confirmAndSubmit(child.id))();
           }}
         />
       }
@@ -141,25 +144,29 @@ export function InviteChildScreen({
       {child ? (
         <View style={styles.form}>
           <View style={styles.phoneRow}>
-            <CountryCodeBox label="GSM No" isFilled={phone !== ''} />
-            <View style={styles.phoneField}>
-              <TextField
-                testID="phone"
-                label="GSM No"
-                hideLabel
-                placeholder="(___) ___ __ __"
-                kind="phone"
-                value={formatPhone(phone)}
-                editable={!addChild.isPending}
-                error={
-                  isPhoneTouched && !isPhoneValid
-                    ? '5 ile başlayan 10 haneli cep telefonu numarası girin.'
-                    : null
-                }
-                onBlur={() => setIsPhoneTouched(true)}
-                onChangeText={(text) => setPhone((current) => applyPhoneEdit(current, text))}
-              />
-            </View>
+            <Controller
+              control={control}
+              name="phone"
+              render={({ field, fieldState }) => (
+                <>
+                  <CountryCodeBox label="GSM No" isFilled={field.value !== ''} />
+                  <View style={styles.phoneField}>
+                    <TextField
+                      testID="phone"
+                      label="GSM No"
+                      hideLabel
+                      placeholder="(___) ___ __ __"
+                      kind="phone"
+                      value={formatPhone(field.value)}
+                      editable={!addChild.isPending}
+                      error={fieldState.error?.message}
+                      onBlur={field.onBlur}
+                      onChangeText={(text) => field.onChange(applyPhoneEdit(field.value, text))}
+                    />
+                  </View>
+                </>
+              )}
+            />
           </View>
           <TextField label="TCKN" value={child.maskedIdentityNumber} editable={false} />
           <AppText variant="bodyXSRegular" color="textMuted">
@@ -183,12 +190,18 @@ export function InviteChildScreen({
                 </AppText>
               </Pressable>
             </View>
-            <Toggle
-              testID="contract"
-              value={hasAcceptedContract}
-              accessibilityLabel={CONTRACT_LABEL}
-              disabled={addChild.isPending}
-              onPress={() => setHasAcceptedContract((current) => !current)}
+            <Controller
+              control={control}
+              name="hasAcceptedContract"
+              render={({ field }) => (
+                <Toggle
+                  testID="contract"
+                  value={field.value}
+                  accessibilityLabel={CONTRACT_LABEL}
+                  disabled={addChild.isPending}
+                  onPress={() => field.onChange(!field.value)}
+                />
+              )}
             />
           </Card>
         </View>

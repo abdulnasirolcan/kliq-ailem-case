@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/shared/api';
@@ -17,7 +18,12 @@ import {
 } from '@/shared/ui';
 
 import { useTopUp, useTopUpOptions } from '../api/walletApi';
-import { validateAmount } from '../model/validateAmount';
+import {
+  type AmountLimit,
+  createTopUpSchema,
+  limitedResolver,
+  type TopUpForm,
+} from '../model/walletFormSchemas';
 import { AmountCard } from '../ui/AmountCard';
 
 const QUICK_AMOUNTS = [250, 500, 1000, 5000];
@@ -25,13 +31,18 @@ const QUICK_AMOUNTS = [250, 500, 1000, 5000];
 export function TopUpScreen() {
   const { data, error, isFetching, refetch } = useTopUpOptions();
   const topUp = useTopUp();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [amount, setAmount] = useState(0);
+  const { control, formState, handleSubmit } = useForm<TopUpForm, AmountLimit>({
+    mode: 'onChange',
+    defaultValues: { bankAccountId: '', amount: 0 },
+    context: { maxAmount: data?.maxAmount ?? 0 },
+    resolver: limitedResolver(createTopUpSchema),
+  });
+  const selectedId = useWatch({ control, name: 'bankAccountId' });
+  const amount = useWatch({ control, name: 'amount' });
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const leave = useLeaveWhenDone(topUp.isPending);
 
   const account = data?.accounts.find(({ id }) => id === selectedId);
-  const amountError = data ? validateAmount(amount, data.maxAmount) : null;
 
   const submit = () => {
     if (!account) return;
@@ -66,39 +77,51 @@ export function TopUpScreen() {
         <Button
           testID="top-up"
           title="Devam Et"
-          disabled={!account || amountError !== null}
+          disabled={!account || !formState.isValid}
           onPress={() => {
             Keyboard.dismiss();
-            setIsConfirmOpen(true);
+            void handleSubmit(() => setIsConfirmOpen(true))();
           }}
         />
       }
     >
       {data ? (
         <View style={styles.content}>
-          <View accessibilityRole="radiogroup" style={styles.accounts}>
-            <AppText variant="bodySBold">Hangi hesabınızdan</AppText>
-            {data.accounts.map(({ id, bankName, maskedIban }) => (
-              <RadioRow
-                key={id}
-                testID={`bank-${id}`}
-                title={bankName}
-                description={maskedIban}
-                selected={id === selectedId}
-                onPress={() => setSelectedId(id)}
-              />
-            ))}
-          </View>
+          <Controller
+            control={control}
+            name="bankAccountId"
+            render={({ field }) => (
+              <View accessibilityRole="radiogroup" style={styles.accounts}>
+                <AppText variant="bodySBold">Hangi hesabınızdan</AppText>
+                {data.accounts.map(({ id, bankName, maskedIban }) => (
+                  <RadioRow
+                    key={id}
+                    testID={`bank-${id}`}
+                    title={bankName}
+                    description={maskedIban}
+                    selected={id === field.value}
+                    onPress={() => field.onChange(id)}
+                  />
+                ))}
+              </View>
+            )}
+          />
           <View style={styles.section}>
             <AppText variant="bodySBold">Tutar</AppText>
-            <AmountCard
-              testID="top-up-amount"
-              label="Yüklenecek Tutar"
-              value={amount}
-              onChange={setAmount}
-              quickAmounts={QUICK_AMOUNTS}
-              error={amountError}
-              hint={`Tek seferde en fazla ${formatCurrency(data.maxAmount)} yükleyebilirsiniz.`}
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field, fieldState }) => (
+                <AmountCard
+                  testID="top-up-amount"
+                  label="Yüklenecek Tutar"
+                  value={field.value}
+                  onChange={field.onChange}
+                  quickAmounts={QUICK_AMOUNTS}
+                  error={fieldState.error?.message ?? null}
+                  hint={`Tek seferde en fazla ${formatCurrency(data.maxAmount)} yükleyebilirsiniz.`}
+                />
+              )}
             />
           </View>
         </View>

@@ -8,7 +8,8 @@ import type {
   Wallet,
   WalletCard,
 } from '@/features/wallet';
-import { isValidIdentityNumber, isValidTurkishIban, toTitleCase } from '@/shared/lib';
+import { newTransferSchema } from '@/shared/api';
+import { toTitleCase } from '@/shared/lib';
 
 import { db } from '../db';
 import { HttpError } from '../HttpError';
@@ -43,27 +44,32 @@ export const getTransferOptions = (): TransferOptions => ({
   maxAmount: db.walletServices.maxTransferAmount,
 });
 
-const RECIPIENT_NAME = /^\S{2,}(?:\s+\S{2,})+$/;
+const transferErrors = {
+  recipient: (transfer: NewTransfer) =>
+    transfer.recipient.kind === 'IBAN'
+      ? new HttpError(422, 'INVALID_IBAN', 'IBAN doğrulanamadı. Lütfen kontrol edin.')
+      : new HttpError(422, 'INVALID_IDENTITY_NUMBER', 'TCKN doğrulanamadı.'),
+  recipientName: () => new HttpError(422, 'INVALID_RECIPIENT', 'Alıcının adını ve soyadını girin.'),
+  amount: () => new HttpError(422, 'INVALID_AMOUNT', 'Tutar izin verilen aralıkta değil.'),
+  description: () =>
+    new HttpError(422, 'INVALID_DESCRIPTION', 'Açıklama en fazla 50 karakter olabilir.'),
+};
 
 const MAX_DESCRIPTION_LENGTH = 50;
 
-export const sendTransfer = ({
-  recipient,
-  recipientName,
-  amount,
-  description,
-}: NewTransfer): Wallet => {
+export const sendTransfer = (transfer: NewTransfer): Wallet => {
+  const { recipient, recipientName, amount, description } = transfer;
   if (recipient.kind === 'IBAN' && recipient.iban === db.wallet.iban) {
     throw new HttpError(422, 'SAME_ACCOUNT', 'Kendi hesabınıza FAST ile gönderim yapamazsınız.');
   }
-  if (recipient.kind === 'IBAN' && !isValidTurkishIban(recipient.iban)) {
-    throw new HttpError(422, 'INVALID_IBAN', 'IBAN doğrulanamadı. Lütfen kontrol edin.');
-  }
-  if (recipient.kind === 'IDENTITY_NUMBER' && !isValidIdentityNumber(recipient.identityNumber)) {
-    throw new HttpError(422, 'INVALID_IDENTITY_NUMBER', 'TCKN doğrulanamadı.');
-  }
-  if (!RECIPIENT_NAME.test(recipientName.trim())) {
-    throw new HttpError(422, 'INVALID_RECIPIENT', 'Alıcının adını ve soyadını girin.');
+  const parsed = newTransferSchema.safeParse(transfer);
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    const toError =
+      typeof field === 'string' && field in transferErrors
+        ? transferErrors[field as keyof typeof transferErrors]
+        : transferErrors.amount;
+    throw toError(transfer);
   }
   assertAmount(amount, db.walletServices.maxTransferAmount);
 

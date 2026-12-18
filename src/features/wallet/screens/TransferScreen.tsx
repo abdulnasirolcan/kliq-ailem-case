@@ -1,14 +1,10 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { Controller, useForm, useWatch, type Resolver } from 'react-hook-form';
 import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { ApiError, useIsOnline } from '@/shared/api';
-import {
-  formatCurrency,
-  formatIban,
-  getBankName,
-  isValidIdentityNumber,
-  isValidTurkishIban,
-} from '@/shared/lib';
+import { formatCurrency, formatIban, getBankName } from '@/shared/lib';
 import { useLeaveWhenDone } from '@/shared/navigation/useLeaveWhenDone';
 import { spacing } from '@/shared/theme';
 import {
@@ -26,18 +22,14 @@ import {
 import { runWithIdentity } from '@/shared/security';
 
 import { useSendTransfer, useTransferOptions, useWallet } from '../api/walletApi';
-import type { TransferRecipient } from '../model/types';
 import {
-  getIbanError,
-  getIdentityNumberError,
-  getRecipientNameError,
-  isValidRecipientName,
-  validateTransferAmount,
-} from '../model/validateTransfer';
+  createTransferFormSchema,
+  type TransferForm,
+  type TransferLimits,
+} from '../model/transferSchema';
+import type { TransferRecipient, Wallet } from '../model/types';
 import { AmountCard } from '../ui/AmountCard';
 import { ClipboardIbanSuggestion } from '../ui/ClipboardIbanSuggestion';
-
-type RecipientKind = TransferRecipient['kind'];
 
 const RECIPIENT_TABS = [
   { key: 'IBAN', label: 'IBAN ile' },
@@ -49,6 +41,16 @@ const IBAN_DIGITS = 24;
 const IDENTITY_DIGITS = 11;
 const MAX_NAME_LENGTH = 50;
 const MAX_NOTE_LENGTH = 50;
+const TITLE = 'FAST ile Gönder';
+
+const DEFAULT_VALUES: TransferForm = {
+  kind: 'IBAN',
+  ibanDigits: '',
+  identityNumber: '',
+  recipientName: '',
+  amount: 0,
+  note: '',
+};
 
 const formatIbanDigits = (digits: string) =>
   digits.length > 2 ? `${digits.slice(0, 2)} ${formatIban(digits.slice(2))}` : digits;
@@ -59,189 +61,32 @@ const readIbanDigits = (text: string) => {
   return withoutCountry.replace(/\D/g, '').slice(0, IBAN_DIGITS);
 };
 
+const toRecipient = ({ kind, ibanDigits, identityNumber }: TransferForm): TransferRecipient =>
+  kind === 'IBAN' ? { kind, iban: `TR${ibanDigits}` } : { kind, identityNumber };
+
+const resolver: Resolver<TransferForm, TransferLimits> = (values, limits, options) =>
+  limits
+    ? zodResolver(createTransferFormSchema(limits))(values, limits, options)
+    : { values: {}, errors: {} };
+
+const recipientLabel = (form: TransferForm) =>
+  form.kind === 'IBAN' ? formatIban(`TR${form.ibanDigits}`) : `TCKN ${form.identityNumber}`;
+
 export function TransferScreen() {
   const wallet = useWallet();
   const options = useTransferOptions();
-  const sendTransfer = useSendTransfer();
-  const isOnline = useIsOnline();
-  const leave = useLeaveWhenDone(sendTransfer.isPending);
-  const [kind, setKind] = useState<RecipientKind>('IBAN');
-  const [ibanDigits, setIbanDigits] = useState('');
-  const [identityNumber, setIdentityNumber] = useState('');
-  const [recipientName, setRecipientName] = useState('');
-  const [amount, setAmount] = useState(0);
-  const [note, setNote] = useState('');
-  const [finished, setFinished] = useState({ iban: false, identity: false, name: false });
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  if (wallet.data && options.data) {
+    return <TransferFormScreen wallet={wallet.data} maxAmount={options.data.maxAmount} />;
+  }
 
   const failed = [wallet, options].find(({ error, data }) => error && !data);
-  const iban = `TR${ibanDigits}`;
-  const ownIban = wallet.data?.iban;
-  const ibanError = getIbanError(iban, ownIban, finished.iban);
-  const identityError = getIdentityNumberError(identityNumber, finished.identity);
-  const nameError = getRecipientNameError(recipientName, finished.name);
-  const amountError =
-    wallet.data && options.data
-      ? validateTransferAmount(amount, wallet.data.balance, options.data.maxAmount)
-      : null;
-  const bankName = ibanError ? null : getBankName(iban);
-
-  const recipient: TransferRecipient | null =
-    kind === 'IBAN'
-      ? isValidTurkishIban(iban) && iban !== ownIban
-        ? { kind, iban }
-        : null
-      : isValidIdentityNumber(identityNumber)
-        ? { kind, identityNumber }
-        : null;
-  const canContinue =
-    recipient !== null && isValidRecipientName(recipientName) && amountError === null && isOnline;
-  const recipientLabel =
-    recipient?.kind === 'IBAN' ? formatIban(recipient.iban) : `TCKN ${identityNumber}`;
-  const name = recipientName.trim();
-
-  const finish = (field: keyof typeof finished) =>
-    setFinished((current) => ({ ...current, [field]: true }));
-
-  const send = () => {
-    if (!recipient) return;
-    sendTransfer.mutate(
-      { recipient, recipientName: name, amount, description: note.trim() },
-      {
-        onSuccess: () => {
-          leave();
-          setIsConfirmOpen(false);
-          showToast({
-            type: 'SUCCESS',
-            title: 'Para gönderildi',
-            message: `${formatCurrency(amount)} ${name} hesabına FAST ile aktarıldı.`,
-          });
-        },
-        onError: (cause) => {
-          setIsConfirmOpen(false);
-          showToast({
-            type: 'ERROR',
-            title: 'Para gönderilemedi',
-            message: ApiError.from(cause).message,
-          });
-        },
-      },
-    );
-  };
-
   return (
     <Screen
-      title="FAST ile Gönder"
-      footer={
-        <Button
-          testID="send-transfer"
-          title="Devam Et"
-          disabled={!canContinue}
-          onPress={() => {
-            Keyboard.dismiss();
-            setIsConfirmOpen(true);
-          }}
-        />
-      }
+      title={TITLE}
+      footer={<Button testID="send-transfer" title="Devam Et" disabled onPress={() => {}} />}
     >
-      {wallet.data && options.data ? (
-        <View style={styles.content}>
-          <SegmentedTabs tabs={RECIPIENT_TABS} selected={kind} onSelect={setKind} />
-          <View style={styles.section}>
-            <AppText variant="bodySBold">Alıcı</AppText>
-            <Card style={styles.card}>
-              {kind === 'IBAN' ? (
-                <>
-                  {recipient === null && (
-                    <ClipboardIbanSuggestion
-                      ownIban={wallet.data.iban}
-                      onPaste={(pasted) => {
-                        setIbanDigits(readIbanDigits(pasted));
-                        finish('iban');
-                      }}
-                    />
-                  )}
-                  <TextField
-                    testID="transfer-iban"
-                    label="IBAN"
-                    prefix="TR"
-                    value={formatIbanDigits(ibanDigits)}
-                    onChangeText={(text) => setIbanDigits(readIbanDigits(text))}
-                    onBlur={() => finish('iban')}
-                    error={ibanError}
-                    placeholder="00 0000 0000 0000 0000 0000 00"
-                    kind="digits"
-                  />
-                  {bankName && (
-                    <AppText testID="transfer-bank" variant="bodySMedium" color="textMuted">
-                      {bankName}
-                    </AppText>
-                  )}
-                </>
-              ) : (
-                <>
-                  <TextField
-                    testID="transfer-identity"
-                    label="Alıcının TCKN’si"
-                    value={identityNumber}
-                    onChangeText={(text) =>
-                      setIdentityNumber(text.replace(/\D/g, '').slice(0, IDENTITY_DIGITS))
-                    }
-                    onBlur={() => finish('identity')}
-                    error={identityError}
-                    kind="digits"
-                    maxLength={IDENTITY_DIGITS}
-                  />
-                  <AppText variant="bodySRegular" color="textMuted">
-                    Para, alıcının TCKN’sine tanımlı FAST Kolay Adres hesabına gönderilir.
-                  </AppText>
-                </>
-              )}
-              <TextField
-                testID="transfer-name"
-                label="Alıcı Adı Soyadı"
-                value={recipientName}
-                onChangeText={setRecipientName}
-                onBlur={() => finish('name')}
-                error={nameError}
-                kind="name"
-                maxLength={MAX_NAME_LENGTH}
-              />
-            </Card>
-          </View>
-          <View style={styles.section}>
-            <AppText variant="bodySBold">Tutar</AppText>
-            <AmountCard
-              testID="transfer-amount"
-              label="Gönderilecek Tutar"
-              value={amount}
-              onChange={setAmount}
-              quickAmounts={QUICK_AMOUNTS}
-              error={amountError}
-              hint={`Kullanılabilir bakiyeniz: ${wallet.data.formattedBalance}`}
-            >
-              <TextField
-                testID="transfer-note"
-                label="Açıklama (isteğe bağlı)"
-                value={note}
-                onChangeText={setNote}
-                maxLength={MAX_NOTE_LENGTH}
-                returnKeyType="done"
-              />
-            </AmountCard>
-          </View>
-          {!isOnline && (
-            <AppText
-              testID="transfer-offline"
-              variant="bodySMedium"
-              color="error"
-              accessibilityLiveRegion="polite"
-            >
-              İnternet bağlantınız yok. Bağlantı geri geldiğinde gönderebilirsiniz.
-            </AppText>
-          )}
-        </View>
-      ) : failed?.error ? (
+      {failed?.error ? (
         <ErrorState
           error={failed.error}
           retrying={failed.isFetching}
@@ -254,16 +99,229 @@ export function TransferScreen() {
           <Skeleton height={160} />
         </View>
       )}
-      {isConfirmOpen && recipient && (
+    </Screen>
+  );
+}
+
+function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: number }) {
+  const sendTransfer = useSendTransfer();
+  const isOnline = useIsOnline();
+  const leave = useLeaveWhenDone(sendTransfer.isPending);
+  const [confirming, setConfirming] = useState<TransferForm | null>(null);
+
+  const { control, formState, handleSubmit, setValue } = useForm<TransferForm, TransferLimits>({
+    mode: 'onChange',
+    defaultValues: DEFAULT_VALUES,
+    context: { ownIban: wallet.iban, balance: wallet.balance, maxAmount },
+    resolver,
+  });
+
+  const kind = useWatch({ control, name: 'kind' });
+  const ibanDigits = useWatch({ control, name: 'ibanDigits' });
+  const ibanError = formState.errors.ibanDigits?.message;
+  const isIbanComplete = ibanDigits.length === IBAN_DIGITS;
+  const bankName = ibanError ? null : getBankName(`TR${ibanDigits}`);
+
+  const send = (form: TransferForm) => {
+    const recipientName = form.recipientName.trim();
+    sendTransfer.mutate(
+      {
+        recipient: toRecipient(form),
+        recipientName,
+        amount: form.amount,
+        description: form.note.trim(),
+      },
+      {
+        onSuccess: () => {
+          leave();
+          setConfirming(null);
+          showToast({
+            type: 'SUCCESS',
+            title: 'Para gönderildi',
+            message: `${formatCurrency(form.amount)} ${recipientName} hesabına FAST ile aktarıldı.`,
+          });
+        },
+        onError: (cause) => {
+          setConfirming(null);
+          showToast({
+            type: 'ERROR',
+            title: 'Para gönderilemedi',
+            message: ApiError.from(cause).message,
+          });
+        },
+      },
+    );
+  };
+
+  return (
+    <Screen
+      title={TITLE}
+      footer={
+        <Button
+          testID="send-transfer"
+          title="Devam Et"
+          disabled={!formState.isValid || !isOnline}
+          onPress={() => {
+            Keyboard.dismiss();
+            void handleSubmit(setConfirming)();
+          }}
+        />
+      }
+    >
+      <View style={styles.content}>
+        <Controller
+          control={control}
+          name="kind"
+          render={({ field }) => (
+            <SegmentedTabs tabs={RECIPIENT_TABS} selected={field.value} onSelect={field.onChange} />
+          )}
+        />
+        <View style={styles.section}>
+          <AppText variant="bodySBold">Alıcı</AppText>
+          <Card style={styles.card}>
+            {kind === 'IBAN' ? (
+              <>
+                {!(isIbanComplete && !ibanError) && (
+                  <ClipboardIbanSuggestion
+                    ownIban={wallet.iban}
+                    onPaste={(pasted) =>
+                      setValue('ibanDigits', readIbanDigits(pasted), {
+                        shouldValidate: true,
+                        shouldTouch: true,
+                      })
+                    }
+                  />
+                )}
+                <Controller
+                  control={control}
+                  name="ibanDigits"
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      testID="transfer-iban"
+                      label="IBAN"
+                      prefix="TR"
+                      value={formatIbanDigits(field.value)}
+                      onChangeText={(text) => field.onChange(readIbanDigits(text))}
+                      onBlur={field.onBlur}
+                      error={fieldState.isTouched || isIbanComplete ? ibanError : null}
+                      placeholder="00 0000 0000 0000 0000 0000 00"
+                      kind="digits"
+                    />
+                  )}
+                />
+                {bankName && (
+                  <AppText testID="transfer-bank" variant="bodySMedium" color="textMuted">
+                    {bankName}
+                  </AppText>
+                )}
+              </>
+            ) : (
+              <>
+                <Controller
+                  control={control}
+                  name="identityNumber"
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      testID="transfer-identity"
+                      label="Alıcının TCKN’si"
+                      value={field.value}
+                      onChangeText={(text) =>
+                        field.onChange(text.replace(/\D/g, '').slice(0, IDENTITY_DIGITS))
+                      }
+                      onBlur={field.onBlur}
+                      error={
+                        fieldState.isTouched ||
+                        field.value.length === IDENTITY_DIGITS ||
+                        field.value.startsWith('0')
+                          ? fieldState.error?.message
+                          : null
+                      }
+                      kind="digits"
+                      maxLength={IDENTITY_DIGITS}
+                    />
+                  )}
+                />
+                <AppText variant="bodySRegular" color="textMuted">
+                  Para, alıcının TCKN’sine tanımlı FAST Kolay Adres hesabına gönderilir.
+                </AppText>
+              </>
+            )}
+            <Controller
+              control={control}
+              name="recipientName"
+              render={({ field, fieldState }) => (
+                <TextField
+                  testID="transfer-name"
+                  label="Alıcı Adı Soyadı"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.isTouched ? fieldState.error?.message : null}
+                  kind="name"
+                  maxLength={MAX_NAME_LENGTH}
+                />
+              )}
+            />
+          </Card>
+        </View>
+        <View style={styles.section}>
+          <AppText variant="bodySBold">Tutar</AppText>
+          <Controller
+            control={control}
+            name="amount"
+            render={({ field, fieldState }) => (
+              <AmountCard
+                testID="transfer-amount"
+                label="Gönderilecek Tutar"
+                value={field.value}
+                onChange={field.onChange}
+                quickAmounts={QUICK_AMOUNTS}
+                error={fieldState.error?.message ?? null}
+                hint={`Kullanılabilir bakiyeniz: ${wallet.formattedBalance}`}
+              >
+                <Controller
+                  control={control}
+                  name="note"
+                  render={({ field: noteField }) => (
+                    <TextField
+                      testID="transfer-note"
+                      label="Açıklama (isteğe bağlı)"
+                      value={noteField.value}
+                      onChangeText={noteField.onChange}
+                      onBlur={noteField.onBlur}
+                      maxLength={MAX_NOTE_LENGTH}
+                      returnKeyType="done"
+                    />
+                  )}
+                />
+              </AmountCard>
+            )}
+          />
+        </View>
+        {!isOnline && (
+          <AppText
+            testID="transfer-offline"
+            variant="bodySMedium"
+            color="error"
+            accessibilityLiveRegion="polite"
+          >
+            İnternet bağlantınız yok. Bağlantı geri geldiğinde gönderebilirsiniz.
+          </AppText>
+        )}
+      </View>
+      {confirming && (
         <Dialog
           title="Transferi onaylıyor musunuz?"
-          message={`${formatCurrency(amount)}, ${name} (${recipientLabel}) hesabına FAST ile hemen gönderilecek.`}
+          message={`${formatCurrency(confirming.amount)}, ${confirming.recipientName.trim()} (${recipientLabel(confirming)}) hesabına FAST ile hemen gönderilecek.`}
           loading={sendTransfer.isPending}
           primary={{
             label: 'Gönder',
-            onPress: () => void runWithIdentity('Para göndermek için kimliğinizi doğrulayın', send),
+            onPress: () =>
+              void runWithIdentity('Para göndermek için kimliğinizi doğrulayın', () =>
+                send(confirming),
+              ),
           }}
-          secondary={{ label: 'Vazgeç', onPress: () => setIsConfirmOpen(false) }}
+          secondary={{ label: 'Vazgeç', onPress: () => setConfirming(null) }}
         />
       )}
     </Screen>
