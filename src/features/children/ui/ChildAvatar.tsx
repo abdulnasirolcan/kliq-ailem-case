@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
-import { SvgUri } from 'react-native-svg';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 
 import KliqBadge from '@/shared/assets/icons/kliq-badge.svg';
 import personPlaceholder from '@/shared/assets/icons/person-placeholder.png';
@@ -36,7 +36,14 @@ export const ChildAvatar = memo(function ChildAvatar({
     <View>
       <View style={[styles.circle, showImage ? styles.image : styles.initials]}>
         {showImage ? (
-          <SvgUri uri={avatarUrl} width="100%" height="100%" onError={() => setHasFailed(true)} />
+          <Image
+            source={{ uri: avatarUrl }}
+            cachePolicy="memory-disk"
+            contentFit="cover"
+            transition={150}
+            onError={() => setHasFailed(true)}
+            style={styles.photo}
+          />
         ) : (
           <AppText variant="bodyMSemiBold" color="surface">
             {getInitials(fullName)}
@@ -63,5 +70,6 @@ const styles = StyleSheet.create({
   initials: { backgroundColor: colors.text },
   pending: { borderWidth: 0, backgroundColor: colors.border },
   placeholder: { width: 16, height: 22 },
+  photo: { width: '100%', height: '100%' },
   badge: { position: 'absolute', left: 24, top: 24 },
 });

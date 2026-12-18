@@ -1,4 +1,5 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 
 import mastercard from '@/shared/assets/mastercard.png';
 import { colors, radius, spacing } from '@/shared/theme';

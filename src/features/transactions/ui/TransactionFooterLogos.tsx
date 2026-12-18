@@ -1,4 +1,5 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 
 import fastLogo from '@/shared/assets/logos/fast.png';
 import kliqLogo from '@/shared/assets/logos/kliq.png';

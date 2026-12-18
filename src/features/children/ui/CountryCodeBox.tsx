@@ -1,5 +1,6 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 
 import turkishFlag from '@/shared/assets/flags/tr.png';
 import { colors, radius, spacing } from '@/shared/theme';

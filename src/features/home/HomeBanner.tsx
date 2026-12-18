@@ -1,9 +1,9 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import { useState, type ReactNode } from 'react';
 import {
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   useWindowDimensions,

@@ -1,7 +1,8 @@
 import { isRunningInExpoGo } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useRef } from 'react';
-import { Image, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -72,13 +73,7 @@ export function LaunchScreen({ onFinish }: { onFinish: () => void }) {
       style={[styles.container, containerStyle]}
     >
       <Animated.View style={logoStyle}>
-        <Image
-          testID="launch-logo"
-          source={splashLogo}
-          fadeDuration={0}
-          onLoadEnd={start}
-          style={styles.logo}
-        />
+        <Image testID="launch-logo" source={splashLogo} onLoadEnd={start} style={styles.logo} />
       </Animated.View>
       <Animated.View style={[styles.title, titleStyle]}>
         <AppText variant="heading4">Kliq Ailem</AppText>
