@@ -6,7 +6,8 @@ import { createStyles, radius, typography, useColors } from '@/shared/theme';
 import { AppText } from './AppText';
 import { FieldLabel } from './FieldLabel';
 
-export type InputKind = 'text' | 'email' | 'phone' | 'name' | 'digits' | 'decimal';
+export type InputKind =
+  'text' | 'email' | 'phone' | 'name' | 'recipientName' | 'digits' | 'decimal';
 
 const inputKinds: Record<InputKind, TextInputProps> = {
   text: {},
@@ -29,6 +30,13 @@ const inputKinds: Record<InputKind, TextInputProps> = {
     autoCorrect: false,
     autoComplete: 'name',
     textContentType: 'name',
+  },
+  recipientName: {
+    autoCapitalize: 'words',
+    autoCorrect: false,
+    autoComplete: 'off',
+    textContentType: 'none',
+    importantForAutofill: 'no',
   },
   digits: {
     keyboardType: 'number-pad',

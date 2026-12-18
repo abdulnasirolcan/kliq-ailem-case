@@ -293,7 +293,7 @@ function TransferFormScreen({ wallet, maxAmount }: { wallet: Wallet; maxAmount: 
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
                   error={fieldState.isTouched ? fieldState.error?.message : null}
-                  kind="name"
+                  kind="recipientName"
                   maxLength={MAX_NAME_LENGTH}
                 />
               )}
